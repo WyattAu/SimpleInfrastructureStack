@@ -213,3 +213,40 @@ ci-warm-rust · ci-warm-node         # the warm CI containers
 These are what the forgejo runners use for `docker://` labels — a new
 runner label can point at any of them, or at a public image (the runner
 pulls it).
+
+---
+
+## 8. Test log — 2026-11-28 (Path A re-validation, FAILED)
+
+Path A was re-validated end-to-end on 2026-11-28. **It is currently broken.**
+Three configurations were tested against template 9001 (jammy); none booted:
+
+| Attempt | Config | Result |
+|---|---|---|
+| 1 | Path A verbatim (SeaBIOS inherited, DHCP) | no DHCP lease, no agent, idle CPU |
+| 2 | Gotcha-table remedy (OVMF + efidisk0 efitype=4m + `boot: order=scsi0`) | same |
+| 3 | Pure clone of 9001, zero modifications | same |
+
+Evidence: guest MAC visible on vmbr0 with link-local v6 only (no v4 lease);
+`qm guest cmd` unreachable; `pressurecpufull: 0` throughout (firmware/panic
+state, not a slow boot); template base disk structure verified healthy on the
+host (GPT: BIOS-boot p14 + ESP p15 + root p1 — the image is not obviously
+truncated or mis-imported). Tradebot (130), gpu-lab (150), and template 9000
+are all **SeaBIOS** with no efidisk — so tradebot/gpu-lab were almost
+certainly NOT built by Path A from template 9001 as claimed in §3, and the
+§3d row "jammy+ cloud images are UEFI-only" does not match these templates
+(9000/9001 carry no OVMF config at all).
+
+Errata found:
+1. §1 "Free VMIDs: 140+" is stale — VM 140 is now `calib-vm` (static
+   192.168.0.180). Free from **141+** as of 2026-11-28.
+2. §3 Path A does not produce a booting VM with template 9001. Template
+   9001 needs a rebuild (re-import a fresh jammy cloud image and boot-test
+   the template before re-templating) — or point Path A at 9000 (untested
+   at audit time).
+3. §3d's UEFI row and the OVMF remedy do not repair template 9001; do not
+   burn time on firmware permutations before screenshotting the console
+   (`echo 'screendump /tmp/x.ppm' | qm monitor <vmid>` did not work via the
+   HMP pipe — use the noVNC console in the web UI).
+
+Cleanup: test clones 141/142 destroyed. calib-vm (140) untouched — not ours.
