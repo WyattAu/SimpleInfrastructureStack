@@ -59,3 +59,10 @@ KP/kp_ecom ci-v2 and janus/janus_docs for the pattern).
 6. The release pipeline: docker+cosign gate on `always()` (never on
    `success()` — continue-on-error matrix failures propagate through
    needs.result). The desktop targets are non-blocking.
+
+## Compute offloading
+
+Heavy cargo builds and test suites offload to hosting01 (R730, 32
+threads): sync via git push+pull, run remotely, scp artifacts back. See
+the global `~/.config/opencode/AGENTS.md` §Compute offloading for the
+exact pattern and the exclusions.
