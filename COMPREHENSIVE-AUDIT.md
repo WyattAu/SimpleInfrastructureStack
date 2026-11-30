@@ -171,3 +171,43 @@ access), the tailscale re-enrollment for the operator's devices.
 **The estate is operational.** The tenant is unaffected by all of this.
 The release pipeline is converging. The remaining items are improvements,
 not blockers.
+
+---
+
+## Addendum — 2026-11-30 session (Tier 1+2 executed, release chain hardened further)
+
+### CI runner migration (Tier 1) — DONE, with a detour
+
+| Item | State |
+|---|---|
+| Forgejo runner | **docker02** container `forgejo-runner` (v6.4.0, capacity 3, labels sis-rust/ubuntu-latest/docker-host), registered, claimed + completed a real Rankhub job end-to-end |
+| NAS runners | Stopped (containers kept for rollback; `unless-stopped` keeps them stopped across NAS reboots) |
+| docker02 quirks | userns-remap daemon → runner needs `--userns host --user 0 --group-add 988`; host-network forbidden; v6.4 rejects empty-image labels (`docker-host:` must carry a docker:// image); persistent cross-zone route added (netplan `99-sis-crosszone.yaml`, .1.x via 192.168.0.105) |
+| forgejo memory cap | `docker update --memory 2g --memory-swap 2g operations-forgejo` applied live (survives daemon restarts, lost on recreate — re-apply if ever recreated) |
+| runner01 VM (145) | **BLOCKED by the template stack**: every fresh clone of 9000/9001 on qemu 11.0.0 boots cloud-init-less — the cloudinit drive silently fails to attach (zero references in the qemu cmdline), guests come up with no users/keys/network. A QMP-hot-added seed ISO proved cloud-init itself works (hostname applied) but netplan/interface naming still mismatched; destroyed 145/146/147. **The PVE host runs qemu 11.0.0 on pve-manager 9.2.2 — an unsupported pairing that needs the operator's decision (package surgery or host reboot policy) before the VM path works.** `terraform/hosting/runner01.tf` + the cloud-init snippet are committed and ready for when templates are rebuilt |
+
+### NAS hardening (Tier 2) — DONE
+
+| Item | State |
+|---|---|
+| Persistent journal | Active (`/var/log/journal`, 51M, live writes) — the volatile-journal post-mortem gap is closed |
+| Docker daemon ExecStartPre | Warn-and-proceed → **hard-fail** (exit 1) in `20-sis-execwait.conf` + StartLimitBurst 1→3; daemon-reload done, effective next docker start |
+| Unhealthy containers | crowdsec/restic/traefik: self-recovered once NAS load dropped (they were load-starved, not broken); healthcheck windows widened in their composes. ferro-server: recreated without the compose-level wget probe (impossible in distroless); the image's baked-in probe still shows "unhealthy" until the next ferro image lands |
+| CivitForge CI | Already had the postgres:16 integration service (verified, no change needed) |
+
+### ferro release chain — three more failure modes found and fixed
+
+| # | Root cause | Fix |
+|---|---|---|
+| 13 | Verify gate `timeout-minutes: 400` > GitHub's 360 cap → every run using the workflow died at parse (0 jobs) | 350 + loop 225 (5.6h) |
+| 14 | Invalid job ID `"Sign Container Image"` (spaces) — schema-invalid workflow, all runs 0-job failures | renamed `sign` + `name:`; found via actionlint |
+| 15 | `docker/build-push-action@d7f5e7f…` — the pinned SHA no longer exists upstream (repo history rewritten upstream between 01:03 and 14:08 UTC) | re-pinned to the real v4.1.0 SHA; all 12 workflow pins audited |
+| — | Deploy Staging/Production jobs in ci.yml targeted a k8s cluster that does not exist | removed |
+
+Also: frontend+docs lockfiles regenerated to zero Trivy CRITICAL/HIGH (astro 7.4.13, devalue 6.0.4, sharp 0.35.5, js-yaml 4.3.2 — the js-yaml ^5 direct dep was both unused and the cause of an astro prerender breakage), pediment packages vendored into docs/vendor (docs.yml had been red for 4+ commits on the missing sibling checkout; npm ci + build verified green). GitHub push-protection caught a live npm token committed inside pediment/packages/tokens/.npmrc — **the operator should rotate that npm token in pediment**.
+
+### Operator items — re-verified
+
+- Workstation tailscale: **already enrolled and working** (100.64.0.2 ↔ truenas-1 100.64.0.4, ping OK via relay) — stale item, closed
+- B2 write keyID pairing: still needs the console (offsite works on the old pair)
+- CF hosting01.wyattau.com record: still needs dashboard edit or a DNS-scoped token
