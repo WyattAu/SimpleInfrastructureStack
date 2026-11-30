@@ -10,10 +10,10 @@ weeks. Self-hosted runners are free and unlimited for private repos.
 | Piece | Where | Detail |
 | --- | --- | --- |
 | Forgejo | NAS, `http://192.168.1.3:3000` (`https://git.wyattau.com`) | 15.0.4, Actions enabled |
-| Runner | NAS, container `forgejo-runner` | `code.forgejo.org/forgejo/runner:6`, host network, docker socket |
+| Runner | **docker02** (192.168.0.129), container `forgejo-runner` | `code.forgejo.org/forgejo/runner:6` (v6.4.0), bridge network + `--userns host --user 0 --group-add 988`, docker socket. **Migrated off the NAS 2026-11-30** — the NAS (15 GiB RAM, 61 containers) was OOM-killing forgejo under CI load; capacity 3; state under `/home/wyatt/forgejo-runner/` (NAS runners stopped 2026-11-30, containers kept for rollback) |
 | Runner name / label | `nas-sis-rust` / `sis-rust` | **unique label** so it never picks up other repos' jobs |
 | Job image | `sis-ci-rust:1` | Rust 1 + Node 20 + rustfmt + clippy (see `ops/ci/runner-image/Dockerfile`) |
-| Cargo cache | `/mnt/pool_HDD_x2/tank/datasources/sis/appdata/runner-cache` → `/cache` | `CARGO_HOME=/cache/cargo`, `CARGO_TARGET_DIR=/cache/target` |
+| Cargo cache | `/home/wyatt/runner-cache` (docker02) → `/cache` | `CARGO_HOME=/cache/cargo`, `CARGO_TARGET_DIR=/cache/target` |
 
 Repos migrated: `wyatt_admin/flagsd`, `wyatt_admin/authbox`,
 `wyatt_admin/eventbusd`.
