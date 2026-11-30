@@ -37,6 +37,33 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 | ferro (NAS dogfood) | 192.168.1.3:8081 |
 | Tenant canary | docker02: smoke-files-ferro (prod-20261105) |
 
+## Cloudflare tunnels
+
+| Tunnel ID | Runner | Routes |
+|---|---|---|
+| 4efe9873 (infra-tunnel) | TrueNAS (container, since Nov 27) | *.wyattau.com: ssh/git :2222, traefik/auth/forgejo/registry/grafana/prometheus/kuma/homepage → 127.0.0.1:443 |
+| 93d2bd0a (local) | Workstation `/home/wyatt/.cloudflared/config.yml` | blocmarket.org + www + api.blocmarket.org → 127.0.0.1:4322/8090 |
+| bd3d1153 | **UNKNOWN — not on any estate box** (workstation/TrueNAS/hosting01/docker01 eliminated; tradebot+gpu-lab powered off; suspected Render-side worker) | api.kingstonpeptides.com → the KP API (Render origin `kp-api-f0zd.onrender.com`) |
+
+Rules learned 2026-11-29/30 (kp_ecom BF incident):
+
+- The api.kingstonpeptides.com CF record (zone 590f1e3f…, record
+  `7b833016835eb529e14da531f6976fac`) is a CNAME to
+  `bd3d1153-….cfargotunnel.com` — a homelab-independent tunnel. When the
+  LAN uplink flaps, api.* 530/1033s and the KP storefront PDPs 503
+  (Worker SSR fetch), while the Render origin itself stays healthy.
+- **Recovery recipe (proven)**: flip that CNAME to
+  `kp-api-f0zd.onrender.com` (proxied) — works only AFTER
+  `api.kingstonpeptides.com` is registered as a Render custom domain
+  (Render 403s foreign Host headers otherwise). Revert = restore the
+  bd3d1153 CNAME (the tunnel self-heals on uplink recovery).
+- **Permanent cure**: register the custom domain in Render, then flip —
+  removes TrueNAS/LAN from the production API path entirely.
+- Concurrent vitest runs on one repo share `node_modules/.vite`; a
+  stale transform can serve OLD module code (diagnosed as "impossible"
+  test failures). Re-run after the other session drains before
+  treating a failure as a regression.
+
 ## CI runners
 
 Forgejo runners ×2 on the NAS (`sis-rust`, `ubuntu-latest` →
