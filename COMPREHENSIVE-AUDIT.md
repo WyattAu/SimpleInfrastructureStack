@@ -211,3 +211,16 @@ Also: frontend+docs lockfiles regenerated to zero Trivy CRITICAL/HIGH (astro 7.4
 - Workstation tailscale: **already enrolled and working** (100.64.0.2 ↔ truenas-1 100.64.0.4, ping OK via relay) — stale item, closed
 - B2 write keyID pairing: still needs the console (offsite works on the old pair)
 - CF hosting01.wyattau.com record: still needs dashboard edit or a DNS-scoped token
+
+---
+
+## Addendum — 2026-12-01: prod-20261124 rollout
+
+| Surface | Image | State |
+|---|---|---|
+| Canary (docker02, `/srv/tenants/smoke`) | prod-20261124 | **healthy**, healthz 200 "ok", auth enforcing (401s), zero error logs, behavior identical to prod-20261105 on unauth probes — **gate PASSED**. Bumped via `compose.sh` (the wrapper loads `.env` + `versions.env`; bare `docker compose` silently drops the pins) |
+| Dogfood (NAS ferro-server) | prod-20261124 | **healthy** — the new image ships the health-shim TCP probe (`/shim healthcheck --tcp`), permanently fixing the wget-in-distroless false-unhealthy |
+| Tenant (docker01) | prod-20261105 | **awaiting operator go** — paying customer; the canary gate passed, rollout timing is the operator's call |
+
+Canary image pull, compose bump and NAS recreate all verified end-to-end. The
+old "unhealthy" ferro-server status (streak 8722) is retired with the old image.
