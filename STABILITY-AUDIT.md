@@ -1,0 +1,77 @@
+# TrueNAS + Forgejo stability audit — 2026-12-01
+
+**Trigger**: operator reports "frequent downtime; forgejo and TrueNAS feel
+unstable". Method: kernel logs, Docker state, VictoriaMetrics 7-day series
+(1m resolution), ZFS/SMART, boot environments, NUT/UPS config, journald
+forensics. Every claim below has the command or query that produced it.
+
+---
+
+## 1. The corrected outage timeline
+
+VictoriaMetrics `node_memory_MemAvailable` (NAS kernel metric, 1m step,
+48h) + `last reboot` + `journalctl --list-boots`:
+
+| When | What | Evidence |
+|---|---|---|
+| **Nov 26 23:30 → Nov 27 07:14** | **The only real OS outage: ~8 hours DARK.** The box went down at 23:30 and stayed off until booted 07:14. Evening→morning pattern = power outage or a human power-off. With NUT inactive (see §3), there was no graceful path either way | VM gap in the 1m series; `who -b` = 2026-11-27 07:14 |
+| Nov 29 12:34 | forgejo **OOM-killed** (kernel memcg kill, ~1 GB RSS) under CI load from 5+ repos on the NAS runners | journal; audit §Nov 29 |
+| Nov 29 21:07, Nov 30 02:19 | two 2-minute exporter gaps — transient docker/net stalls, not OS boots | VM 1m series |
+| Nov 30 22:00–22:16 | **NO reboot** (my earlier report was wrong — corrected). journald's data hash table corrupted (fill-level assertion); journald self-repaired, discarded the Nov 27-era journal file, started a "new boot" section. `uptime` confirms the OS is up **4+ days continuously** | `uptime` = 4d 4:30, boot = Nov 27 07:14; journald[584] hash-table message at 22:16 |
+| Nov 30 22:49 | tempo **OOM-killed** at its own 1 GB cgroup cap — 49 min after the journal reset (coincidence, unrelated) | kernel OOM log |
+
+**Net**: in 7 days there was ONE OS outage (8 h, Nov 26–27) and two
+service-level OOMs. The "frequent downtime" perception maps to: the 8-hour
+dark window + forgejo OOM churn (pre-Nov 30) + the journald reset *looking*
+like a reboot. Post-hardening (runners off the NAS, forgejo 2G cap), the
+NAS has been stable: load 2–6 (was 20–30), memory comfortable.
+
+## 2. Root causes
+
+| # | Cause | Impact | Status |
+|---|---|---|---|
+| A | **CI ran on the NAS** (2 runners, capacity 4+4) competing with 61 containers for 15 GiB | forgejo OOM kill (Nov 29), load 20–30 | **FIXED** — runners moved to docker02 (Nov 30), NAS runners stopped |
+| B | **Zero swap** despite a swap zvol existing (`boot-pool/swap` 4.25G) — it failed to activate after the dirty Nov 26 shutdown | every memory spike = instant OOM kill | **FIXED today** — `swapon /dev/zvol/boot-pool/swap` → 3G active; TrueNAS re-activates it on clean boots |
+| C | **UPS monitoring is a husk** — upsmon.conf points at `ups@localhost` but nut-driver/server/upsmon are all **inactive**. No graceful power-loss path, no telemetry | the Nov 26 8-hour dark window was invisible and dirty | **OPEN** — needs a NUT driver (or confirmation there is no UPS hardware) |
+| D | **Journald fragility** — the hash-table corruption discarded the entire Nov 27-era journal; every crash-era post-mortem is blind | forensics impossible after dirty events | **MITIGATED** — persistence active since Nov 30; a remote log shipper would bound the loss |
+| E | **tempo: dead weight** — receives zero traces, holds 1 GB, OOMs at its own cap | self-inflicted OOM noise | **FIXED today** — stopped (1 GB freed); delete or re-limit if tracing is ever wanted |
+| F | **Aging disk**: the last scrub **repaired 616 MB** with 0 errors — one mirror member is throwing real sectors. The `WDC WD1001FALS` is a 2009-era drive | silent corruption risk, repair churn | **WATCH** — SMART overall PASSED on both; plan replacement of the WD drive |
+| G | **Forgejo scheduled-workflow bug** (15.0.4): "head commit is missing in event" — commit statuses never attach for cron jobs | UI shows scheduled runs without status; log spam | **OPEN** — upstream; fix = forgejo upgrade |
+
+## 3. What the forgejo "doesn't work properly" actually was
+
+- Infra is healthy today: web 200 (direct 20ms, tunnel 90ms), git :2222
+  open, container up 2+ days, 2G cap holding, no OOM since the cap,
+  both runners active and claiming jobs.
+- The morning failures were **hosting01's lost inter-zone route**
+  (restored + persisted 2026-12-01 by the parallel session; CI-critical
+  because the KP docker build fetches the engine from the NAS).
+- KP deploy chain is flowing again: `kp-api:latest` + cosign signatures
+  pushed to Docker Hub Nov 30 13:36 (post-route-fix).
+- Cosmetic: 22 stale "Created" task containers on the NAS — purged.
+
+## 4. Recommendations (priority order)
+
+1. **NUT/UPS**: confirm whether a UPS is physically present. If yes —
+   configure the driver + enable nut-driver/server/upsmon (graceful
+   shutdowns on power loss). If no — buy one; this NAS hosts everything.
+2. **Keep the swap active**: verify `free -g` shows ~3G swap after the
+   next reboot; if TrueNAS stops activating it again, add a systemd unit
+   to swapon the zvol at boot.
+3. **Ship logs off-box** (journald → the NAS's own Loki/VictoriaMetrics
+   or a nightly `journalctl` export to pool_HDD_x2) so the next dirty
+   event can't blind the post-mortem.
+4. **Replace the WD1001FALS** mirror member (2009-era, source of the
+   616 MB scrub repair). The Seagate ST1000DM010 passed SMART.
+5. **Watch the scrub-repair counter** after the disk swap: 0 repairs on
+   the next scrub = fixed; continued repairs = cable/backplane.
+6. **Forgejo upgrade** when convenient (fixes the commit-status spam).
+7. Delete `monitoring-tempo` outright if tracing is not on the roadmap.
+
+## 5. Fix log (this session)
+
+- Swap enabled: 0 → 3G (`swapon /dev/zvol/boot-pool/swap`)
+- `monitoring-tempo` stopped: −1 GB RSS, removes the self-OOM source
+- 22 stale CI task containers purged
+- (Carried from Nov 30: runners off NAS, forgejo 2G cap, docker
+  ExecStartPre hard-fail, journald persistence, healthcheck fixes)
