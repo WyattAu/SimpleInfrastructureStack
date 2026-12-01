@@ -59,6 +59,15 @@ Rules learned 2026-11-29/30 (kp_ecom BF incident):
   bd3d1153 CNAME (the tunnel self-heals on uplink recovery).
 - **Permanent cure**: register the custom domain in Render, then flip —
   removes TrueNAS/LAN from the production API path entirely.
+- **CI-critical inter-zone route**: the KP docker build fetches the
+  engine from `http://192.168.1.3:3000` (TrueNAS direct, bypassing the
+  tunnel's 100s pack-transfer timeout). hosting01 (zone A) needs the
+  static route `192.168.1.0/24 via 192.168.0.105` — the workstation is
+  the inter-zone router (`ip_forward` persistent in
+  `/etc/sysctl.d/99-sis-gateway.conf`). The route was lost from
+  hosting01's config and every CI docker job failed until it was
+  restored + persisted in `/etc/network/interfaces` (2026-12-01,
+  backup `interfaces.bak-20261201`).
 - Concurrent vitest runs on one repo share `node_modules/.vite`; a
   stale transform can serve OLD module code (diagnosed as "impossible"
   test failures). Re-run after the other session drains before
