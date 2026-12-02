@@ -164,3 +164,27 @@ The mirror tolerates one member being absent. On the NAS:
    **repaired 0B** — repairs on the NEW drive mean cable/backplane, not
    the drive.
 6. SMART-verify the new member: `smartctl -H /dev/disk/by-id/<new-id>`.
+
+## Addendum — 2026-12-02: forgejo + actions final audit
+
+**Verdict: forgejo core, DB, runners, and the CI fleet all healthy.**
+- forgejo 15.0.4 compose-owned (project `forgejo`), healthy 11h+, both
+  networks, DB healthy; direct 200 (0.7ms), tunnel 200 (80ms), git :2222
+  open. The 25.04.2.6-update reboot fallout (lost publishes, lost
+  data_net) is permanently fixed by the compose stack.
+- Runner fleet: docker02-runner01 + hosting01-runner01 (VM 145) +
+  cachyos-hydrated all idle/claiming; NAS runner retired. CI outcomes
+  across KP/kp_ecom, Rankhub, homebite: 24 success / 0 current failures
+  in the recent window; 2 concurrency-cancels (workflow working as
+  designed).
+
+**Found + fixed during the audit**: the `joshkad/peptide-web` repo's CI
+has had NO runner since June — its workflow targets the `peptide-web`
+label which no runner carried, so every push queued and died (run 702
+queued 24h then cancelled; the "failures" in the runs list are stale
+June-era executions). Fixed: the label added to docker02-runner01
+(which mounts the docker socket into job containers, needed by the
+workflow's docker build job) + the job image
+(`ghcr.io/wyattau/runner-images/node:1.0.0`) pre-pulled. The repo's
+next push is its first real CI run in months — test failures after
+this point are code issues, not infra.
