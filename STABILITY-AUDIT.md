@@ -75,3 +75,21 @@ NAS has been stable: load 2–6 (was 20–30), memory comfortable.
 - 22 stale CI task containers purged
 - (Carried from Nov 30: runners off NAS, forgejo 2G cap, docker
   ExecStartPre hard-fail, journald persistence, healthcheck fixes)
+
+---
+
+## Addendum — 2026-12-02: NUT verdict, journal export, recurring corruption
+
+1. **UPS verdict: NO HARDWARE.** ups.conf has an empty driver placeholder,
+   no USB HID device, and the NUT packages are not installed — the
+   /etc/nut files are a copied husk. The Nov 26 8-hour dark window rode
+   down dirty. Recommendation stands: buy a UPS (this NAS hosts
+   everything), then configure NUT properly.
+2. **Journal export deployed**: nightly `journal-export.sh` (cron 04:20)
+   → `/mnt/pool_HDD_x2/infra/backups/truenas-journal/` (46.7M first
+   export, 14-day retention). Crash loss is now bounded to ~24h.
+3. **The journald hash-table corruption RECURRED** (Dec 1 14:14, caught
+   by the first export). Corrupt-and-recreate every ~24-48h points at the
+   boot-pool filesystem layer, not a one-off. Added recommendation:
+   **scrub boot-pool** and evaluate the TrueNAS 25.04.2.4 → current
+   update (the running kernel/journald is from the Sep 25 build).
