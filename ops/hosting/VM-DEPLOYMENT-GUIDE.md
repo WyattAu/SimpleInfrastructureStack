@@ -250,3 +250,35 @@ Errata found:
    HMP pipe — use the noVNC console in the web UI).
 
 Cleanup: test clones 141/142 destroyed. calib-vm (140) untouched — not ours.
+
+---
+
+## 8. Template 9004 — the working noble template (2026-12-01)
+
+Templates 9000/9001 are **broken on this host**: the running qemu
+(11.0.0) silently fails to attach PVE-generated cloudinit drives, so
+clones boot with no users, no keys, no network. Template 9004 was built
+by hand and is the one to clone:
+
+- Ubuntu 24.04 cloudimg (Oct 2026 build), virtio-scsi root on local-zfs
+- qemu-guest-agent installed, enabled
+- grub: `net.ifnames=0 biosdevname=0` + serial console → NIC is `eth0`,
+  matching PVE's generated network-configs
+- wyatt + the estate deploy key, sudo NOPASSWD, docker group
+- clones: `qm clone 9004 <vmid> --full 1` — then resize the disk
+  (`qm resize <vmid> scsi0 32G`) — the template inherits the cloudimg's
+  3.5G disk. First netplan inside clones uses a glob match (`e*`),
+  so any interface naming works.
+
+Build recipe (reproducible): seed ISO (user-data + meta-data, NO
+network-config — a network-config with an interface glob crashes
+cloud-init's netplan renderer) attached as a plain SCSI disk, boot once,
+`cloud-init clean` + shutdown via the seed's runcmd, detach the seed,
+`qm template`. The seed user-data that finally worked is embedded in the
+build history of `/tmp/seed9004/user-data` on hosting01 (validate the
+YAML with python before generating the ISO — one bad line silently
+disables the whole user-data).
+
+Caveat: terraform `initialization` blocks still generate ide2 cloudinit
+drives, which do not attach on qemu 11 — provision from template 9004
+without an `initialization` block (see terraform/hosting/runner01.tf).

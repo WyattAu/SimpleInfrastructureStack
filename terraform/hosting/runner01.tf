@@ -27,7 +27,7 @@ resource "proxmox_virtual_environment_vm" "runner01" {
   on_boot     = true
 
   clone {
-    vm_id = var.template_vm_id
+    vm_id = 9004 # the 2026-12-01 hand-built noble template (agent, eth0, net.ifnames=0)
     full  = true
   }
 
@@ -67,25 +67,4 @@ resource "proxmox_virtual_environment_vm" "runner01" {
     firewall = false
   }
 
-  initialization {
-    datastore_id = var.snippet_datastore
-
-    dns {
-      domain  = var.search_domain
-      servers = ["1.1.1.1", "8.8.8.8"]
-    }
-
-    # DHCP on the mgmt segment (.0.x), like docker02/tradebot.
-    ip_config {
-      ipv4 {
-        address = "dhcp"
-      }
-    }
-
-    # cloud-init user data is managed OUT of terraform state (see
-    # docker01.tf for the provider read-back bug). Deployed by
-    # ops/hosting/deploy-cloudinit.sh to
-    # /var/lib/vz/snippets/runner01-user-data.yaml.
-    user_data_file_id = "local:snippets/runner01-user-data.yaml"
-  }
 }
