@@ -120,3 +120,47 @@ high-volume journal (~46M/day, TrueNAS audit logging), not data loss.
 The Nov 30 log disappearance remains the one real loss event (crash-era
 rotation), now bounded by the nightly export. Verdict: benign churn;
 the export is the mitigation. Boot-pool: scrub-clean, healthy.
+
+---
+
+## Appendix A — UPS/NUT setup runbook (execute when hardware arrives)
+
+For any mainstream USB/HID UPS (APC Back-UPS, Eaton 5E/Ellipse, CyberPower):
+the NAS-side NUT config already anticipates `usbhid-ups`. On the NAS
+(192.168.1.3, truenas_admin):
+
+1. Plug the UPS into the NAS USB port; confirm the device:
+   `lsusb | grep -iE 'ups|american|cyber|eaton'` and
+   `ls /dev/hiddev* /dev/usb/hiddev*`.
+2. Fill the husk config `/etc/nut/ups.conf`:
+   `[ups]` / `driver = usbhid-ups` / `port = auto` / `desc = "NAS UPS"`.
+3. Enable + start the stack:
+   `systemctl enable --now nut-driver@ups nut-server nut-monitor`
+   (`upsmon.conf` already has `MONITOR ups@localhost 1 upsmon MASTER`
+   and `NOTIFYCMD /usr/sbin/upssched`).
+4. Verify: `upsc ups ups.status` → `OL CHRG` (online, charging) and
+   `upsc ups battery.runtime`.
+5. Test a graceful path: `upsc -c ups` is wrong-tool; the real drill is
+   pulling wall power for 30s and confirming syslog shows `OB` (on
+   battery) then `OL` on restore, and that a low-battery event triggers
+   the shutdown (do this drill once, deliberately, with everything
+   backed up).
+
+## Appendix B — WD1001FALS replacement runbook
+
+The mirror tolerates one member being absent. On the NAS:
+
+1. Order a current 1TB-class drive (any CMR drive ≥1TB; SMR is
+   unacceptable for a mirror member).
+2. Attach the new drive (SATA/power), identify it:
+   `ls /dev/disk/by-id/ | grep -iE 'ata-|scsi-'` (exclude `-part`).
+3. Replace the member in one command (ZFS copies the data over —
+   "resilver"):
+   `sudo zpool replace pool_HDD_x2 <old-guid> /dev/disk/by-id/<new-id>`
+   (old GUID: `zpool status pool_HDD_x2` shows it under the mirror).
+4. Watch: `zpool status pool_HDD_x2` — resilver of ~600GB used takes
+   20-40 min; `ZFS_SCAN_*` progress in the status output.
+5. After completion: `sudo zpool scrub pool_HDD_x2` and confirm
+   **repaired 0B** — repairs on the NEW drive mean cable/backplane, not
+   the drive.
+6. SMART-verify the new member: `smartctl -H /dev/disk/by-id/<new-id>`.
