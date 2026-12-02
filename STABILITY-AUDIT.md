@@ -93,3 +93,15 @@ NAS has been stable: load 2–6 (was 20–30), memory comfortable.
    boot-pool filesystem layer, not a one-off. Added recommendation:
    **scrub boot-pool** and evaluate the TrueNAS 25.04.2.4 → current
    update (the running kernel/journald is from the Sep 25 build).
+
+---
+
+## Addendum — 2026-12-02: boot-pool scrub verdict
+
+**`boot-pool` scrub: repaired 0B, 0 errors** (37m49s, completed 03:42 GMT).
+The filesystem layer is intact — the recurring journald hash-table
+corruption is **software-level** (the Sep 25 25.04.2.4 build's journald),
+not disk damage. The nightly journal export already bounds the loss; the
+remaining fix is the **TrueNAS update** (operator-scheduled, reboots the
+box). Data-pool mirror: healthy, SMART passing on both members; the
+WD1001FALS replacement recommendation stands on age alone.
