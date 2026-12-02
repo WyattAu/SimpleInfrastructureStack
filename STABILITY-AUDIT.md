@@ -105,3 +105,18 @@ not disk damage. The nightly journal export already bounds the loss; the
 remaining fix is the **TrueNAS update** (operator-scheduled, reboots the
 box). Data-pool mirror: healthy, SMART passing on both members; the
 WD1001FALS replacement recommendation stands on age alone.
+
+## Addendum — 2026-12-02: update applied (25.04.2.6), journald finding refined
+
+**TrueNAS updated 25.04.2.4 → 25.04.2.6** (download → BE → reboot;
+56 containers back, swap re-activated via the new systemd unit,
+forgejo needed a compose-stack rebuild after the reboot dropped its
+manual publishes + data_net link — see the forgejo stack section in
+docs/ci-forgejo.md).
+
+Journald finding REFINED: the "hash table fill level 75.0" messages
+recur on 25.04.2.6 every 5-8 min — they are hash-table REBUILDS on a
+high-volume journal (~46M/day, TrueNAS audit logging), not data loss.
+The Nov 30 log disappearance remains the one real loss event (crash-era
+rotation), now bounded by the nightly export. Verdict: benign churn;
+the export is the mitigation. Boot-pool: scrub-clean, healthy.
