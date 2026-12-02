@@ -115,3 +115,17 @@ Everything above is host-agnostic. On the new box: build
 `ops/ci/runner-image`, create the data dir, register with the same label,
 mount a local cargo cache. Then retire the NAS runner by deleting it in the
 admin runner list (`DELETE /api/v1/admin/actions/runners/{id}`).
+
+## Forgejo server stack (2026-12-02)
+
+The forgejo container is compose-owned at
+`/mnt/pool_HDD_x2/infra/stacks/stacks/forgejo/` (docker-compose.yml +
+.env, 0600). Rebuild: `cd .../forgejo && sudo docker compose up -d`.
+The spec carries BOTH networks — `backend_net` (edge/tunnel path, with
+the `forgejo` alias traefik resolves: `http://forgejo:3000` in the
+proxy dynamic.yml) and `data_net` (the DB link to
+`operations-postgres-forgejo`) — plus ports 3000→3000 (web) and
+2222→2522 (git ssh). The 2026-12-02 update reboot lost the manual
+:3000 publish (rule 4) and the data_net attachment — both are baked
+into the stack now; verify with the tunnel + `bash -c 'echo >
+/dev/tcp/192.168.1.3/2222'` after any NAS reboot.
