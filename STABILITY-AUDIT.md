@@ -236,3 +236,29 @@ Two operational refinements landed with it:
 vmalert: rules executing with 0 errors on 25.04.2.6 + the data_net
 attachments. The alerting stack is fully operational: detect → alert →
 deliver → resolve, with the evidence in the ntfy topic cache.
+
+## Addendum — 2026-12-03: the update reboot wiped the user crontab
+
+**INCIDENT**: the 25.04.2.6 update reboot reset the boot env, and the
+user crontab (/var/spool — per-BE) was wiped with it. Every app-level
+nightly chore died for ~24h: the ferro rclone backup, the pg backup,
+the vuln scan, the journal export, and the 04:10 config offsite. The
+middleware's own "SIS Infrastructure Daily Backup" (restic + offsite
+B2, DB-driven, tasks_cronjob) SURVIVED and ran on schedule — the DB
+survives BE switches, the spool does not.
+
+**Recovery** (all applied):
+- `/mnt/pool_HDD_x2/infra/crontab.user.desired` — the crontab source of
+  truth on the data pool (survives BE switches)
+- `/mnt/pool_HDD_x2/infra/tools/crontab-guard.sh` — the @reboot guard:
+  if the crontab lacks the chores, reinstall from the desired file and
+  alert on ntfy
+- The missed chores backfilled manually (ferro + pg backups fresh)
+- The config offsite rebuilt as `config-offsite.sh` (the sqlite .backup
+  + 14-day retention + the textfile marker)
+
+**New textfile metrics** (the ops chores are now monitored): 
+`sis_journal_export_last_success`, `sis_config_offsite_last_success`,
+`sis_backup_offsite_last_success`, `sis_vm_query_ok` — with the
+staleness alerts (30h) and the VM-witness alert armed in vmalert. A
+dead chore now pages instead of rotting silently.
