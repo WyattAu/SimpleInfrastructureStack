@@ -1,0 +1,42 @@
+name: Lint (forgejo fleet)
+
+# The SIS repo mirrors to the estate forgejo (wyatt_admin/SimpleInfrastructureStack,
+# pull-mirror, 15m). This workflow runs the fast checks on the estate's own
+# CI fleet; the deep validation (nix build, ansible, gitleaks, trivy) stays
+# on GitHub Actions where the toolchain lives.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax (bash -n over every script)
+        run: |
+          find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 -n1 bash -n
+
+      - name: Ansible playbook syntax
+        run: |
+          find ansible -name '*.yml' -print0 2>/dev/null | xargs -0 -n1 \
+            python3 -c 'import yaml,sys; yaml.safe_load(open(sys.argv[1]))'
+
+      - name: Workflow YAML parses
+        run: |
+          python3 -c "
+          import yaml, glob
+          for f in glob.glob('.github/workflows/*.yml') + glob.glob('.forgejo/workflows/*.yml'):
+              yaml.safe_load(open(f))
+          print('workflows parse OK')"
+
+      - name: No TODO/FIXME markers without owners
+        run: |
+          ! grep -rEn 'TODO|FIXME' --include='*.sh' --include='*.yml' . \
+            | grep -v '.git/' | grep -viE 'owner|assignee' | head -20
