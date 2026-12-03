@@ -40,3 +40,15 @@ jobs:
         run: |
           ! grep -rEn 'TODO|FIXME' --include='*.sh' --include='*.yml' . \
             | grep -v '.git/' | grep -viE 'owner|assignee' | head -20
+
+  sisctl-cargo:
+    runs-on: sis-rust
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cargo clippy
+        run: cd sisctl && cargo clippy -- -D warnings
+
+      - name: Cargo test
+        run: cd sisctl && cargo test
