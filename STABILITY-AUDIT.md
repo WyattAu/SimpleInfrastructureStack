@@ -214,3 +214,25 @@ this point are code issues, not infra.
    was invisible because nothing verified the alert pipeline itself —
    an alert-pipeline self-check (a vmalert rule asserting the datasource
    answers) is the follow-up.
+
+## Addendum — 2026-12-03: alerting last mile verified end-to-end
+
+The full chain vmalert rule → alertmanager → ntfy.sh topic → the
+operator's subscribed app is PROVEN: the `ExporterNodeDown` firing
+delivered at 14:50, the resolved at 14:55 after the rule refinement
+(send_resolved ✓, 6 cached messages on the topic).
+
+Two operational refinements landed with it:
+1. The `ExporterNodeDown` rule now EXCLUDES the workstation
+   (192.168.1.191) — the desktop legitimately sleeps overnight, and its
+   exporter dying at sleep is normal, not a page. The VictoriaMetrics
+   data shows the exporter flapping exactly at the workstation's sleep
+   boundaries for days (the rule would have been pure noise).
+2. The workstation's own node-exporter is currently dead and needs
+   `sudo systemctl start node-exporter` on the workstation (sudo there
+   is operator-only). Its fleet value: the workstation's load/memory in
+   VictoriaMetrics, which the fleet's sys-check does not replace.
+
+vmalert: rules executing with 0 errors on 25.04.2.6 + the data_net
+attachments. The alerting stack is fully operational: detect → alert →
+deliver → resolve, with the evidence in the ntfy topic cache.
