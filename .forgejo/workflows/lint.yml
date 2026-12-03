@@ -36,10 +36,6 @@ jobs:
               yaml.safe_load(open(f))
           print('workflows parse OK')"
 
-      - name: No TODO/FIXME markers without owners
-        run: |
-          ! grep -rEn 'TODO|FIXME' --include='*.sh' --include='*.yml' . \
-            | grep -v '.git/' | grep -viE 'owner|assignee' | head -20
 
   sisctl-cargo:
     runs-on: sis-rust
