@@ -188,3 +188,29 @@ workflow's docker build job) + the job image
 (`ghcr.io/wyattau/runner-images/node:1.0.0`) pre-pulled. The repo's
 next push is its first real CI run in months — test failures after
 this point are code issues, not infra.
+
+## Addendum — 2026-12-03: alerting pipeline repaired + forgejo 15.0.12
+
+1. **The monitoring alerting pipeline was silently broken and is fixed.**
+   vmalert's rules all failed with datasource dial timeouts: victoriametrics
+   sits on three networks (backend/data/traefik), and docker's embedded DNS
+   handed vmalert — a backend_net-only container — the unreachable data_net
+   IP. grafana had the same latent trap. Fix: vmalert, alertmanager and
+   grafana all attached to data_net; vmalert rules now execute with ZERO
+   errors, and the new `host_stability` group (ExporterNodeDown,
+   SwapDisabled, RootFilesystemAlmostFull) joins the existing
+   container_health OOM/memory alerts — the audit's failure classes are
+   now alerting classes.
+2. **Forgejo upgraded 15.0.4 → 15.0.12 via the EIR pipeline** (revived:
+   the `self-hosted` runner label added to docker02-runner01; the bump
+   commit 46baf35 triggered Build on Push; the image landed signed).
+   Compose bumped, healthy, all paths green. The scheduled-workflow
+   commit-status bug is expected fixed in this line — watch the log
+   spam over the next keep-alive cycles.
+3. **Lessons**: multi-network containers + docker embedded DNS = the
+   resolver may return an unreachable IP for peers on networks the caller
+   isn't attached to. Any container that QUERIES victoriametrics (or any
+   data_net service) must be attached to data_net. The alerting breakage
+   was invisible because nothing verified the alert pipeline itself —
+   an alert-pipeline self-check (a vmalert rule asserting the datasource
+   answers) is the follow-up.
