@@ -23,6 +23,9 @@ jobs:
         run: |
           find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 -n1 bash -n
 
+      - name: Install PyYAML (the act-latest image lacks it)
+        run: python3 -m pip install --quiet pyyaml
+
       - name: Ansible playbook syntax
         run: |
           find ansible -name '*.yml' -print0 2>/dev/null | xargs -0 -n1 \
@@ -35,6 +38,7 @@ jobs:
           for f in glob.glob('.github/workflows/*.yml') + glob.glob('.forgejo/workflows/*.yml'):
               yaml.safe_load(open(f))
           print('workflows parse OK')"
+        # pyyaml installed by the earlier step (shared container)
 
 
   sisctl-cargo:
