@@ -297,3 +297,25 @@ token in the estate can edit the wyattau.com zone.
 ledger estate (path D) stays the long-term tamper-evident books — the
 ERPNext-webhook → ledger-api bridge is the first integration when
 ledger-api 0.2.0 lands.
+
+## Addendum — 2026-12-04: ERPNext deployment healthy
+
+**All 8 containers healthy and the DB connection working.** The root
+cause of the persistent Access denied: the MySQL user `_034b12573c6356d0`
+had its Host field pinned to the configurator container's hostname
+(`erpnext-erpnext-configurator-1.erpnext_default`). The backend container
+has a different hostname and could never match. Fix: a `db-host-fixer`
+one-shot service in the compose that updates the Host to `%` after the
+configurator runs (the permanent fix baked into the compose so every
+future deploy self-heals).
+
+The direct fix was applied via the skip-grant-tables sidecar (the prod
+mariadb stopped, the sidecar started, the SQL run, the prod restarted).
+The ERP ping now returns 200 and all 8 containers report healthy.
+
+**ERPNext deployment summary**: v15.128.0, the site erp.wyattau.com, the
+admin password in the stack .env, the edge pending one DNS record (the
+operator's dashboard action: `erp` CNAME → the tunnel).
+
+**Remaining**: the UPS purchase, the WD1001FALS replacement, the tenant
+FQDN + OIDC, and the workstation node-exporter start.
