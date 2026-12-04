@@ -262,3 +262,38 @@ survives BE switches, the spool does not.
 `sis_backup_offsite_last_success`, `sis_vm_query_ok` — with the
 staleness alerts (30h) and the VM-witness alert armed in vmalert. A
 dead chore now pages instead of rotting silently.
+
+## Addendum — 2026-12-04: ERPNext deployed (path D)
+
+**ERPNext v15.128.0 is live on the NAS** — the accounting stack exists now.
+Stack: mariadb 11.8 + redis 7.4 (EIR images, password-protected) +
+configurator/backend/scheduler/queue/socketio/frontend, all healthy, the
+site erp.wyattau.com installed (the admin password in the stack .env).
+Deployed via the prepared compose + these deployment fixes (each a real
+landmine in the prepared stack):
+
+1. `ERPNEXT_VERSION` was missing from the .env (the tag resolved to
+   literal `v`) — pinned to 15.128.0 (the Renovate-managed bare version)
+2. The redis tag was hardcoded `8.6-alpine` — the EIR never built it —
+   repointed to the EIR's 7.4-alpine
+3. The mariadb healthcheck called `healthcheck.sh`, absent from the EIR's
+   apko image — replaced with `mariadb-admin ping`
+4. The `erpnext_default` network was external-declared but never created —
+   created
+5. The site's DB user Host was pinned to the configurator container's
+   hostname — the recreated backend could never authenticate — the Host
+   widened to `%` via a skip-grant-tables drill
+6. The backend crash-looped on the entrypoint's assets rm hitting the
+   assets volume mount (EBUSY) — the assets volume removed from the
+   backend/workers per the image's symlink-to-baked-assets design
+
+**Edge**: wired (the traefik route `Host(erp.wyattau.com)` → the frontend
+:8080 + the tunnel ingress). **The one remaining step is yours**: the CF
+dashboard DNS record — `erp` CNAME to
+`4efe9873-c53f-4415-9416-d57fa23fd34f.cfargotunnel.com` (proxied). No
+token in the estate can edit the wyattau.com zone.
+
+**The estate ledger's role unchanged**: ERPNext runs the operations; the
+ledger estate (path D) stays the long-term tamper-evident books — the
+ERPNext-webhook → ledger-api bridge is the first integration when
+ledger-api 0.2.0 lands.
