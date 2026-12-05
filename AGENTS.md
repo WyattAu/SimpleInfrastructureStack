@@ -73,6 +73,29 @@ Rules learned 2026-11-29/30 (kp_ecom BF incident):
   test failures). Re-run after the other session drains before
   treating a failure as a regression.
 
+## hosting01 network resilience (bond0, 2026-12-05)
+
+- bond0 = nic0 (primary) + nic1 (wired backup, needs cable) +
+  wlp134s0 (WiFi tertiary), active-backup, ARP monitoring
+  (1s probe to 192.168.0.1) instead of miimon — detects "up but
+  dead" paths (WiFi associated but AP dead). vmbr0 sits on bond0;
+  the 192.168.1.0/24 static route is untouched.
+- WiFi association: `wpa_supplicant@wlp134s0` (enabled) reads
+  `/etc/wpa_supplicant/wpa_supplicant-wlp134s0.conf`. The old
+  `wlp134s0-dhcp.service` is DISABLED — nothing holds an IP on the
+  WiFi slave; the bond owns L3 via vmbr0.
+- Lessons baked in: (1) ifupdown2's bond module accepts
+  `bond-arp-interval` in the file but silently never writes it at
+  ifup — the file carries `post-up` sysfs lines instead (the
+  authoritative ARP config). (2) Never edit `bonding/slaves` via
+  sysfs while the bond is up (EPERM) — ifdown/ifup with the bond
+  down is the supported path. (3) Enslaving a WiFi slave requires
+  it DOWN first (wpa killed → down → bounce → wpa restart).
+- Forced-failover proof 2026-12-05: active slave flipped nic0 →
+  wlp → nic0 with 0% packet loss observed from the workstation
+  (40/40 pings); kernel: "making wlp134s0 the new active one".
+  Physical cable pulls now fail over via the ARP monitor.
+
 ## CI runners
 
 Forgejo runners ×2 on the NAS (`sis-rust`, `ubuntu-latest` →
