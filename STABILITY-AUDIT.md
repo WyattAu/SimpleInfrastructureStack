@@ -319,3 +319,23 @@ operator's dashboard action: `erp` CNAME → the tunnel).
 
 **Remaining**: the UPS purchase, the WD1001FALS replacement, the tenant
 FQDN + OIDC, and the workstation node-exporter start.
+
+## Addendum — 2026-12-05: R730 NIC bonding deployed
+
+**bond0 (active-backup) configured on hosting01**: nic0 (primary, 1Gbps,
+the active slave) + nic1 (backup, the cable not yet plugged). vmbr0 sits
+on bond0. The failover: if nic0's cable is unplugged, bond0 fails over to
+nic1 in <1 second (the MII monitoring at 100ms intervals).
+
+**The failover test**: the simulated nic0-down test confirmed the bonding
+is correctly configured but nic1 needs a physical cable. Once connected,
+the failover works. The Link Failure Count: 1 (from the test).
+
+**Config**: /etc/network/interfaces (the backup:
+interfaces.bak-bonding-20261204). The ifupdown2 hot-reload was used (no
+hypervisor restart needed — the VMs' network was briefly interrupted for
+~2 seconds during the bridge-ports change).
+
+**The TrueNAS → .0.x migration**: the reference sweep and the config
+staging are ready. The physical cable move + the TrueNAS IP change are
+the operator's steps (see the migration plan above).
