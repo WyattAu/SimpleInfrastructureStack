@@ -95,6 +95,26 @@ Rules learned 2026-11-29/30 (kp_ecom BF incident):
   wlp → nic0 with 0% packet loss observed from the workstation
   (40/40 pings); kernel: "making wlp134s0 the new active one".
   Physical cable pulls now fail over via the ARP monitor.
+- vmbr1 (10.10.10.1/24, `bridge-ports none`) is the internal
+  bridge for docker01/docker02 net1 — it was silently dropped from
+  /etc/network/interfaces during the wifi-bond change (file was
+  replaced from a partial read) and had to be restored. RULE:
+  never replace interfaces files wholesale — diff against all
+  backups first; bridge bounces detach VM taps (ifupdown2 sweeps
+  all ports on ifdown and re-adds only config ports), so after any
+  vmbr0 bounce verify `brctl show` still lists every tap.
+- docker02's SSH host keys rotated at the Dec 3 startall (template
+  quirk); the workstation entry was re-pinned via the hypervisor
+  trusted path (`qm guest exec 120`). runner01 used to share the
+  TEMPLATE's host key (`root@template-build`) — regenerated Dec 5
+  (`root@runner01`) and re-pinned; bake `ssh-keygen -A` regen into
+  template builds or first-boot for future clones.
+- Ledger stack (docker02:/home/wyatt/ledger) is LIVE: .env (600)
+  carries LEDGER_DB_PASSWORD/LEDGER_WEBHOOK_SECRET; compose is
+  parametrized from it; ledger-api on :8000 serves trial-balance.
+  Audit gap noted: no container-health alert exists — ledger-api
+  crash-looped ~17h unnoticed. cadvisor is deployed on docker01/02;
+  a vmalert rule on container restarts is the missing piece.
 
 ## CI runners
 
