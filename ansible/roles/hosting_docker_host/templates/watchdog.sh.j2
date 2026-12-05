@@ -52,8 +52,13 @@ done
 #    tenants is what the fleet healthz probes and container healthchecks
 #    are for.
 CADDY_ADMIN="{{ hosting_caddy_admin_listen | default('127.0.0.1:2019') }}"
-if ! curl -fsS --max-time 8 -o /dev/null "http://${CADDY_ADMIN}/config/" 2>/dev/null; then
-    failures="$failures\n- EDGE PROXY NOT RESPONDING (admin API ${CADDY_ADMIN})"
+# Only check the edge proxy when caddy is actually expected on this host
+# (systemd-enabled). docker01/02 run no caddy today; an absent or disabled
+# caddy must not fail the watchdog there.
+if systemctl is-enabled --quiet caddy 2>/dev/null; then
+    if ! curl -fsS --max-time 8 -o /dev/null "http://${CADDY_ADMIN}/config/" 2>/dev/null; then
+        failures="$failures\n- EDGE PROXY NOT RESPONDING (admin API ${CADDY_ADMIN})"
+    fi
 fi
 
 # 3. Offsite backup freshness

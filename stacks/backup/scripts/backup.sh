@@ -11,6 +11,11 @@ STACKS_BASE="/mnt/pool_HDD_x2/infra/stacks/stacks"
 LOG_FILE="/mnt/pool_HDD_x2/tank/datasources/sis/backups/backup-$(date +%Y%m%d-%H%M%S).log"
 DUMP_DIR="/mnt/pool_HDD_x2/tank/datasources/sis/backups/db-dumps-$(date +%Y%m%d-%H%M%S)"
 
+# DB credentials (source of truth: erpnext .env, root-owned 600)
+ERPENV="/mnt/pool_HDD_x2/infra/stacks/stacks/erpnext/.env"
+MYSQL_ROOT_PASSWORD="$(grep -oE '^MYSQL_ROOT_PASSWORD=.*' "$ERPENV" 2>/dev/null | cut -d= -f2-)"
+FAILS=0
+
 # Offsite (Backblaze B2) configuration
 B2_REPO="s3:https://s3.eu-central-003.backblazeb2.com/SisInfraBackup/repo"
 # Creds come from env (cron-trigger) or the root-only file (host cron)
@@ -32,14 +37,14 @@ log "=== Starting SIS Infrastructure Backup ==="
 
 # === Database dumps ===
 log "Dumping databases..."
-docker exec headscale-postgres pg_dumpall -U headscale > "$DUMP_DIR/headscale.sql" 2>/dev/null || true
-docker exec iam-postgres pg_dumpall -U keycloak > "$DUMP_DIR/keycloak.sql" 2>/dev/null || true
-docker exec operations-postgres-forgejo pg_dumpall -U forgejo > "$DUMP_DIR/forgejo.sql" 2>/dev/null || true
-docker exec erpnext-mariadb mariadb-dump -u root -perpnext123 --all-databases > "$DUMP_DIR/erpnext.sql" 2>/dev/null || true
-docker exec documents-postgres pg_dumpall -U paperless > "$DUMP_DIR/paperless.sql" 2>/dev/null || true
-docker exec photos-postgres pg_dumpall -U immich > "$DUMP_DIR/immich.sql" 2>/dev/null || true
-docker exec collaboration-postgres pg_dumpall -U synapse > "$DUMP_DIR/synapse.sql" 2>/dev/null || true
-cp "$DATA_BASE/vaultwarden/db.sqlite3" "$DUMP_DIR/vaultwarden.sqlite3" 2>/dev/null || true
+docker exec headscale-postgres pg_dumpall -U headscale > "$DUMP_DIR/headscale.sql" || { log "FAIL: headscale dump"; FAILS=$((FAILS+1)); }
+docker exec iam-postgres pg_dumpall -U keycloak > "$DUMP_DIR/keycloak.sql" || { log "FAIL: keycloak dump"; FAILS=$((FAILS+1)); }
+docker exec operations-postgres-forgejo pg_dumpall -U forgejo > "$DUMP_DIR/forgejo.sql" || { log "FAIL: forgejo dump"; FAILS=$((FAILS+1)); }
+docker exec erpnext-mariadb mariadb-dump -u root -p"$MYSQL_ROOT_PASSWORD" --skip-ssl --all-databases > "$DUMP_DIR/erpnext.sql" || { log "FAIL: erpnext dump"; FAILS=$((FAILS+1)); }
+docker exec documents-postgres pg_dumpall -U paperless > "$DUMP_DIR/paperless.sql" || { log "FAIL: paperless dump"; FAILS=$((FAILS+1)); }
+docker exec photos-postgres pg_dumpall -U immich > "$DUMP_DIR/immich.sql" || { log "FAIL: immich dump"; FAILS=$((FAILS+1)); }
+docker exec collaboration-postgres pg_dumpall -U synapse > "$DUMP_DIR/synapse.sql" || { log "FAIL: synapse dump"; FAILS=$((FAILS+1)); }
+cp "$DATA_BASE/vaultwarden/db.sqlite3" "$DUMP_DIR/vaultwarden.sqlite3" || { log "FAIL: vaultwarden copy"; FAILS=$((FAILS+1)); }
 log "Database dumps complete"
 
 # === Restic backups (split by service to limit memory) ===
@@ -144,7 +149,11 @@ sis_backup_duration_seconds ${BACKUP_DURATION}
 sis_backup_offsite_last_success ${OFFSITE_SUCCESS:-0}
 EOF
 
-log "=== Backup Complete ==="
+if [ "$FAILS" -gt 0 ]; then
+    log "=== BACKUP FINISHED WITH $FAILS FAILURES ==="
+    exit 1
+fi
+log "=== Backup Complete (0 failures) ==="
 
 # Cleanup
 rm -rf "$DUMP_DIR"

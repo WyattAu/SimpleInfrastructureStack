@@ -1,18 +1,18 @@
-x-erpnext: &erpnext
+x-erpnext:
   image: frappe/erpnext:v${ERPNEXT_VERSION}
   restart: unless-stopped
   init: true
-  security_opt:
+  security_opt: &id001
   - no-new-privileges:true
-  cap_drop:
+  cap_drop: &id002
   - ALL
-  deploy:
+  deploy: &id003
     resources:
       limits:
         cpus: '1.0'
-        memory: 512M
+        memory: 1G
         pids: 100
-  logging:
+  logging: &id004
     driver: json-file
     options:
       max-size: 10m
@@ -21,15 +21,14 @@ x-erpnext: &erpnext
   - erpnext-sites:/home/frappe/frappe-bench/sites
   - erpnext-assets:/home/frappe/frappe-bench/sites/assets
   - erpnext-logs:/home/frappe/frappe-bench/logs
-  environment:
+  environment: &id006
     DB_HOST: erpnext-mariadb
-    DB_PORT: "3306"
+    DB_PORT: '3306'
     REDIS_CACHE: erpnext-redis:6379
     REDIS_QUEUE: erpnext-redis:6379
-  networks:
+  networks: &id005
   - default
   - traefik_net
-
 services:
   erpnext-configurator:
     image: frappe/erpnext:v${ERPNEXT_VERSION}
@@ -52,22 +51,12 @@ services:
         max-file: '3'
     entrypoint: bash -c
     command:
-    - |
-        ls -1 apps > sites/apps.txt
-        bench set-config -g db_host erpnext-mariadb
-        bench set-config -gp db_port 3306
-        bench set-config -g redis_cache redis://erpnext-redis:6379
-        bench set-config -g redis_queue redis://erpnext-redis:6379
-        bench set-config -gp socketio_port 9000
-        bench new-site erp.wyattau.com \
-          --mariadb-root-password $${MYSQL_ROOT_PASSWORD} \
-          --admin-password $${ERPNEXT_ADMIN_PASSWORD} \
-          --db-host erpnext-mariadb || true
-        bench --site erp.wyattau.com install-app erpnext || true
-        bench use erp.wyattau.com
+    - "ls -1 apps > sites/apps.txt\nbench set-config -g db_host erpnext-mariadb\nbench set-config -gp db_port 3306\nbench set-config -g redis_cache redis://:${REDIS_PASSWORD}@erpnext-redis:6379\nbench set-config\
+      \ -g redis_queue redis://:${REDIS_PASSWORD}@erpnext-redis:6379\nbench set-config -gp socketio_port 9000\nbench new-site erp.wyattau.com \\\n  --mariadb-root-password $${MYSQL_ROOT_PASSWORD} \\\n \
+      \ --admin-password $${ERPNEXT_ADMIN_PASSWORD} \\\n  --db-host erpnext-mariadb || true\nbench --site erp.wyattau.com install-app erpnext || true\nbench use erp.wyattau.com\n"
     environment:
       DB_HOST: erpnext-mariadb
-      DB_PORT: "3306"
+      DB_PORT: '3306'
       REDIS_CACHE: erpnext-redis:6379
       REDIS_QUEUE: erpnext-redis:6379
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -79,10 +68,9 @@ services:
         condition: service_healthy
       erpnext-redis:
         condition: service_healthy
-
   erpnext-build-assets:
     image: frappe/erpnext:v${ERPNEXT_VERSION}
-    restart: "no"
+    restart: 'no'
     deploy:
       resources:
         limits:
@@ -100,19 +88,27 @@ services:
         max-file: '3'
     entrypoint: bash -c
     command:
-    - |
-        cd /home/frappe/frappe-bench/sites/erp.wyattau.com
-        # Run bench build (creates symlinks to /apps/*/public)
-        bench build
-        # Dereference symlinks: tar with -h (follow symlinks) to temp, extract back
-        cd /home/frappe/frappe-bench/sites/assets
-        tar cf /tmp/assets.tar -h .
-        rm -rf /home/frappe/frappe-bench/sites/assets/*
-        tar xf /tmp/assets.tar -C /home/frappe/frappe-bench/sites/assets
-        echo "=== Assets built and dereferenced ==="
+    - 'cd /home/frappe/frappe-bench/sites/erp.wyattau.com
+
+      # Run bench build (creates symlinks to /apps/*/public)
+
+      bench build
+
+      # Dereference symlinks: tar with -h (follow symlinks) to temp, extract back
+
+      cd /home/frappe/frappe-bench/sites/assets
+
+      tar cf /tmp/assets.tar -h .
+
+      rm -rf /home/frappe/frappe-bench/sites/assets/*
+
+      tar xf /tmp/assets.tar -C /home/frappe/frappe-bench/sites/assets
+
+      echo "=== Assets built and dereferenced ==="
+
+      '
     volumes:
     - erpnext-sites:/home/frappe/frappe-bench/sites
-    - erpnext-assets:/home/frappe/frappe-bench/sites/assets
     - erpnext-logs:/home/frappe/frappe-bench/logs
     depends_on:
       erpnext-mariadb:
@@ -121,15 +117,26 @@ services:
         condition: service_healthy
       erpnext-configurator:
         condition: service_completed_successfully
-
   erpnext-backend:
-    <<: *erpnext
-    container_name: erpnext-backend
+    image: frappe/erpnext:v${ERPNEXT_VERSION}
+    restart: unless-stopped
+    init: true
+    security_opt: *id001
+    cap_drop: *id002
+    deploy: *id003
+    logging: *id004
+    volumes:
+    - erpnext-sites:/home/frappe/frappe-bench/sites
+    - erpnext-logs:/home/frappe/frappe-bench/logs
     environment:
-      GUNICORN_THREADS: "2"
-      GUNICORN_WORKERS: "1"
+      GUNICORN_THREADS: '2'
+      GUNICORN_WORKERS: '1'
+    networks: *id005
+    container_name: erpnext-backend
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -H 'Host: erp.wyattau.com' http://127.0.0.1:8000/api/method/ping || exit 1"]
+      test:
+      - CMD-SHELL
+      - 'curl -fsS -H ''Host: erp.wyattau.com'' http://127.0.0.1:8000/api/method/ping || exit 1'
       interval: 30s
       timeout: 10s
       retries: 3
@@ -143,13 +150,21 @@ services:
         condition: service_completed_successfully
       erpnext-build-assets:
         condition: service_completed_successfully
-
   erpnext-socketio:
-    <<: *erpnext
-    container_name: erpnext-socketio
-    command: node /home/frappe/frappe-bench/apps/frappe/socketio.js
+    image: frappe/erpnext:v${ERPNEXT_VERSION}
     restart: unless-stopped
     init: true
+    security_opt: *id001
+    cap_drop: *id002
+    deploy: *id003
+    logging: *id004
+    volumes:
+    - erpnext-sites:/home/frappe/frappe-bench/sites
+    - erpnext-logs:/home/frappe/frappe-bench/logs
+    environment: *id006
+    networks: *id005
+    container_name: erpnext-socketio
+    command: node /home/frappe/frappe-bench/apps/frappe/socketio.js
     depends_on:
       erpnext-mariadb:
         condition: service_healthy
@@ -157,7 +172,6 @@ services:
         condition: service_healthy
       erpnext-configurator:
         condition: service_completed_successfully
-
   erpnext-assets:
     image: nginx:alpine
     container_name: erpnext-assets
@@ -184,12 +198,13 @@ services:
         max-size: 10m
         max-file: '3'
     volumes:
-    - erpnext-assets:/sites:ro
     - ./nginx-assets.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
     - traefik_net
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1/health || exit 1
       interval: 10s
       timeout: 5s
       retries: 5
@@ -197,9 +212,19 @@ services:
     depends_on:
       erpnext-build-assets:
         condition: service_completed_successfully
-
   erpnext-scheduler:
-    <<: *erpnext
+    image: frappe/erpnext:v${ERPNEXT_VERSION}
+    restart: unless-stopped
+    init: true
+    security_opt: *id001
+    cap_drop: *id002
+    deploy: *id003
+    logging: *id004
+    volumes:
+    - erpnext-sites:/home/frappe/frappe-bench/sites
+    - erpnext-logs:/home/frappe/frappe-bench/logs
+    environment: *id006
+    networks: *id005
     container_name: erpnext-scheduler
     command: bench schedule
     depends_on:
@@ -209,9 +234,19 @@ services:
         condition: service_healthy
       erpnext-configurator:
         condition: service_completed_successfully
-
   erpnext-queue-short:
-    <<: *erpnext
+    image: frappe/erpnext:v${ERPNEXT_VERSION}
+    restart: unless-stopped
+    init: true
+    security_opt: *id001
+    cap_drop: *id002
+    deploy: *id003
+    logging: *id004
+    volumes:
+    - erpnext-sites:/home/frappe/frappe-bench/sites
+    - erpnext-logs:/home/frappe/frappe-bench/logs
+    environment: *id006
+    networks: *id005
     container_name: erpnext-queue-short
     command: bench worker --queue short,default
     depends_on:
@@ -221,7 +256,6 @@ services:
         condition: service_healthy
       erpnext-configurator:
         condition: service_completed_successfully
-
   erpnext-mariadb:
     image: ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8
     container_name: erpnext-mariadb
@@ -245,11 +279,13 @@ services:
     - --max-connections=20
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MARIADB_AUTO_UPGRADE: "1"
+      MARIADB_AUTO_UPGRADE: '1'
     volumes:
     - erpnext-db:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test:
+      - CMD-SHELL
+      - mariadb-admin ping -h localhost --silent
       start_period: 10s
       interval: 10s
       timeout: 5s
@@ -265,9 +301,8 @@ services:
       options:
         max-size: 10m
         max-file: '3'
-
   erpnext-redis:
-    image: ghcr.io/wyattau/evergreenimageregistry/redis:8.6-alpine
+    image: ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine
     container_name: erpnext-redis
     restart: unless-stopped
     init: true
@@ -275,9 +310,21 @@ services:
     - no-new-privileges:true
     cap_drop:
     - ALL
-    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru --save ""
+    command:
+    - redis-server
+    - --requirepass
+    - ${REDIS_PASSWORD}
+    - --maxmemory
+    - 64mb
+    - --maxmemory-policy
+    - allkeys-lru
+    - --save
+    - ''
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test:
+      - CMD
+      - redis-cli
+      - ping
       interval: 10s
       timeout: 5s
       retries: 3
@@ -295,14 +342,12 @@ services:
       options:
         max-size: 10m
         max-file: '3'
-
 volumes:
-  erpnext-sites:
-  erpnext-assets:
-  erpnext-logs:
-  erpnext-db:
-  erpnext-redis-data:
-
+  erpnext-sites: null
+  erpnext-assets: null
+  erpnext-logs: null
+  erpnext-db: null
+  erpnext-redis-data: null
 networks:
   default:
     name: erpnext_default

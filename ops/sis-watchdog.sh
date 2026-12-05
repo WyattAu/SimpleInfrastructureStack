@@ -6,7 +6,7 @@
 #   install -m 600 <(sops -d secrets/watchdog-token.txt) /etc/sis-watchdog/eventbus-token
 # The file must contain only the token. A missing file degrades event
 # delivery to the remote-check-only path (fail visible, not silent).
-NTFY="https://ntfy.sh/wyattau-infra-0e92568ce5d04343c3b796ed558a04b9"
+NTFY="https://ntfy.sh/"$(cat "$HOME/.config/opencode/keys/ntfy-topic" 2>/dev/null)""
 # Estate eventbusd (dogfood wave 2): durable watchdog event history.
 EVENTBUS="http://192.168.1.3:9004"
 TOKEN_FILE="/etc/sis-watchdog/eventbus-token"

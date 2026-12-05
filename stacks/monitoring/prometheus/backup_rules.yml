@@ -1,0 +1,25 @@
+groups:
+  - name: sis-backup
+    interval: 5m
+    rules:
+      - alert: SisBackupOffsiteStale
+        expr: time() - sis_backup_offsite_last_success > 93600
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SIS offsite backup stale: last success {{ $value | humanizeDuration }} ago (threshold 26h)"
+      - alert: SisBackupMetricMissing
+        expr: absent(sis_backup_offsite_last_success)
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "sis_backup_offsite_last_success absent - the SIS backup chain is not reporting (dead or unscraped)"
+      - alert: SisConfigOffsiteStale
+        expr: time() - sis_config_offsite_last_success > 172800
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "SIS config offsite stale >48h"

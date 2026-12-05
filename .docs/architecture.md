@@ -115,7 +115,7 @@ Containers → exporters → VictoriaMetrics → vmalert (820 rules) → Alertma
             Grafana (19 dashboards)                            Vuln scan (weekly cron)
 ```
 
-**Alert delivery:** ntfy.sh topic `wyattau-infra-0e92568ce5d04343c3b796ed558a04b9`
+**Alert delivery:** ntfy.sh topic `<redacted-topic>`
 
 ## Backup Strategy
 

@@ -31,7 +31,7 @@ NAS_KEY=~/.ssh/id_ed25519_ferro_test
 HOST01_KEY=~/.config/opencode/keys/hosting01-deploy-ed25519
 CF_TOKEN_FILE=~/.config/opencode/keys/cloudflare-dns-token
 TUNNEL_ID_FILE=/mnt/pool_HDD_x2/infra/stacks/stacks/tunnel/credentials.json
-NTFY_TOPIC=https://ntfy.sh/wyattau-infra-0e92568ce5d04343c3b796ed558a04b9
+NTFY_TOPIC=https://ntfy.sh/"$(cat "$HOME/.config/opencode/keys/ntfy-topic" 2>/dev/null)"
 
 sshn() { ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes -i "$NAS_KEY" "truenas_admin@$NAS" "$@"; }
 

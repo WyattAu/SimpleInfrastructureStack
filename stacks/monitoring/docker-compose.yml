@@ -94,9 +94,11 @@ services:
     volumes:
     - ./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro
     - ./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro
+    - ./prometheus/backup_rules.yml:/etc/vmalert/backup_rules.yml:ro
     command:
     - --rule=/etc/vmalert/alert_rules.yml
     - --rule=/etc/vmalert/recording_rules.yml
+    - --rule=/etc/vmalert/backup_rules.yml
     - --datasource.url=http://monitoring-victoriametrics:8428
     - --notifier.url=http://monitoring-alertmanager:9093
     - --remoteWrite.url=http://monitoring-victoriametrics:8428
