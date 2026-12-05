@@ -188,6 +188,8 @@ if [ "$OFFSITE" -eq 1 ]; then
     source "$CRED_FILE"
 
     info "copying snapshot to offsite (B2)"
+    OFFSITE_URL="s3://${B2_ENDPOINT}/${B2_BUCKET}/${B2_PREFIX:-repo}"
+    RESTIC_REPOSITORY="$OFFSITE_URL" AWS_ACCESS_KEY_ID="$B2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$B2_SECRET_ACCESS_KEY" restic cat config > /dev/null 2>&1 || { info "initializing offsite repo"; RESTIC_REPOSITORY="$OFFSITE_URL" AWS_ACCESS_KEY_ID="$B2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$B2_SECRET_ACCESS_KEY" restic init > /dev/null || die "offsite repo init failed"; }
     RESTIC_REPOSITORY="s3:https://${B2_ENDPOINT}/${B2_BUCKET}/${B2_PREFIX:-repo}" \
     AWS_ACCESS_KEY_ID="${B2_ACCESS_KEY_ID}" \
     AWS_SECRET_ACCESS_KEY="${B2_SECRET_ACCESS_KEY}" \
@@ -195,8 +197,9 @@ if [ "$OFFSITE" -eq 1 ]; then
         RESTIC_REPOSITORY="s3:https://${B2_ENDPOINT}/${B2_BUCKET}/${B2_PREFIX:-repo}" \
         AWS_ACCESS_KEY_ID="${B2_ACCESS_KEY_ID}" \
         AWS_SECRET_ACCESS_KEY="${B2_SECRET_ACCESS_KEY}" \
-        restic copy "${SNAP_ID}"
+        restic copy --from-repo "${TENANT_RESTIC_REPO:-${BACKUP_BASE}/restic}" --from-password-file /etc/sis-hosting/restic-password "${SNAP_ID}"
 
+    date +%s > "${BACKUP_BASE}/.last-offsite-success"
     info "offsite copy complete for ${SNAP_ID}"
 fi
 
