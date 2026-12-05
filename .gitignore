@@ -1,68 +1,58 @@
-# Secrets (NEVER commit these)
-*.env
-!*.env.example
-!*.env.encrypted
-!versions.env
-*.pem
-*.key
-*.crt
 
-# Cloudflare tunnel credentials (contains tunnel secret)
-stacks/tunnel/credentials.json
-
-# Decrypted secrets temp directory (written at deploy time, cleaned up after)
-.secrets.tmp/
-
-# SOPS metadata (only contains public keys — safe to commit)
-# .sops.yaml is NOT ignored; it contains only age public key references
-
-# Age keys
+*~
+actionlint
 *.age
 age-keygen*
-
+# Age keys
 # Ansible
-*.retry
-*.log
-
-# Webhook (generated from template at runtime)
-stacks/webhook/hooks.yaml
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# IDE
-.idea/
-*.swp
-*.swo
-*~
-
-# Terraform
-*.tfstate
-*.tfstate.*
-.terraform/
-# Note: .terraform.lock.hcl is tracked (provider pinning)
-
-# Temporary files
-/tmp/
-*.tmp
-.forgejo_token
-", d[k])\n"
-stacks/webhook/ssh/
-stacks/webhook/.env
-stacks/blocmarket/
-tf_import.sh
-tunnel/
-stacks/headscale/config/noise.private.key
-stacks/monitoring/alertmanager/alertmanager.yml
-
-# Forgejo token (rotate via web UI, store in secrets/)
-.forgejo_token
-
-# Runtime configs with embedded secrets (generated on TrueNAS)
-stacks/security/config/workers-bouncer/
-stacks/collaboration/config/hookshot/
-stacks/operations/forgejo-runner/config-*.yaml
+ansible/inventory/group_vars/hosting-secrets.yml
 *.bak
 *.bak2
+# Cloudflare tunnel credentials (contains tunnel secret)
+*.crt
+# Decrypted secrets temp directory (written at deploy time, cleaned up after)
+", d[k])\n"
+.DS_Store
+*.env
+!*.env.encrypted
+!*.env.example
+.forgejo_token
+# Forgejo token (rotate via web UI, store in secrets/)
+# IDE
+.idea/
+*.key
+*.log
+# Note: .terraform.lock.hcl is tracked (provider pinning)
+# OS files
+*.pem
+*.retry
+# Runtime configs with embedded secrets (generated on TrueNAS)
 secrets/forgejo_token
+# Secrets (NEVER commit these)
+.secrets.tmp/
+# SOPS metadata (only contains public keys — safe to commit)
+# .sops.yaml is NOT ignored; it contains only age public key references
+stacks/blocmarket/
+stacks/collaboration/config/hookshot/
+stacks/headscale/config/noise.private.key
+stacks/monitoring/alertmanager/alertmanager.yml
+stacks/operations/forgejo-runner/config-*.yaml
+stacks/security/config/workers-bouncer/
+stacks/tunnel/credentials.json
+stacks/webhook/.env
+stacks/webhook/hooks.yaml
+stacks/webhook/ssh/
+*.swo
+*.swp
+# Temporary files
+.terraform/
+# Terraform
+tf_import.sh
+*.tfstate
+*.tfstate.*
+Thumbs.db
+*.tmp
+/tmp/
+tunnel/
+!versions.env
+# Webhook (generated from template at runtime)

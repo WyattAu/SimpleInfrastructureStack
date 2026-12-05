@@ -3,7 +3,7 @@
 # Usage: ./forgejo-ci.sh [repo-name]
 
 FORGEJO_URL="https://forgejo.wyattau.com"
-TOKEN="fe17e0cfd5cfcdf114be57c9481f7d1906ee4a56"
+TOKEN="$(cat "$HOME/.config/opencode/keys/forgejo-api")"
 
 if [ -n "$1" ]; then
   # Check specific repo
