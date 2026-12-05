@@ -147,7 +147,7 @@ docker run --rm -it \
   ghcr.io/wyattau/runner-images/runner-daemon:2.0.0 \
   register \
     --name my-new-runner \
-    --instance http://192.168.1.3:3000 \
+    --instance http://192.168.0.110:3000 \
     --labels ubuntu-latest,node \
     --token <RUNNER_TOKEN_FROM_FORGEJO_UI>
 ```
@@ -160,7 +160,7 @@ systemctl enable --now forgejo-runner@my-new-runner
 
 ### 4. Verify
 
-Check the Forgejo admin panel at `http://192.168.1.3:3000` → Site Administration → Actions → Runners.
+Check the Forgejo admin panel at `http://192.168.0.110:3000` → Site Administration → Actions → Runners.
 
 ## Updating the Daemon Image
 
@@ -298,7 +298,7 @@ Or via the Forgejo admin API:
 # Cancel a stuck run
 curl -X POST \
   -H "Authorization: token <FORGEJO_ADMIN_TOKEN>" \
-  http://192.168.1.3:3000/api/v1/admin/runners/<RUNNER_ID>/tasks/<TASK_ID>/cancel
+  http://192.168.0.110:3000/api/v1/admin/runners/<RUNNER_ID>/tasks/<TASK_ID>/cancel
 ```
 
 ## Ansible Variables Reference
@@ -310,7 +310,7 @@ curl -X POST \
 | `forgejo_runner_work_image` | `ghcr.io/wyattau/runner-images/node:1.0.0` | Default work container image |
 | `forgejo_runner_user_uid` | `65532` | UID for the daemon process inside container |
 | `forgejo_runner_docker_gid` | `956` | Docker group GID on CachyOS host |
-| `forgejo_runner_forgejo_url` | `http://192.168.1.3:3000` | Forgejo instance URL |
+| `forgejo_runner_forgejo_url` | `http://192.168.0.110:3000` | Forgejo instance URL |
 | `forgejo_runner_capacity` | `4` | Default concurrent job capacity |
 | `forgejo_runner_timeout` | `3h0m0s` | Job execution timeout |
 | `forgejo_runner_update_timeout` | `1h0m0s` | Job update timeout |

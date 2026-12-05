@@ -1,6 +1,6 @@
 # SimpleInfrastructureStack: Operational Runbook
 
-> TrueNAS SCALE at 192.168.1.3 · Docker Compose · Ansible · GitHub Actions
+> TrueNAS SCALE at 192.168.0.110 · Docker Compose · Ansible · GitHub Actions
 
 ## Architecture Overview
 
@@ -95,13 +95,13 @@ curl -s -o /dev/null -w "%{http_code}" -X POST \
 ### Check Deploy Log
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 "tail -50 /var/log/infra-deploy.log"
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 "tail -50 /var/log/infra-deploy.log"
 ```
 
 ### Check Container Health
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 "sudo docker ps --format 'table {{.Names}}\t{{.Status}}' | sort"
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 "sudo docker ps --format 'table {{.Names}}\t{{.Status}}' | sort"
 ```
 
 ### Check Alerts
@@ -129,19 +129,19 @@ sops --encrypt --input-type dotenv --output-type dotenv --in-place secrets/<stac
 ### Restart a Single Container
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 "sudo docker restart <container-name>"
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 "sudo docker restart <container-name>"
 ```
 
 ### View Container Logs
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 "sudo docker logs --tail 100 <container-name>"
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 "sudo docker logs --tail 100 <container-name>"
 ```
 
 ### SSH via Tunnel
 
 ```bash
-ssh -o ProxyCommand="cloudflared access ssh --hostname ssh.wyattau.com" truenas_admin@192.168.1.3
+ssh -o ProxyCommand="cloudflared access ssh --hostname ssh.wyattau.com" truenas_admin@192.168.0.110
 ```
 
 ## Secrets Management
@@ -351,11 +351,11 @@ Manual rollback:
 
 ```bash
 # Find the previous good commit
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 \
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 \
   "cd /mnt/pool_HDD_x2/infra/stacks && git log --oneline -5"
 
 # Reset and redeploy
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3 \
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 \
   "cd /mnt/pool_HDD_x2/infra/stacks && git reset --hard <SHA>"
 
 # Trigger deploy
@@ -404,7 +404,7 @@ curl -s -o /dev/null -w "%{http_code}" -X POST "https://deploy.wyattau.com/hooks
 If the webhook container is broken, deploy from the server directly:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110
 sudo docker exec infra-webhook bash /opt/webhook/deploy.sh
 ```
 

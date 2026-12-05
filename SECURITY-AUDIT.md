@@ -1,6 +1,6 @@
 # Security audit — server fleet — 2026-12-03
 
-**Scope**: TrueNAS (192.168.1.3), hosting01/PVE (192.168.0.120),
+**Scope**: TrueNAS (192.168.0.110), hosting01/PVE (192.168.0.120),
 docker01 tenant (192.168.0.127), docker02 staging (192.168.0.129),
 runner01 (192.168.0.135), plus the exposure surface (Cloudflare
 tunnels, no inbound ports by design). Method: live sshd effective-state

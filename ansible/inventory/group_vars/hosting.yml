@@ -43,7 +43,7 @@ hosting_tenants: []
 # hosting-api accepts beside the legacy break-glass token. The issuer
 # is the TrueNAS dogfood authbox (loopback via vmbr1); unset = legacy
 # token only.
-hosting_oidc_issuer: "http://192.168.1.3:9005"
+hosting_oidc_issuer: "http://192.168.0.110:9005"
 hosting_oidc_audience: "hosting-api"
 # Durable metering journal (round 6): closed billing windows survive
 # restarts. Lives on the data mount next to the backups it bills for.

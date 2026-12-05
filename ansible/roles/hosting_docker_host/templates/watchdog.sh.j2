@@ -84,7 +84,7 @@ MEM_FULL=$(psi_avg60 memory full); IO_FULL=$(psi_avg60 io full); CPU_SOME=$(psi_
 #    has been older than the newest installed one for over 7 days, so
 #    "we applied patches" can never silently mean "we are not patched".
 RUNNING="vmlinuz-$(uname -r)"
-NEWEST=$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)
+NEWEST=$(ls -1 /boot/vmlinuz-* 2>/dev/null | sed "s|.*/||" | sort -V | tail -1)
 DRIFT_STAMP="{{ hosting_env_dir }}/.kernel-drift-since"
 if [ -n "$NEWEST" ] && [ "$RUNNING" != "$NEWEST" ]; then
     [ -f "$DRIFT_STAMP" ] || date +%s > "$DRIFT_STAMP"

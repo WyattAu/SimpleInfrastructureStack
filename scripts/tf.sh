@@ -76,7 +76,7 @@ export TF_VAR_kc_forgejo_secret
 
 # Forgejo token (generated via: gitea admin user generate-access-token)
 # NOTE: If this fails, generate a new token:
-#   ssh truenas_admin@192.168.1.3 \
+#   ssh truenas_admin@192.168.0.110 \
 #     "sudo docker exec -u git operations-forgejo gitea -c /data/gitea/conf/app.ini \
 #      admin user generate-access-token -u wyatt_admin --scopes all -t terraform"
 if [ -f "$REPO_DIR/secrets/forgejo_token" ]; then

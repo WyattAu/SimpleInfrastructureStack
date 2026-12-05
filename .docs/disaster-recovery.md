@@ -38,7 +38,7 @@ Metrics: appdata/monitoring/textfile-collector/backup.prom
 
 ### Step 1: Access TrueNAS
 ```
-ssh truenas_admin@192.168.1.3
+ssh truenas_admin@192.168.0.110
 ```
 
 ### Step 2: List Available Snapshots

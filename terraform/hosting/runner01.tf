@@ -8,7 +8,7 @@
 # ISOLATION CONTRACT (same pattern as tradebot.tf):
 #   - SEPARATE guest: never shares a VM with tenant workloads (docker01).
 #   - ONE NIC on the management bridge: no tenant bridge.
-#   - The runner reaches forgejo (192.168.1.3:3000) cross-zone via the
+#   - The runner reaches forgejo (192.168.0.110:3000) cross-zone via the
 #     workstation's firewalld intra-zone forward.
 #   - Registration token lives ONLY in /home/wyatt/keys/ on the guest
 #     (0600, read at register time) — never in this repo or cloud-init.

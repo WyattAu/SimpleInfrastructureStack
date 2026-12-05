@@ -43,7 +43,7 @@
 #
 # Prerequisites:
 #   - SSH key: ~/.ssh/id_ed25519
-#   - SSH access: truenas_admin@192.168.1.3
+#   - SSH access: truenas_admin@192.168.0.110
 #   - SOPS age key on TrueNAS: /root/.config/sops/age/keys.txt
 #   - Docker Compose V2 on TrueNAS (or V1 as docker-compose)
 #   - Python 3 on TrueNAS (for Jinja2 template expansion)
@@ -54,7 +54,7 @@ set -euo pipefail
 
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
 SSH_USER="truenas_admin"
-SSH_HOST="192.168.1.3"
+SSH_HOST="192.168.0.110"
 BRANCH="main"
 SKIP_HEALTH=false
 DRY_RUN=false

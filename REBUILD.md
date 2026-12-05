@@ -74,9 +74,9 @@ the restore from its own backups).
 
 - https://forgejo.wyattau.com — up, repos present
 - The runners ×2: registered, a test job runs
-- authbox: `curl http://192.168.1.3:9005/.well-known/openid-configuration`
+- authbox: `curl http://192.168.0.110:9005/.well-known/openid-configuration`
   → 200
-- VictoriaMetrics: `curl http://192.168.1.3:8428/api/v1/query
+- VictoriaMetrics: `curl http://192.168.0.110:8428/api/v1/query
   --data-urlencode 'query=up{instance=~"192.168.0.12.*"}'` → the guests
   up
 - docker01: the ferro canary's /healthz → 200

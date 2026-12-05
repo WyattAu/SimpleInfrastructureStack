@@ -81,7 +81,7 @@ write_files:
       # Register this host as a Forgejo runner and start the daemon.
       # Requires: /home/wyatt/keys/forgejo-runner-reg (0600) with the
       # registration token from
-      # http://192.168.1.3:3000/api/v1/admin/actions/runners/registration-token
+      # http://192.168.0.110:3000/api/v1/admin/actions/runners/registration-token
       set -euo pipefail
       TOKEN_FILE=/home/wyatt/keys/forgejo-runner-reg
       [ -r "$TOKEN_FILE" ] || { echo "missing $TOKEN_FILE"; exit 1; }
@@ -89,7 +89,7 @@ write_files:
       docker run --rm -v /opt/forgejo-runner/data:/data -w /data \
         code.forgejo.org/forgejo/runner:6 \
         forgejo-runner register --no-interactive \
-          --instance http://192.168.1.3:3000 \
+          --instance http://192.168.0.110:3000 \
           --token "$TOKEN" \
           --name hosting01-runner01 \
           --labels "sis-rust:docker://sis-ci-rust:1,ubuntu-latest:docker://catthehacker/ubuntu:act-latest,docker-host:"

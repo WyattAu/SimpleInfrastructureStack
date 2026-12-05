@@ -177,7 +177,7 @@ must exist on hosting01 BEFORE `terraform apply`.
 | Segment | Where | Notes |
 |---|---|---|
 | `.0.x` (192.168.0.0/24) | vmbr0, DHCP from the router | all current guests live here |
-| `.1.x` (192.168.1.0/24) | the workstation (192.168.1.1) is the router | enp3s0 on the workstation; the NAS is 192.168.1.3 |
+| `.1.x` (192.168.1.0/24) | the workstation (192.168.1.1) is the router | enp3s0 on the workstation; the NAS is 192.168.0.110 |
 | Tenant bridge | vmbr1-style (10.10.10.x) | docker01's tenant net — do not touch without review |
 | Cross-zone | the workstation forwards .0.x↔.1.x | firewalld intra-zone forward enabled 2026-11-27 |
 

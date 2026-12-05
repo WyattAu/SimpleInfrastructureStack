@@ -127,7 +127,7 @@ the export is the mitigation. Boot-pool: scrub-clean, healthy.
 
 For any mainstream USB/HID UPS (APC Back-UPS, Eaton 5E/Ellipse, CyberPower):
 the NAS-side NUT config already anticipates `usbhid-ups`. On the NAS
-(192.168.1.3, truenas_admin):
+(192.168.0.110, truenas_admin):
 
 1. Plug the UPS into the NAS USB port; confirm the device:
    `lsusb | grep -iE 'ups|american|cyber|eaton'` and

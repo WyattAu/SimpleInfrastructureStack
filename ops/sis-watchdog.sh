@@ -8,7 +8,7 @@
 # delivery to the remote-check-only path (fail visible, not silent).
 NTFY="https://ntfy.sh/"$(cat "$HOME/.config/opencode/keys/ntfy-topic" 2>/dev/null)""
 # Estate eventbusd (dogfood wave 2): durable watchdog event history.
-EVENTBUS="http://192.168.1.3:9004"
+EVENTBUS="http://192.168.0.110:9004"
 TOKEN_FILE="/etc/sis-watchdog/eventbus-token"
 EVENTBUS_TOKEN=""
 if [ -r "$TOKEN_FILE" ]; then
@@ -31,7 +31,7 @@ EXPECT=$(sudo docker ps --format '{{.Names}} {{.Status}}' 2>/dev/null | grep -E 
 BAD=$(( BAD - EXPECT ))
 [ "$BAD" -lt 0 ] && BAD=0
 echo "FLEET_BAD=$BAD"
-curl -s --max-time 8 http://192.168.1.3:8080/health 2>/dev/null | grep -q pass && echo "HEADSCALE=ok" || echo "HEADSCALE=down"
+curl -s --max-time 8 http://192.168.0.110:8080/health 2>/dev/null | grep -q pass && echo "HEADSCALE=ok" || echo "HEADSCALE=down"
 SD=$(curl -sG --max-time 8 "http://172.16.7.200:8428/api/v1/query" --data-urlencode 'query=count(up == 0)' | python3 -c 'import sys,json; r=json.load(sys.stdin)["data"]["result"]; print(r[0]["value"][1] if r else 0)' 2>/dev/null)
 echo "SCRAPE_DOWN=${SD:-unknown}"
 # Config-drift checks (research loop iter 22): deploy.sh does
@@ -53,7 +53,7 @@ EXPORT_OUT=/mnt/pool_HDD_x2/tank/datasources/sis/appdata/iam/realm-export
 EXPORT_FILE="$EXPORT_OUT/company-realm-realm.json"
 EXPORT_AGE=$(( NOW - $(stat -c %Y "$EXPORT_FILE" 2>/dev/null || echo 0) ))
 if [ "$EXPORT_AGE" -gt 86400 ]; then
-    if ssh -o ConnectTimeout=10 truenas_admin@192.168.1.3 \
+    if ssh -o ConnectTimeout=10 truenas_admin@192.168.0.110 \
         "bash /mnt/pool_HDD_x2/infra/stacks/ops/keycloak-realm-export.sh" \
         >>/tmp/sis-realm-export.log 2>&1;
     then
@@ -67,9 +67,9 @@ else
 fi
 echo "REALM_EXPORT_AGE=$EXPORT_AGE"
 REMOTE
-scp -q /tmp/sis-remote-check.sh truenas_admin@192.168.1.3:/tmp/sis-remote-check.sh >/dev/null 2>&1
-REMOTE_REPORT=$(ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new truenas_admin@192.168.1.3 'bash /tmp/sis-remote-check.sh' 2>/dev/null)
-ssh -o ConnectTimeout=10 truenas_admin@192.168.1.3 'rm -f /tmp/sis-remote-check.sh' >/dev/null 2>&1
+scp -q /tmp/sis-remote-check.sh truenas_admin@192.168.0.110:/tmp/sis-remote-check.sh >/dev/null 2>&1
+REMOTE_REPORT=$(ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new truenas_admin@192.168.0.110 'bash /tmp/sis-remote-check.sh' 2>/dev/null)
+ssh -o ConnectTimeout=10 truenas_admin@192.168.0.110 'rm -f /tmp/sis-remote-check.sh' >/dev/null 2>&1
 
 eval "$REMOTE_REPORT"
 

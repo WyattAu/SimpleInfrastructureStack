@@ -13,7 +13,7 @@ A Windows 11 VM running as a Forgejo Actions runner, providing Windows-native bu
 | Host | CachyOS at 192.168.1.191 (Incus hypervisor) |
 | VM Name | win11 |
 | VM IP | 10.136.57.35 (Incus bridge) |
-| Host access | 192.168.1.3 (TrueNAS, reachable by IP) |
+| Host access | 192.168.0.110 (TrueNAS, reachable by IP) |
 | DNS | Must be set manually to 8.8.8.8 (Incus bridge has no internet DNS) |
 | OS | Windows 11 Pro Build 26200 |
 | Runner Binary | C:\forgejo-runner\forgejo-runner.exe v12.10.1 (Crown0815 GitHub mirror) |

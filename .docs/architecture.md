@@ -11,7 +11,7 @@ Internet
   │     └── CF Access: OTP auth for SSH
   │
   ├── Vodafone ISP (62.49.93.199)
-  │     ├── TrueNAS (192.168.1.3); 96TB ZFS pool
+  │     ├── TrueNAS (192.168.0.110); 96TB ZFS pool
   │     ├── CachyOS (192.168.1.191); CI runner server
   │     └── LAN (192.168.1.0/24)
   │
@@ -20,7 +20,7 @@ Internet
         └── cachyos-runner (100.64.0.3)
 ```
 
-## TrueNAS (192.168.1.3): ~42 Containers
+## TrueNAS (192.168.0.110): ~42 Containers
 
 > Container images are pinned to `ghcr.io/wyattau/evergreenimageregistry`
 > (EIR) across all stacks. **Documented upstream exceptions**: documents

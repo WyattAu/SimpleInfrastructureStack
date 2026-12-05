@@ -101,7 +101,7 @@ FORWARD rules predate the hosting platform. Unblock (operator sudo):
     iptables -I FORWARD 1 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
     iptables -I FORWARD 2 -i wlan0 -o enp3s0 -s 192.168.0.0/24 -d 192.168.1.0/24 -j ACCEPT
 
-then test from docker01: `curl -m8 http://192.168.1.3:9005/.well-known/openid-configuration`.
+then test from docker01: `curl -m8 http://192.168.0.110:9005/.well-known/openid-configuration`.
 Until then: legacy break-glass token auth works; authbox login flows fail.
 Durable fix = hosting01 gateway VM (same SPOF as the LAN cable).
 

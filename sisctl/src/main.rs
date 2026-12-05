@@ -8,7 +8,7 @@ use anyhow::{bail, Context, Result};
 use clap::Parser as _;
 use std::process::Command;
 
-const NAS: &str = "truenas_admin@192.168.1.3";
+const NAS: &str = "truenas_admin@192.168.0.110";
 const NAS_KEY: &str = "~/.ssh/id_ed25519_ferro_test";
 const VM_QUERY: &str = "http://172.16.7.200:8428/api/v1/query";
 

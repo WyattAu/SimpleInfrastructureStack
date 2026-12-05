@@ -9,7 +9,7 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 
 | Device | Address | Access |
 |---|---|---|
-| TrueNAS SCALE (zone B) | 192.168.1.3 | `ssh -i ~/.ssh/id_ed25519_ferro_test truenas_admin@192.168.1.3` (passwordless sudo) |
+| TrueNAS SCALE | 192.168.0.110 | `ssh -i ~/.ssh/id_ed25519_ferro_test truenas_admin@192.168.0.110` (passwordless sudo) |
 | R730 / hosting01 PVE (zone A) | 192.168.0.120 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 root@192.168.0.120` |
 | docker01 (tenant VM 110) | 192.168.0.127 | same key, `wyatt@` |
 | docker02 (staging VM 120) | 192.168.0.129 | same key, `wyatt@` |
@@ -30,11 +30,11 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 
 | Service | URL |
 |---|---|
-| Forgejo (git + CI) | forgejo.wyattau.com / 192.168.1.3:3000, SSH :2222 |
-| authbox (OIDC issuer) | 192.168.1.3:9005 |
-| headscale (tailnet coord) | 192.168.1.3:8080 |
-| VictoriaMetrics | 192.168.1.3:8428 |
-| ferro (NAS dogfood) | 192.168.1.3:8081 |
+| Forgejo (git + CI) | forgejo.wyattau.com / 192.168.0.110:3000, SSH :2222 |
+| authbox (OIDC issuer) | 192.168.0.110:9005 |
+| headscale (tailnet coord) | 192.168.0.110:8080 |
+| VictoriaMetrics | 192.168.0.110:8428 |
+| ferro (NAS dogfood) | 192.168.0.110:8081 |
 | Tenant canary | docker02: smoke-files-ferro (prod-20261105) |
 
 ## Cloudflare tunnels
@@ -59,15 +59,13 @@ Rules learned 2026-11-29/30 (kp_ecom BF incident):
   bd3d1153 CNAME (the tunnel self-heals on uplink recovery).
 - **Permanent cure**: register the custom domain in Render, then flip —
   removes TrueNAS/LAN from the production API path entirely.
-- **CI-critical inter-zone route**: the KP docker build fetches the
-  engine from `http://192.168.1.3:3000` (TrueNAS direct, bypassing the
-  tunnel's 100s pack-transfer timeout). hosting01 (zone A) needs the
-  static route `192.168.1.0/24 via 192.168.0.105` — the workstation is
-  the inter-zone router (`ip_forward` persistent in
-  `/etc/sysctl.d/99-sis-gateway.conf`). The route was lost from
-  hosting01's config and every CI docker job failed until it was
-  restored + persisted in `/etc/network/interfaces` (2026-12-01,
-  backup `interfaces.bak-20261201`).
+- **CI forgejo path (updated 2026-12-05)**: the KP docker build fetches
+  the engine from `http://192.168.0.110:3000` (TrueNAS direct, bypassing
+  the tunnel's 100s pack-transfer timeout). The old inter-zone route
+  (`192.168.1.0/24 via 192.168.0.105`, workstation as NAT router) is
+  REMOVED — TrueNAS now lives on zone A (192.168.0.110) and CI reaches
+  forgejo directly over the same L2. The workstation no longer routes
+  or NATs any production traffic.
 - Concurrent vitest runs on one repo share `node_modules/.vite`; a
   stale transform can serve OLD module code (diagnosed as "impossible"
   test failures). Re-run after the other session drains before

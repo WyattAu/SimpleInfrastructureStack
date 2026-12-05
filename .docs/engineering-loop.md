@@ -4907,7 +4907,7 @@ Verified by inspecting the live job container (mount present), then by
 the ledger: cache grew to 450 MB and the warm gate dropped from ~2.5-4
 min to ~35 s. Probe removed after diagnosis.
 
-SIDE FINDING: `truenas_admin@192.168.1.3` publickey auth failed for
+SIDE FINDING: `truenas_admin@192.168.0.110` publickey auth failed for
 ~10 minutes (server accepted the key offer, denied the signature),
 then self-recovered with zero state change; `id_ed25519_ferro_test`
 worked throughout. No root cause. Treated as the same class as the
@@ -5352,7 +5352,7 @@ The lesson, once more: the checker is also software under test  -  its
 own wrong-repo query manufactured a phantom defect class that consumed
 an investigation cycle before the gate's conclusions could be trusted.
 IDENTITY-CHAIN BLOCKER (found 2026-11-24 ~03:2x): docker01 cannot reach
-the OIDC issuer (authbox on the NAS, 192.168.1.3:9005)  -  the guest's
+the OIDC issuer (authbox on the NAS, 192.168.0.110:9005)  -  the guest's
 route to 192.168.1.0/24 goes via the router (default gw), which has no
 .1.x route. The workstation is the only inter-segment router, and its
 FORWARD rules (setup-net.sh era) cover .1.x->wlan0 only. Verified:
@@ -5362,7 +5362,7 @@ FORWARD rules. EXACT UNBLOCK (operator, on the workstation):
   iptables -I FORWARD 1 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
   iptables -I FORWARD 2 -i wlan0 -o enp3s0 -s 192.168.0.0/24 \
     -d 192.168.1.0/24 -j ACCEPT
-Then test from docker01: curl -m8 http://192.168.1.3:9005/.well-known/
+Then test from docker01: curl -m8 http://192.168.0.110:9005/.well-known/
 openid-configuration. DURABLE FIX = the hosting01 gateway VM (this
 workstation dependency is the same SPOF as the LAN cable). Impact while
 blocked: hosting-api's OIDC issuer is set but unreachable  -  logins via
@@ -5843,8 +5843,8 @@ packets die in the workstation's forward. The rules LOOK correct
 (ESTABLISHED + wlan0->enp3s0 .0.x->.1.x both ACCEPT, inserted at
 FORWARD 1-2). Operator diagnostic needed (sudo):
   iptables -L FORWARD -v --line-numbers | head -20
-  tcpdump -ni wlan0 'host 192.168.1.3 and icmp'
-  tcpdump -ni enp3s0 'host 192.168.1.3 and icmp'
+  tcpdump -ni wlan0 'host 192.168.0.110 and icmp'
+  tcpdump -ni enp3s0 'host 192.168.0.110 and icmp'
 Candidates: a rule above the operator's inserts, rp_filter on wlan0 for
 the .127 source, conntrack invalid on the forwarded NEW streams, or the
 FORWARD policy. The tailscale alternative (no workstation forward at
@@ -5855,12 +5855,12 @@ config matched. Sketched, not executed.
 
 IDENTITY-CHAIN ROUND-11 CLOSE (2026-11-26 03:0x): two authbox defects
 fixed on the NAS itself - (1) the compose bound 9005 to 127.0.0.1 only
-(hidden from every consumer cross-zone; now bound to 192.168.1.3 and
+(hidden from every consumer cross-zone; now bound to 192.168.0.110 and
 NAS-local curl is 200); (2) the running authbox image is the pre-round-7
 build that still requires the legacy AUTHBOX_CLIENT_SECRET var the
 compose had stopped passing (added back alongside AUTHBOX_CLIENTS).
 Root cause of the remaining break, capture-proven: docker01's SYNs to
-192.168.1.3:9005 never leave the workstation. Via the ROUTER (default
+192.168.0.110:9005 never leave the workstation. Via the ROUTER (default
 gw 192.168.0.1) the flow is SILENTLY DROPPED (curl timeout) - an
 inter-zone ACL; via the WORKSTATION (.0.105, route persisted in
 netplan 60-zone-b-route.yaml after DHCP renewals kept flushing it) the

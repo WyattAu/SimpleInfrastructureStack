@@ -9,7 +9,7 @@ weeks. Self-hosted runners are free and unlimited for private repos.
 
 | Piece | Where | Detail |
 | --- | --- | --- |
-| Forgejo | NAS, `http://192.168.1.3:3000` (`https://git.wyattau.com`) | 15.0.4, Actions enabled |
+| Forgejo | NAS, `http://192.168.0.110:3000` (`https://git.wyattau.com`) | 15.0.4, Actions enabled |
 | Runner | **docker02** (192.168.0.129), container `forgejo-runner` |
 | Runner 2 | **runner01 VM** (145 on hosting01, 6c/6G/32G), same container layout — provisioned by cloning template **9004** (see terraform/hosting/runner01.tf); docker02 runner kept as second worker |
 | (old) | NAS runners retired 2026-11-30 — forgejo OOM root cause;
@@ -35,14 +35,14 @@ docker build -t sis-ci-rust:1 ops/ci/runner-image
 
 ```sh
 TOKEN=$(curl -s -H "Authorization: token $FORGEJO_API" \
-  http://192.168.1.3:3000/api/v1/admin/actions/runners/registration-token \
+  http://192.168.0.110:3000/api/v1/admin/actions/runners/registration-token \
   | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
 
 docker run --rm --user root \
   -v /path/to/forgejo-runner:/data \
   code.forgejo.org/forgejo/runner:6 \
   forgejo-runner register --no-interactive \
-    --instance http://192.168.1.3:3000 --token "$TOKEN" \
+    --instance http://192.168.0.110:3000 --token "$TOKEN" \
     --name nas-sis-rust --labels "sis-rust:docker://sis-ci-rust:1"
 ```
 
@@ -128,4 +128,4 @@ proxy dynamic.yml) and `data_net` (the DB link to
 2222→2522 (git ssh). The 2026-12-02 update reboot lost the manual
 :3000 publish (rule 4) and the data_net attachment — both are baked
 into the stack now; verify with the tunnel + `bash -c 'echo >
-/dev/tcp/192.168.1.3/2222'` after any NAS reboot.
+/dev/tcp/192.168.0.110/2222'` after any NAS reboot.

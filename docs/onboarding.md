@@ -38,7 +38,7 @@ docs/                 User-facing documentation
 
 ```bash
 # Container health
-ssh truenas_admin@192.168.1.3 "sudo docker ps --format 'table {{.Names}}\t{{.Status}}' | sort"
+ssh truenas_admin@192.168.0.110 "sudo docker ps --format 'table {{.Names}}\t{{.Status}}' | sort"
 
 # Alert status
 docker exec operations-forgejo curl -s \
@@ -79,9 +79,9 @@ docker exec operations-forgejo curl -s \
 
 ```bash
 # SSH via Cloudflare Tunnel
-ssh -o ProxyCommand="cloudflared access ssh --hostname ssh.wyattau.com" truenas_admin@192.168.1.3
+ssh -o ProxyCommand="cloudflared access ssh --hostname ssh.wyattau.com" truenas_admin@192.168.0.110
 
 # Manual deploy
-ssh truenas_admin@192.168.1.3
+ssh truenas_admin@192.168.0.110
 sudo docker exec infra-webhook bash /opt/webhook/deploy.sh
 ```

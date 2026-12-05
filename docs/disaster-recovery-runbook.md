@@ -53,7 +53,7 @@ The deploy pipeline includes automatic rollback. If Ansible fails, it resets to 
 
 ```bash
 # SSH to server
-ssh truenas_admin@192.168.1.3
+ssh truenas_admin@192.168.0.110
 
 # Check deploy log
 sudo tail -100 /var/log/infra-deploy.log
@@ -81,7 +81,7 @@ Use Restic to restore specific files or entire directories from a snapshot.
 
 ```bash
 # SSH to server, enter backup container
-ssh truenas_admin@192.168.1.3
+ssh truenas_admin@192.168.0.110
 sudo docker exec -it backup-restic sh
 
 # List snapshots

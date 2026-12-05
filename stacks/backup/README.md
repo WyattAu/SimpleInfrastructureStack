@@ -85,7 +85,7 @@ Commit and push the changes. The next daily backup at 02:00 UTC will automatical
 After the first backup with offsite enabled, check the logs:
 
 ```bash
-ssh truenas_admin@192.168.1.3 "sudo docker logs backup-cron-trigger 2>&1 | grep offsite"
+ssh truenas_admin@192.168.0.110 "sudo docker logs backup-cron-trigger 2>&1 | grep offsite"
 ```
 
 You should see: `Syncing to offsite repository: s3:...` and `Offsite sync completed.`

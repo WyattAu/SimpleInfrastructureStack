@@ -70,7 +70,7 @@ If the stored key has expired, generate a new auth key in the admin console
 
 ```sh
 ssh -i ~/.ssh/id_ed25519 truenas_admin@100.124.36.11     # tailnet
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3       # LAN (unchanged)
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110       # LAN (unchanged)
 ```
 
 MagicDNS: `truenas-1.tail2d2a7d.ts.net`.
@@ -78,7 +78,7 @@ MagicDNS: `truenas-1.tail2d2a7d.ts.net`.
 ## Gotchas
 
 - **The TrueNAS UI is on `:8080`.** Ports 80/443 belong to Traefik (k3s);
-  `https://192.168.1.3/` returns 404.
+  `https://192.168.0.110/` returns 404.
 - **SSH keys live in the TrueNAS user record.** Credentials → Users →
   `truenas_admin` → SSH Public Key holds *all* keys; TrueNAS rewrites
   `~/.ssh/authorized_keys` from it. Edit the record, not the file. A key

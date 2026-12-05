@@ -7,7 +7,7 @@ Internet ← Hyperoptic CGNAT ← TP-Link BE7200 (192.168.0.1)
 Workstation (192.168.0.105, wlan0) ← sis-gateway.service
     ↓ enp3s0 (192.168.1.1/24)
     ↓
-Switch ← TrueNAS (192.168.1.3) + CachyOS (192.168.1.191)
+Switch ← TrueNAS (192.168.0.110) + CachyOS (192.168.1.191)
 ```
 
 ## Pre-shutdown checklist
@@ -29,7 +29,7 @@ Switch ← TrueNAS (192.168.1.3) + CachyOS (192.168.1.191)
 5. Power: TrueNAS → CachyOS → workstation
 6. TrueNAS: pools import → docker starts (boot-race drop-in prevents empty state)
 7. Wait 5 min for ddns → headscale.wyattau.com → new public IP
-8. Verify: `curl http://192.168.1.3:8080/health` (LAN control)
+8. Verify: `curl http://192.168.0.110:8080/health` (LAN control)
 9. Verify: `curl https://headscale.wyattau.com/health` (public, tests forward)
 10. josh-laptop auto-reconnects
 

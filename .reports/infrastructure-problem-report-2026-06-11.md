@@ -1,7 +1,7 @@
 # Infrastructure Problem Report: 2026-06-11
 
 **Generated:** 2026-06-11 19:30 UTC+1
-**Scope:** TrueNAS (192.168.1.3), CachyOS runners (192.168.1.191), Win11 VM (10.136.57.35)
+**Scope:** TrueNAS (192.168.0.110), CachyOS runners (192.168.1.191), Win11 VM (10.136.57.35)
 **Author:** Nexus (Principal Systems Architect)
 
 ---
@@ -265,7 +265,7 @@ Remaining upstream images on TrueNAS, categorized by migration feasibility:
 
 ## 4. Infrastructure Summary
 
-### TrueNAS (192.168.1.3)
+### TrueNAS (192.168.0.110)
 - **Containers:** 49 running
 - **Healthy:** 47
 - **Unhealthy:** 1 (storage-collaboration; pre-existing)

@@ -98,7 +98,7 @@ TrueNAS SCALE Host
 ### Manual Deploy
 
 ```bash
-ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.1.3
+ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110
 sudo docker exec infra-webhook bash /opt/webhook/deploy.sh
 ```
 

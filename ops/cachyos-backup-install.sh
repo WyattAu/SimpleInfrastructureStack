@@ -20,10 +20,10 @@ docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' > "$WORK/meta/contai
 tar czf "$OUT" -C "$WORK" . 2>/dev/null
 rm -rf "$WORK"
 # push to truenas (root key already authorized)
-scp -q "$OUT" truenas_admin@192.168.1.3:/mnt/pool_HDD_x2/tank/datasources/sis/backups/cachyos/
+scp -q "$OUT" truenas_admin@192.168.0.110:/mnt/pool_HDD_x2/tank/datasources/sis/backups/cachyos/
 rm -f "$OUT"
 # prune old ones on truenas (keep 7)
-ssh -o StrictHostKeyChecking=accept-new truenas_admin@192.168.1.3 \
+ssh -o StrictHostKeyChecking=accept-new truenas_admin@192.168.0.110 \
   "cd /mnt/pool_HDD_x2/tank/datasources/sis/backups/cachyos 2>/dev/null && ls -t cachyos-state-*.tar.gz 2>/dev/null | tail -n +$((KEEP+1)) | xargs -r rm -f" 2>/dev/null || true
 echo "cachyos backup $STAMP pushed"
 BK
