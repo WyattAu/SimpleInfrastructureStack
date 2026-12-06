@@ -16,6 +16,11 @@
 # one with `restic init` and pass it via TENANT_RESTIC_REPO — see README.
 # ==============================================================================
 set -euo pipefail
+# sweep observability: the daemon swallows our stdout — keep our own log
+LOGDIR=/var/log/sis-hosting
+mkdir -p "$LOGDIR" 2>/dev/null || true
+[ -f "$LOGDIR/tenant-backup.log" ] && [ "$(stat -c %s "$LOGDIR/tenant-backup.log" 2>/dev/null || echo 0)" -gt 5000000 ] && : > "$LOGDIR/tenant-backup.log"
+exec >> "$LOGDIR/tenant-backup.log" 2>&1
 
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[0;33m'; NC=$'\033[0m'
 die()  { echo -e "${RED}ERROR:${NC} $*" >&2; exit 1; }
