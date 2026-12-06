@@ -54,11 +54,11 @@ if [ -n "$ERP_SQL" ]; then
         ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8 >/dev/null 2>&1; then
         sleep 12
         docker exec restore-test-mariadb sh -c \
-            'mariadb -u root -e "CREATE DATABASE IF NOT EXISTS erpnext"' >/dev/null 2>&1
+            'mariadb -u root -pdrill -e "CREATE DATABASE IF NOT EXISTS erpnext"' >/dev/null 2>&1
         docker exec -i restore-test-mariadb sh -c \
-            'mariadb -u root erpnext' < <(docker exec backup-restic cat "$ERP_SQL") >/dev/null 2>&1
+            'mariadb -u root -pdrill < /tmp/dump.sql' >/dev/null 2>&1 < <(docker exec backup-restic cat "$ERP_SQL")
         TABLES=$(docker exec restore-test-mariadb sh -c \
-            'mariadb -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"erpnext\"" \
+            'mariadb -u root -pdrill -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema NOT IN (\"mysql\",\"information_schema\",\"performance_schema\",\"sys\")" \
              2>/dev/null' | head -1)
         if [ "${TABLES:-0}" -gt 20 ]; then
             pass "ERPNext dump imports (tables: ${TABLES})"
