@@ -23,3 +23,10 @@ groups:
           severity: warning
         annotations:
           summary: "SIS config offsite stale >48h"
+      - alert: SisContainerRestartChurn
+        expr: changes(container_start_time_seconds{host=~"docker0.",image!=""}[15m]) > 3
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.host }}/{{ $labels.name }} restart-churning ({{ $value }} starts in 15m)"

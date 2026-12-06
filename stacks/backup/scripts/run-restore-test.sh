@@ -45,6 +45,34 @@ for tag in operations iam vaultwarden monitoring configs db-dumps; do
     fi
 done
 
+# ERPNext leg: the newest erpnext dump must import into a scratch mariadb
+# (the dump lives inside the restored db-dumps tag; absolute host paths).
+ERP_SQL=$(docker exec backup-restic sh -c \
+    "find ${RESTORE_DIR}/mnt -name 'erpnext.sql' -size +1M 2>/dev/null | sort | tail -1" 2>/dev/null)
+if [ -n "$ERP_SQL" ]; then
+    if docker run -d --name restore-test-mariadb -e MYSQL_ROOT_PASSWORD=drill \
+        ghcr.io/wyattau/evergreenimageregistry/mariadb:11.8 >/dev/null 2>&1; then
+        sleep 12
+        docker exec restore-test-mariadb sh -c \
+            'mariadb -u root -e "CREATE DATABASE IF NOT EXISTS erpnext"' >/dev/null 2>&1
+        docker exec -i restore-test-mariadb sh -c \
+            'mariadb -u root erpnext' < <(docker exec backup-restic cat "$ERP_SQL") >/dev/null 2>&1
+        TABLES=$(docker exec restore-test-mariadb sh -c \
+            'mariadb -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"erpnext\"" \
+             2>/dev/null' | head -1)
+        if [ "${TABLES:-0}" -gt 20 ]; then
+            pass "ERPNext dump imports (tables: ${TABLES})"
+        else
+            fail "ERPNext dump import produced ${TABLES:-0} tables"
+        fi
+        docker rm -f restore-test-mariadb > /dev/null 2>&1 || true
+    else
+        skip "ERPNext drill: scratch mariadb container failed to start"
+    fi
+else
+    skip "ERPNext drill: no erpnext.sql (>1M) in restored db-dumps tag"
+fi
+
 # Step 2: Locate the restored appdata root (dynamic - snapshot paths are absolute)
 APPDATA="${RESTORE_DIR}/${APPDATA_REL}"
 if ! docker exec backup-restic test -d "${APPDATA}"; then
