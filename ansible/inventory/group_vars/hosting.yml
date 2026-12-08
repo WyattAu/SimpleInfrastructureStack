@@ -50,5 +50,5 @@ hosting_oidc_audience: "hosting-api"
 hosting_ledger_db: "{{ hosting_data_mount }}/backups/jobs/ledger.db"
 # Estate eventbusd (dogfood wave 2): durable watchdog/deploy events.
 # Same secret class as hosting_ntfy_url (loopback-only service).
-hosting_eventbus_url: "http://127.0.0.1:9004"
+hosting_eventbus_url: "http://192.168.0.110:9004"
 hosting_eventbus_token: "{{ hostvars[inventory_hostname]['hosting_eventbus_token_secret'] | default(omit) }}"  # value lives in untracked hosting-secrets.yml
