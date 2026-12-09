@@ -1,0 +1,35 @@
+#!/bin/bash
+# r730-power — remote power control for hosting01 (R730) via iDRAC.
+# Reads credentials from ~/.config/opencode/keys/idrac-hosting01.env (0600).
+# NEVER prints or logs credentials; paths only.
+#
+# Usage: r730-power [status|on|off|cycle]
+#   status   — chassis power state (default, read-only)
+#   on       — power on
+#   off      — graceful soft-off via ACPI (OS shuts down cleanly)
+#   cycle    — hard off then on (RECOVERY ONLY — loses VM state)
+
+set -euo pipefail
+ENV_FILE="$HOME/.config/opencode/keys/idrac-hosting01.env"
+
+if [ ! -r "$ENV_FILE" ]; then
+    echo "missing $ENV_FILE — create it (0600) with:" >&2
+    echo "  IDRAC_HOST=192.168.0.50" >&2
+    echo "  IDRAC_USER=<idrac-user>" >&2
+    echo "  IDRAC_PASSWORD=<idrac-password>" >&2
+    exit 1
+fi
+PERMS=$(stat -c '%a' "$ENV_FILE")
+[ "$PERMS" = "600" ] || { echo "refusing: $ENV_FILE must be 0600 (is $PERMS)" >&2; exit 1; }
+# shellcheck disable=SC1090
+set -a; source "$ENV_FILE"; set +a
+: "${IDRAC_HOST:?IDRAC_HOST not set}"; : "${IDRAC_USER:?IDRAC_USER not set}"; : "${IDRAC_PASSWORD:?IDRAC_PASSWORD not set}"
+
+CMD="${1:-status}"
+case "$CMD" in
+    status) ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power status ;;
+    on)     ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power on ;;
+    off)    ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power soft ;;
+    cycle)  ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power cycle ;;
+    *) echo "usage: r730-power [status|on|off|cycle]" >&2; exit 1 ;;
+esac
