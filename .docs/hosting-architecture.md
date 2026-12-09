@@ -39,20 +39,30 @@ component enumerated, upgrade levers measured.
 | Power | 2× 750 W redundant Delta; **draw 145 W** (was ~200 W with the K2s), cap 1792 W — ~600 W free headroom |
 | Noise/cooling | ~4,900 RPM all fans (quiet) via `fan-temp-ctl` controller + thermal fail-safes; iDRAC automatic now viable (no third-party cards except the audio card) |
 
-**Capability levers, in value order:**
+**Capability levers, priced with live listings (2026-12-09):**
 
-1. **RAM**: +128 GiB for ~£150-250 (20 free slots, 32 GB RDIMMs are cheap
-   secondhand) — lifts the tenant ceiling from ~4-5 to ~15-25.
-2. **SSD tier**: 2-4 SAS/SATA SSDs in the bays (backplane is 12 G SAS) —
-   VM root disks or a ZFS special vdev/SLOG; transforms tenant database
-   latency on the all-HDD pool.
-3. **10 GbE NIC**: a used X520/T540 into a freed full-height slot — removes
-   the 1 GbE ceiling for VM migration and tenant traffic.
-4. **Modern GPU**: one freed slot takes a single-slot card (A2/L4 class or
-   consumer) with ample PSU headroom — replaces the lost vGPU capability
-   with something actually supported.
-5. **BIOS update**: 2.7.1 → 2.20.x closes ~8 years of microarch/security
-   fixes; needs an iDRAC window (per the maintenance runbook).
+1. **RAM** (32 GB PC4-2133P RDIMM): singles $140-200 used; **bulk lots run
+   ~$215 for 10× 32 GB** ($21.56/stick, Dec 6 lot). 40→168 GiB ≈ $320-600;
+   40→296 GiB ≈ $640-1,200. Lifts the tenant ceiling ~5×.
+2. **SSD tier** (Micron 5300 PRO, works on the SAS3 backplane): 960 GB
+   $130-180 used, 1.92 TB $285, 3.84 TB $489, 7.68 TB $1,110. A 2× 960 GB
+   tier ≈ $260-360.
+3. **10 GbE** (Intel X520-DA2, dual SFP+): **€21-46 used** — effectively
+   disposable; fits a freed slot.
+4. **BIOS update**: free (time only); needs a runbook window.
+5. **GPU — operator direction: 4× V100 with NVLink.** PHYSICS VERDICT: not
+   possible in the R730. V100 NVLink exists only on **SXM2 baseboards**
+   (PCIe V100 cards have no NVLink connector); the R730 has no SXM2
+   socket, no aux GPU power for more than ~2 cards, and cannot cool
+   ~1,200 W of GPU. The correct chassis is a **Dell C4140 Config K/M**
+   (SXM2 NVLink, 4× 300 W GPUs, dual 2000 W PSU, needs 230 V). Live
+   complete-system prices: 4× V100 **16 GB** (64 GB VRAM) **$4,190-7,400**;
+   4× V100 **32 GB** (128 GB VRAM) **$16,350-19,029**; DIY = C4140 SXM2
+   barebone ~$3,600 + 4× 32 GB modules ~$700-850 ea + 128 GB RAM ~$720
+   ≈ **$8-9k**. The C4140 complements the R730 (2 storage bays only —
+   the R730 stays the storage/tenant node). Note: Volta is dropped from
+   CUDA 13 — stack freezes at CUDA 12 (vLLM/llama.cpp/1Cat-vLLM forks
+   still support it; Qwen-27B-FP8 ≈ 65 tok/s on 4× 16 GB).
 
 Legacy/quirks: the audio card hangs behind a Renesas SH7758 PCIe switch
 (secondary PCI domain 0x83) — cosmetic, works fine. The iDRAC8's Redfish
