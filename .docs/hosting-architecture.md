@@ -21,6 +21,46 @@ all-HDD, so tenant databases want an SSD add-on before latency-sensitive
 tenants land. Both levers are cheap upgrades (~£150-300 total) and are
 the node's first two purchases, ahead of any second production node.
 
+### Full capability inventory (Redfish + OS sweep, 2026-12-09)
+
+Deep sweep after the surprise C-Media audio card discovery — every
+component enumerated, upgrade levers measured.
+
+| Component | Measured 2026-12-09 |
+| --- | --- |
+| Chassis | R730 8×2.5" SAS3 backplane, SKU `8Q00JP2`, serial `CNWS30081V00RS` |
+| Firmware | BIOS **2.7.1 (stale — latest line 2.20.x, ~8 yr of fixes)** · iDRAC8 fw 2.86.86.86 (current-ish) · PERC H730 Mini fw 25.5.9 (current) |
+| CPU | 2× Xeon E5-2620 v4 (Broadwell-EP, 8c/2.1 GHz, 16c/32t total, 2 NUMA). VT-x/VT-d **proven** (GPU passthrough ran for months) |
+| RAM | 40 GiB DDR4-2133 across 4 DIMMs — **20 of 24 slots empty**. Ceiling 768 GB RDIMM (1.5 TB LRDIMM) |
+| Disks | 8 bays: **6× 1.2 TB SAS HDD + 1× 1 TB SAS** in single-drive RAID-0 VDs (`sda`-`sdg`, ZFS owns redundancy — H730 cannot do true passthrough) + **1× 1.2 TB unconfigured spare**. NO SSD, NO NVMe anywhere |
+| Volumes | rpool (PVE root+data) = ZFS mirrors over the 6× 1.2 TB |
+| Network | **4× 1 GbE** Broadcom BCM5720 LOM only — no 10 G anywhere |
+| Slots | K2 GPU pull (Dec 9) freed **2 full-height slots**. Occupied: PERC Mini (board-level), C-Media Xonar DGX audio (kept, operator decision) behind a Renesas SH7758 PCIe-switch card, Matrox G200eR2 (onboard iVGA). Exact free-slot count confirmed visually at next lid-open |
+| Power | 2× 750 W redundant Delta; **draw 145 W** (was ~200 W with the K2s), cap 1792 W — ~600 W free headroom |
+| Noise/cooling | ~4,900 RPM all fans (quiet) via `fan-temp-ctl` controller + thermal fail-safes; iDRAC automatic now viable (no third-party cards except the audio card) |
+
+**Capability levers, in value order:**
+
+1. **RAM**: +128 GiB for ~£150-250 (20 free slots, 32 GB RDIMMs are cheap
+   secondhand) — lifts the tenant ceiling from ~4-5 to ~15-25.
+2. **SSD tier**: 2-4 SAS/SATA SSDs in the bays (backplane is 12 G SAS) —
+   VM root disks or a ZFS special vdev/SLOG; transforms tenant database
+   latency on the all-HDD pool.
+3. **10 GbE NIC**: a used X520/T540 into a freed full-height slot — removes
+   the 1 GbE ceiling for VM migration and tenant traffic.
+4. **Modern GPU**: one freed slot takes a single-slot card (A2/L4 class or
+   consumer) with ample PSU headroom — replaces the lost vGPU capability
+   with something actually supported.
+5. **BIOS update**: 2.7.1 → 2.20.x closes ~8 years of microarch/security
+   fixes; needs an iDRAC window (per the maintenance runbook).
+
+Legacy/quirks: the audio card hangs behind a Renesas SH7758 PCIe switch
+(secondary PCI domain 0x83) — cosmetic, works fine. The iDRAC8's Redfish
+account-mutation endpoint is broken on this firmware (password changes
+are UI-only — see AUDIT 2026-12-05); SSH auth to the iDRAC also rejects
+valid credentials (web path works). Boot mode UEFI, rpool on the
+mirrors.
+
 ### Node placement (final three-server estate, 2026-11-20)
 
 | Node | Role | Runs |
