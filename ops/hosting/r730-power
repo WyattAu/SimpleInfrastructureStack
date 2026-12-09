@@ -1,13 +1,19 @@
 #!/bin/bash
-# r730-power — remote power control for hosting01 (R730) via iDRAC.
-# Reads credentials from ~/.config/opencode/keys/idrac-hosting01.env (0600).
+# r730-power — remote power control for hosting01 (R730) via iDRAC Redfish.
+# Redfish (curl + basic auth) is the handoff-documented path
+# (~/downloads/r730-management.md §3); IPMI-over-LAN is NOT required.
+# Credentials live in ~/.config/opencode/keys/idrac-hosting01.env (0600).
 # NEVER prints or logs credentials; paths only.
 #
-# Usage: r730-power [status|on|off|cycle]
+# Usage: r730-power [status|on|off|cycle|forceoff]
 #   status   — chassis power state (default, read-only)
 #   on       — power on
-#   off      — graceful soft-off via ACPI (OS shuts down cleanly)
-#   cycle    — hard off then on (RECOVERY ONLY — loses VM state)
+#   off      — graceful ACPI shutdown (OS shuts down cleanly)
+#   forceoff — hard power cut (RECOVERY ONLY — loses VM state)
+#   cycle    — force restart (RECOVERY ONLY)
+#
+# Redfish actions return HTTP 204 on success; queries may take 8-30s
+# (the iDRAC webserver warms up slowly).
 
 set -euo pipefail
 ENV_FILE="$HOME/.config/opencode/keys/idrac-hosting01.env"
@@ -25,11 +31,25 @@ PERMS=$(stat -c '%a' "$ENV_FILE")
 set -a; source "$ENV_FILE"; set +a
 : "${IDRAC_HOST:?IDRAC_HOST not set}"; : "${IDRAC_USER:?IDRAC_USER not set}"; : "${IDRAC_PASSWORD:?IDRAC_PASSWORD not set}"
 
+R="https://$IDRAC_HOST"
+AUTH=(-u "$IDRAC_USER:$IDRAC_PASSWORD" -k --max-time 40)
+SYS="$R/redfish/v1/Systems/System.Embedded.1"
 CMD="${1:-status}"
+
 case "$CMD" in
-    status) ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power status ;;
-    on)     ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power on ;;
-    off)    ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power soft ;;
-    cycle)  ipmitool -I lanplus -H "$IDRAC_HOST" -U "$IDRAC_USER" -P "$IDRAC_PASSWORD" power cycle ;;
-    *) echo "usage: r730-power [status|on|off|cycle]" >&2; exit 1 ;;
+    status)
+        curl -sS "${AUTH[@]}" "$SYS" | grep -oE '"PowerState"[^,}]*' | head -1 ;;
+    on)
+        curl -sS "${AUTH[@]}" -X POST -H 'Content-Type: application/json' \
+            -d '{"ResetType":"On"}' "$SYS/Actions/ComputerSystem.Reset" -o /dev/null -w 'HTTP %{http_code}\n' ;;
+    off)
+        curl -sS "${AUTH[@]}" -X POST -H 'Content-Type: application/json' \
+            -d '{"ResetType":"GracefulShutdown"}' "$SYS/Actions/ComputerSystem.Reset" -o /dev/null -w 'HTTP %{http_code}\n' ;;
+    forceoff)
+        curl -sS "${AUTH[@]}" -X POST -H 'Content-Type: application/json' \
+            -d '{"ResetType":"ForceOff"}' "$SYS/Actions/ComputerSystem.Reset" -o /dev/null -w 'HTTP %{http_code}\n' ;;
+    cycle)
+        curl -sS "${AUTH[@]}" -X POST -H 'Content-Type: application/json' \
+            -d '{"ResetType":"ForceRestart"}' "$SYS/Actions/ComputerSystem.Reset" -o /dev/null -w 'HTTP %{http_code}\n' ;;
+    *) echo "usage: r730-power [status|on|off|forceoff|cycle]" >&2; exit 1 ;;
 esac
