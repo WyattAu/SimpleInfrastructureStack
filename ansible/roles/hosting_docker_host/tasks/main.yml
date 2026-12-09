@@ -544,6 +544,22 @@
     name: hosting-cadvisor
     image: "ghcr.io/wyattau/evergreenimageregistry/cadvisor:{{ hosting_cadvisor_version }}"
     restart_policy: unless-stopped
+    # cgroup v2 + Docker's default private cgroup namespace hides the host's
+    # docker-*.scope dirs from the bind mount — cadvisor then exports ONLY the
+    # root cgroup (Dec 9: 0 container series on docker01/02). host namespace
+    # is required for container discovery; orthogonal to userns-remap.
+    cgroupns_mode: host
+    # The userns-remap daemon maps the container's root to an unassigned UID,
+    # which cannot reach /var/run/docker.sock (permission denied — the docker
+    # factory never registered, same 0-container symptom). userns=host on this
+    # one container restores socket access WITHOUT privileged mode; the
+    # daemon's remap still applies to every other container.
+    userns_mode: host
+    # The image drops to distroless nonroot (65532) — which is neither the
+    # socket's owning root nor in the docker group, so the factory still
+    # cannot connect. The official cadvisor deployment runs as root; do the
+    # same (mounts are ro; this is an estate-controlled monitoring agent).
+    user: "0:0"
     ports:
       # loopback-only would hide cAdvisor from the NAS monitoring stack
       # (iteration 29); exposure is gated by the guests' nftables input

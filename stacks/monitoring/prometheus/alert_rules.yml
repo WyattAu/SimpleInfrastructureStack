@@ -40,13 +40,31 @@ groups:
           description: "Container {{ $labels.name }} is using {{ $value | humanizePercentage }} of its CPU limit."
 
       - alert: ContainerRestartLoop
-        expr: increase(container_restarts_total{image!=""}[1h]) > 5
-        for: 5m
+        # cadvisor does not export container_restarts_total (0 series — the
+        # old rule could never fire, which is how the Dec 8 ledger-api
+        # crash-loop went unnoticed). container_start_time_seconds changes
+        # on every daemon restart (same series: restart != recreate, same
+        # container id), so changes() counts restarts directly.
+        expr: changes(container_start_time_seconds{image!="", name!~"FORGEJO-ACTIONS.*"}[15m]) > 4
+        for: 1m
         labels:
           severity: warning
         annotations:
           summary: "Container {{ $labels.name }} restart loop detected"
-          description: "Container {{ $labels.name }} has restarted {{ $value }} times in the last hour."
+          description: "Container {{ $labels.name }} restarted {{ $value }} times in the last 15 minutes."
+
+      # The known casualty: ledger-api crashed ~17h unnoticed on Dec 7-8
+      # because no rule referenced the container. Both ledger-stack
+      # containers must report; a vanishing series = container dead past
+      # staleness (container_last_seen stops when the container does).
+      - alert: LedgerStackContainerDown
+        expr: count(container_last_seen{name=~"ledger-ledger-(api|postgres)-1"}) < 2
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ledger stack container down ({{ $value | humanize }}/2 reporting)"
+          description: "Fewer than 2 of ledger-ledger-api-1 / ledger-ledger-postgres-1 are reporting to cAdvisor for 10+ minutes."
 
       - alert: ContainerDown
         expr: (time() - container_last_seen{image!=""}) > 120

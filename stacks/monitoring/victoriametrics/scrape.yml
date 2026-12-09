@@ -23,7 +23,7 @@ scrape_configs:
     scrape_timeout: 90s
     max_scrape_size: 104857600  # 100MB (tuned metrics produce ~15MB, headroom for growth)
     static_configs:
-      - targets: ['monitoring-cadvisor:8080']
+      - targets: ['192.168.0.127:8081', '192.168.0.129:8081']
   - job_name: 'zfs-exporter'
     scrape_interval: 60s
     static_configs:
@@ -140,30 +140,7 @@ scrape_configs:
       - targets: ['host.docker.internal:4788']
 
   # =========================================================================
-  # CachyOS CI Runner Server (192.168.1.191)
   # =========================================================================
-  - job_name: 'cachyos-node-exporter'
-    static_configs:
-      - targets: ['192.168.1.191:9100']
-        labels:
-          host: 'cachyos'
-  - job_name: 'cachyos-cadvisor'
-    scrape_interval: 120s
-    scrape_timeout: 90s
-    static_configs:
-      - targets: ['192.168.1.191:9090']
-        labels:
-          host: 'cachyos'
-
-  # =========================================================================
-  # Blackbox Exporter — Synthetic Monitoring Probes
-  # =========================================================================
-  # Probes services from inside the network to verify they actually respond.
-  # Complements container-level health checks (up metric) with real HTTP/TCP
-  # request/response validation.
-
-  # Internal HTTP probes — verify services respond with 2xx via internal Docker DNS.
-  # These bypass Traefik and Cloudflare, testing the backend directly.
   - job_name: 'blackbox-http-internal'
     scrape_interval: 60s
     metrics_path: /probe
@@ -271,15 +248,5 @@ scrape_configs:
         labels:
           host: docker01
       - targets: ['192.168.0.129:9100']
-        labels:
-          host: docker02
-  - job_name: 'hosting-cadvisor'
-    scrape_interval: 120s
-    scrape_timeout: 90s
-    static_configs:
-      - targets: ['192.168.0.127:8081']
-        labels:
-          host: docker01
-      - targets: ['192.168.0.129:8081']
         labels:
           host: docker02
