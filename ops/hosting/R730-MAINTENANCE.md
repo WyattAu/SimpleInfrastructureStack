@@ -80,3 +80,44 @@ start after ~05:00.
   designed worst case.
 - Front-panel power works fine; remote power needs the iDRAC env file
   staged. Do not open windows without it.
+
+## Incident lessons 2026-12-10/11 (BIOS flash → PERC fault → recovery)
+
+**What happened**: the approved BIOS 2.7.1→2.10.5 flash reset the boot
+configuration. Chasing it with repeated reboots and BIOS/UEFI mode
+flips wedged the PERC H730 (`MFI Register State 0xF0FF0302`): all 8
+disks vanished from every boot path (UEFI list, legacy list, Boot From
+File, ePSA) for hours. A full AC power drain (both cords, 5+ min) plus
+the controller's own recovery in its Configuration Utility cleared it;
+the box then booted legacy-BIOS into PVE with all 5 VMs.
+
+**Hard truths established**:
+
+- **This box is a LEGACY-BIOS install.** Its ESP holds `i386-pc` grub
+  only (no `grubx64.efi`). Boot mode must stay **BIOS**. Never flip it
+  to UEFI "to fix boot" again.
+- **iDRAC8 2.86 (final release) cannot validate current Dell firmware
+  packages** ("Unable to verify Update Package signature"): 2026-signed
+  DUPs vs 2024 certificate store. Out-of-band firmware updates through
+  the iDRAC are permanently blocked. **Firmware updates run from PVE**
+  using the Dell Linux DUP (verified working: PERC 25.5.9 forced
+  reinstall, 2026-12-11).
+- A PERC fault survives warm reboots, 5-min AC drains and iDRAC
+  reinstalls *sometimes*; a real AC drain + controller config utility
+  recovery is the proven path. Do not power-cycle repeatedly while a
+  controller is initializing.
+- The PERC cache battery was degraded ("ROMB Battery low" warnings from
+  Nov 20) and was removed 2026-12-11 (write-through mode; controller
+  health Warning is expected).
+- The iDRAC's health rollup can read Critical with no API-visible cause
+  (likely chassis-intrusion latch from opening the case). Check the
+  iDRAC UI logs.
+- **Before/after any firmware change**: run
+  `ops/hosting/r730-config-capture.sh` and diff the snapshots. It
+  records boot mode/order, NVRAM boot entries, storage layout and
+  firmware versions under `ops/hosting/state/r730/`.
+- iDRAC oddities on this firmware: VirtualMedia endpoint 400,
+  BootOptions DELETE 405, account password PATCH 500, SSH hangs, VNC
+  keyboard drops keys during POST. Do not build procedures that depend
+  on them.
+
