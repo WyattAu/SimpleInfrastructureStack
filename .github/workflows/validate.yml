@@ -19,6 +19,7 @@ jobs:
   compose-validate:
     name: Compose Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -102,6 +103,7 @@ jobs:
   ansible-check:
     name: Ansible Syntax Check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [compose-validate]
     steps:
       - name: Checkout
@@ -161,6 +163,7 @@ jobs:
   trivy-scan:
     name: Trivy Security Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [compose-validate]
     steps:
       - name: Checkout
@@ -215,6 +218,7 @@ jobs:
   terraform-validate:
     name: Terraform Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -239,6 +243,7 @@ jobs:
   secret-scan:
     name: Secret Scanning (gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -253,6 +258,7 @@ jobs:
   shellcheck:
     name: Shell Script Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -278,6 +284,7 @@ jobs:
   ansible-lint:
     name: Ansible Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [ansible-check]
     steps:
       - name: Checkout
@@ -309,6 +316,7 @@ jobs:
   markdown-link-check:
     name: Markdown Link Check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -325,6 +333,10 @@ jobs:
   terraform-plan:
     name: Terraform Plan (PR only)
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
+    timeout-minutes: 30
     if: github.event_name == 'pull_request'
     steps:
       - name: Checkout
