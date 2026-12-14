@@ -52,6 +52,23 @@
 All four big datasets are backup/artifact classes. The retention call is
 founder-lane: which rotation to prune, then `spa_slop_shift` back to 5.
 
+## Addendum (08:5x UTC): the deeper layer
+
+After the daemon restart, a SECOND failure layer surfaced: **the TrueNAS
+middleware (`middlewared`) has `DockerNetworkService.interfaces_mapping()`
+timing out against the docker API continuously since 06:56** (60s read
+timeouts, repeating). Container-to-container traffic is blocked network-
+wide (every container's host-side veth vanishes after creation; kernel
+log shows steady veth unregister churn — a reconcile loop fighting a
+wedged daemon). The host itself reaches containers fine; east-west does
+not.
+
+The remaining fix is a middleware + docker co-restart (`systemctl
+restart middlewared` then docker, or a TrueNAS reboot) — an
+apps-subsystem-wide intervention left for the founder. Note the dev
+forge is the main casualty; the customer-facing storefront runs on
+Render and was unaffected throughout.
+
 ## Standing risks / follow-ups
 
 - The runners have no watchdog: any forge restart can leave them
