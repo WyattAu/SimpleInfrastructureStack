@@ -121,6 +121,11 @@ Forgejo runners ×2 on the NAS (`sis-rust`, `ubuntu-latest` →
 this workstation. The act_runner's actions layer fails jobs at container
 setup — workflows here use plain git, not actions/checkout (see
 KP/kp_ecom ci-v2 and janus/janus_docs for the pattern).
+(2026-12-15: the actions layer is VERIFIED on the hosting01-kit runner
+— forgejo-runner v13.3.0 + docker-ce >=29; node24 JS actions fail with
+read ENOTCONN under docker <=26. Kit CI contract: ADR-0023 / ADR-0035,
+tag kit-fj-v1. The NAS runners above remain plain-git pending the same
+docker upgrade.)
 
 ## Rules
 
