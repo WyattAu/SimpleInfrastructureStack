@@ -66,6 +66,19 @@ groups:
           summary: "Ledger stack container down ({{ $value | humanize }}/2 reporting)"
           description: "Fewer than 2 of ledger-ledger-api-1 / ledger-ledger-postgres-1 are reporting to cAdvisor for 10+ minutes."
 
+      # 2026-12-13: the forgejo postgres container died at 18:15 and stayed
+      # down for ~2h with no alert (a Docker daemon disruption plus a stale
+      # network endpoint blocked its restart). Both stack containers must
+      # keep reporting; absence past staleness = down.
+      - alert: ForgejoStackContainerDown
+        expr: count(container_last_seen{name=~"operations-(forgejo|postgres-forgejo)"}) < 2
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Forgejo stack container down ({{ $value | humanize }}/2 reporting)"
+          description: "Fewer than 2 of operations-forgejo / operations-postgres-forgejo are reporting to cAdvisor for 10+ minutes. The forge (git, CI, mirrors) is degraded."
+
       - alert: ContainerDown
         expr: (time() - container_last_seen{image!=""}) > 120
         for: 2m
