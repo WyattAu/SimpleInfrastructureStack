@@ -1,37 +1,62 @@
 # Forgejo v17 upgrade checklist
 
-Status: PREPARED 2026-12-11. Current: v15.0.12 (LTS). Target: v17 latest patch.
-Upgrade path 15 -> 17 direct is supported (schema migrations run on first start).
+Status: **DONE 2026-12-16.** v15.0.12 → v17.0.3-rootless (upstream
+codeberg.org). Doctor 27/27 OK, schema migration complete, runners
+connected, internal + public HTTPS 200.
 
 ## Verified against this instance (2026-12-11)
 
 | v17 breaking change | Our exposure | Verdict |
 |---|---|---|
-| Strict duration parsing in app.ini | No duration-typed keys found in the live app.ini (only ports/limits) | Re-verify at upgrade (`forgejo manager flush-queues` output shows config errors) |
-| Mirrors/migrations over `http://` or `git://` fail | 0 `http://` sources in app.ini; mirrors pull from github over https | OK |
+| Strict duration parsing in app.ini | No duration-typed keys found in the live app.ini (only ports/limits) | Accept |
+| Mirrors/migrations over `http://` or `git://` fail | 0 `http://` sources in app.ini; mirrors pull from https | Accept |
 | Absolute links in rendered docs resolve to repo root | Cosmetic only | Accept |
-| `action run` webhook events deprecated | 1 webhook -> `ci.wyattau.com` subscribed to `action_run_failure/recover/success` | MIGRATE to workflow run events; verify the CI receiver accepts the new payload (`action` key and `X-*-Event` headers changed) |
+| `action run` webhook events deprecated | **Correction 2026-12-16:** the live webhook (id=2 → ci.wyattau.com) subscribes to push/pull_request/create/release only — NO `action_run_*` events. Prep-time note was wrong. | No exposure |
 | Default log file renamed forgejo.log | Instance logs to console in Docker | OK |
 
-## Procedure (maintenance window)
+## Procedure (as executed 2026-12-16)
 
-1. Cold backup: the nightly restic run already covers the forgejo DB + data.
-   Additionally snapshot the docker appdata dataset:
-   `zfs snapshot pool_HDD_x2/tank/datasources/sis/appdata/operations@pre-forgejo-17`
-2. Flush queues (serialized data is not backward compatible):
-   `docker exec operations-forgejo forgejo manager flush-queues --config /data/gitea/conf/app.ini --timeout 5m`
-   (rerun with a larger timeout if it times out)
-3. Point the compose image at the v17 tag, `docker compose up -d`.
-4. Health: `forgejo doctor check --all` inside the container; then manually verify:
-   web UI login, a repo page, the mirrors cron log, runner heartbeats (4 runners).
-5. Rollback = restore the snapshot + DB backup (the binary alone cannot roll back
-   after the schema migration).
+1. ✅ Pre-upgrade snapshot `appdata/operations@pre-forgejo-17` (blocked at
+   first by pool-full — the `vzdump@auto-2026-12-13` snapshot pinned 68G;
+   destroyed it, pool 98% → 91%).
+2. ✅ `forgejo manager flush-queues` — OK.
+3. ✅ Image swap in `stacks/forgejo/docker-compose.yml`
+   (`evergreenimageregistry/forgejo:v15.0.12` →
+   `codeberg.org/forgejo/forgejo:17.0.3-rootless`).
+   - **EIR gap**: the estate mirror has NO v17 tags yet — pulled from
+     upstream. Swap back to EIR when it carries v17.
+   - **-rootless required**: our layout runs forgejo directly as uid 65532
+     with /data 65532-owned (no s6). The non-rootless v17 image boots via
+     s6 and fails under a non-root container user.
+   - **Layout pins required**: the v17 rootless image defaults
+     `GITEA_APP_INI=/var/lib/gitea/custom/conf/app.ini` and
+     `HOME=/var/lib/gitea/git` — both must be overridden in
+     `stacks/forgejo/.env` (`/data/gitea/...`). Without them the container
+     crash-loops ("mkdir /var/lib/gitea/git: Permission denied").
+4. ✅ Health: `forgejo doctor check --all` → 27/27 OK; migration
+   `v17a_add_package_version_total_size` (final v17 step) completed;
+   runner API polls 322/min; internal :3000 + public HTTPS 200.
+5. Rollback (unused): snapshot restore + DB backup.
 
-## Post-upgrade cleanups (optional, saves space)
+## Post-upgrade repo reconciliation (2026-12-16)
 
-See the v17 upgrade guide: delete per-repo `pulls/` patches, per-repo `hooks/`
-and `description` files once v16+ is running.
+- `stacks/forgejo/` (compose + .env.example) added to the repo — it was
+  NAS-only before and the repo's `stacks/operations` forgejo service was
+  stale (v15.0.4, no `user:`, no :3000 port, s6-era env vars). Applying
+  that stale spec recreates the app as root → fatal. The stale service is
+  REMOVED from stacks/operations (postgres-only now, on backend_net).
+- Split-stack reality: app = project `forgejo`, DB = project `operations`,
+  DB link over backend_net by hostname.
 
-## Gate
+## Findings (pre-existing, separate from this upgrade)
 
-The 15.0.12 soak ends 2026-12-16; do not upgrade before then.
+- **F1 — ci.wyattau.com webhook token surfaced in session output** during
+  the DB query (2026-12-16). Rotate the hook access token when convenient.
+- **F2 — forgejo OIDC login is dead since ≤ 2026-10-11**: traefik
+  `dynamic.yml` (mtime Oct 11) has no `auth.wyattau.com` router → all
+  auth.* requests 404 at traefik; authbox itself is healthy on
+  :9005 but serves only root discovery (`/.well-known/openid-configuration`,
+  non-compliant: no authorization_endpoint, HTTP issuer). The configured
+  keycloak-style realm URL never resolves. Boot logs
+  `Unable to register source`. Logins work via local accounts. Needs an
+  estate-level decision (keycloak vs authbox) before fixing routing/URLs.

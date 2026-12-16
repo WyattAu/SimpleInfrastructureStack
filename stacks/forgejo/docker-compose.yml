@@ -1,0 +1,37 @@
+# Forgejo (git forge) APP — the durable spec of the running container.
+# The DB lives in stacks/operations (project "operations"); this stack owns
+# the app container (project "forgejo"). backend_net carries the DB link and
+# the edge/tunnel path.
+#
+# History / gotchas:
+# - Manual :3000 publishes are lost on NAS docker daemon restarts (AUDIT
+#   rule 4) — this stack exists to make the full spec durable.
+# - v17 rootless image: GITEA_APP_INI + HOME MUST be pinned in .env (the
+#   image defaults them to /var/lib/gitea/* which does not exist here).
+# - Image is upstream codeberg.org (EIR mirror has no v17 tags as of
+#   2026-12-16; swap back to evergreenimageregistry when it catches up).
+# - `user: 65532:65532` matters: the rootless image runs forgejo directly
+#   (no s6 privilege drop), so the container user must own /data.
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless
+    container_name: operations-forgejo
+    restart: unless-stopped
+    user: "65532:65532"
+    networks:
+      - backend_net
+      - data_net
+    ports:
+      - '3000:3000'
+      - '2222:2522'
+    env_file: .env
+    volumes:
+      - ${DATA_BASE_PATH}/operations/forgejo:/data:rw
+networks:
+  backend_net:
+    external: true
+    ipam:
+      config:
+      - subnet: 172.16.4.0/24
+  data_net:
+    external: true

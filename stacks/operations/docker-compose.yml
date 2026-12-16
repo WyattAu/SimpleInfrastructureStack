@@ -1,3 +1,8 @@
+# Forgejo database (postgres) — project "operations".
+# The forgejo APP lives in stacks/forgejo (project "forgejo") and reaches
+# this DB over backend_net by hostname. Split stacks: the app spec changed
+# often (upgrades) while the DB spec is stable; separate compose projects
+# also stop `compose up` here from recreating the app container.
 services:
   postgres-forgejo:
     image: ghcr.io/wyattau/evergreenimageregistry/postgres:17-alpine
@@ -22,7 +27,7 @@ services:
     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_FORGEJO}
     - POSTGRES_INITDB_ARGS=-c max_connections=30
     networks:
-    - data_net
+    - backend_net
     healthcheck:
       test:
       - CMD-SHELL
@@ -36,91 +41,6 @@ services:
           cpus: '1.0'
           memory: 4G
           pids: 100
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: '3'
-  forgejo:
-    image: ghcr.io/wyattau/evergreenimageregistry/forgejo:15.0.4
-    container_name: operations-forgejo
-    restart: unless-stopped
-    security_opt:
-    - no-new-privileges:true
-    cap_drop:
-    - ALL
-    cap_add:
-    - CHOWN
-    - DAC_OVERRIDE
-    - FOWNER
-    - SETGID
-    - SETUID
-    ports:
-    - 2222:2522
-    depends_on:
-      postgres-forgejo:
-        condition: service_healthy
-    volumes:
-    - ${DATA_BASE_PATH}/operations/forgejo:/data
-    environment:
-    - USER=git
-    - USER_UID=1000
-    - USER_GID=1000
-    - TZ=${TZ}
-    - GITEA_WORK_DIR=/data/gitea
-    - GITEA_CUSTOM=/data/gitea
-    - FORGEJO__database__DB_TYPE=postgres
-    - FORGEJO__database__HOST=operations-postgres-forgejo:5432
-    - FORGEJO__database__NAME=${POSTGRES_DB_FORGEJO}
-    - FORGEJO__database__USER=${POSTGRES_USER_FORGEJO}
-    - FORGEJO__database__PASSWD=${POSTGRES_PASSWORD_FORGEJO}
-    - FORGEJO__server__DOMAIN=${FORGEJO_SUBDOMAIN}.${DOMAIN_NAME}
-    - FORGEJO__server__ROOT_URL=https://${FORGEJO_SUBDOMAIN}.${DOMAIN_NAME}
-    - FORGEJO__server__SSH_DOMAIN=ssh.wyattau.com
-    - FORGEJO__server__SSH_PORT=2222
-    - FORGEJO__server__START_SSH_SERVER=true
-    - FORGEJO__oauth2_client__ENABLED=true
-    - FORGEJO__oauth2_client__PROVIDERS=keycloak
-    - FORGEJO__oauth2_client__keycloak__PROVIDER=openidConnect
-    - FORGEJO__oauth2_client__keycloak__CLIENT_ID=forgejo
-    - FORGEJO__oauth2_client__keycloak__CLIENT_SECRET=${FORGEJO_OIDC_CLIENT_SECRET}
-    - FORGEJO__oauth2_client__keycloak__AUTO_DISCOVER_URL=https://auth.${DOMAIN_NAME}/realms/company-realm/.well-known/openid-configuration
-    - FORGEJO__service__SHOW_REGISTRATION_BUTTON=false
-    - FORGEJO__mailer__ENABLED=true
-    - FORGEJO__mailer__SMTP_ADDR=${SMTP_HOST}:${SMTP_PORT}
-    - FORGEJO__mailer__FROM=noreply@${DOMAIN_NAME}
-    - FORGEJO__mailer__USER=${SMTP_USERNAME}
-    - FORGEJO__mailer__PASSWD=${SMTP_PASSWORD}
-    - FORGEJO__actions__ENABLED=true
-    - FORGEJO__container__ENABLE=true
-    - FORGEJO__container__REGISTRY_HOST=${REGISTRY_SUBDOMAIN}.${DOMAIN_NAME}
-    networks:
-    - traefik_net
-    - backend_net
-    - data_net
-    labels:
-    - traefik.enable=true
-    - traefik.docker.network=traefik_net
-    - traefik.http.services.forgejo-svc.loadbalancer.server.port=3000
-    - traefik.http.routers.forgejo-web.rule=Host(`${FORGEJO_SUBDOMAIN}.${DOMAIN_NAME}`)
-    - traefik.http.routers.forgejo-web.entrypoints=websecure
-    - traefik.http.routers.forgejo-web.tls.certresolver=cloudflare
-    - traefik.http.routers.forgejo-web.service=forgejo-svc
-    - traefik.http.routers.forgejo-registry.rule=Host(`${REGISTRY_SUBDOMAIN}.${DOMAIN_NAME}`)
-    - traefik.http.routers.forgejo-registry.entrypoints=websecure
-    - traefik.http.routers.forgejo-registry.tls.certresolver=cloudflare
-    - traefik.http.routers.forgejo-registry.service=forgejo-svc
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/shim", "healthcheck", "--tcp", "127.0.0.1:3000"]
-      interval: 60s
-      timeout: 15s
-      retries: 5
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 1G
-          pids: 512
         reservations:
           cpus: '0.25'
           memory: 128M
@@ -134,9 +54,5 @@ services:
   # See /opt/forgejo-runners/ on CachyOS for runner configs.
   # No runners on TrueNAS — prevents git process exhaustion on the NAS.
 networks:
-  traefik_net:
-    external: true
   backend_net:
-    external: true
-  data_net:
     external: true
