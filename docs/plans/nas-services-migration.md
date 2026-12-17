@@ -29,7 +29,7 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
 | 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | done | tunnel→services01 (31 origins); traefik→services01 with nas-fallback delegation + `nas-delegate@file` transport (docs: context7 /traefik/traefik v3.7); keycloak→services01 (healthy, realm discovery 200, forgejo OIDC 0 errors); NAS iam stopped-not-removed (rollback) | authbox still on NAS (dogfood) |
-| 8 | Move forge: forgejo + operations-postgres + registry | active | NAS-side: forgejo/git/registry answer, but NAS containers increasingly have dead veths (hang/502/000 rotating) | next: stop NAS forgejo, rsync appdata+db dump, bring up on services01 |
+| 8 | Move forge: forgejo + operations-postgres + registry | active | services01 staged: composes+envs (`DATA_BASE_PATH=/opt/stacks`), DB dump `forgejo-db.sql.gz` (187M) DONE; bulk appdata copy running in 5 parallel tar streams (git+gitea pending, logs `/tmp/opencode/copy-*.log`, marker `STREAM-DONE-<dir>`) | when streams done: window = stop NAS forgejo+postgres → final delta → start on services01 → flip `forgejo-svc` URL in dynamic.yml → verify → keep NAS stopped 48h |
 | 9 | Move monitoring stack | pending | — | after #7 |
 | 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
 | 11 | Move ERPNext (heaviest, last) | pending | — | after #10 |
