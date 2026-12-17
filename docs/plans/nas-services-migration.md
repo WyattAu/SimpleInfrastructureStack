@@ -28,7 +28,7 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 4 | Phase 0: inventory | active | script `8eae152`; 26/27 stacks repo-tracked | run when #2 closes |
 | 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
-| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | active | next action | cutover first |
+| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | active | **tunnel DONE**: cloudflared runs on services01 (4 conns, verified forgejo/git/registry 200, grafana 302, homepage 403); NAS copy stopped (rollback = start it) | traefik next: map ~40 dynamic.yml backends to NAS published ports |
 | 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
 | 9 | Move monitoring stack | pending | — | after #7 |
 | 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
@@ -105,6 +105,9 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   daemon.log ~700M): truncate logs + journal vacuum before blaming the pool.
 - ZFS \"avail 0B\" at 96% is slop space: reclamation must go below ~93%
   before any write (even sed temp files) succeeds.
+- keycloak crash-loops while REBUILDING its optimized image on a full
+  pool (\"Updating the server image\" every restart) — a full pool breaks
+  containers that write at boot, not just new pulls.
 
 ## Next action
 
