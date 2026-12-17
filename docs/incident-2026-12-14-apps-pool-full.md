@@ -69,6 +69,21 @@ apps-subsystem-wide intervention left for the founder. Note the dev
 forge is the main casualty; the customer-facing storefront runs on
 Render and was unaffected throughout.
 
+## Addendum 2 (2026-12-17): two more findings from the recovery
+
+- **The evergreen image registry rotates GHCR tags.** The operations
+  stack's compose file pins `postgres:17-alpine`; the registry now
+  serves only `17.10` — `compose up` failed with `manifest unknown`.
+  Fixed locally by re-tagging the local image (`docker tag ...17.10
+  ...:17-alpine`). Rule for evergreen-pinned stacks: compose files
+  should pin the digest or an existing tag, and the registry's rotation
+  policy must keep N-1 tags alive.
+- **Docker endpoint creation is broken host-wide on this daemon**: new
+  endpoints get no IP (IPAM allocates, the kernel veth never materializes
+  or loses its addresses); `container inspect` shows empty IPAddress
+  while the container's own eth0 has none. Survives daemon restarts.
+  Only a host reboot clears it — pending founder action.
+
 ## Standing risks / follow-ups
 
 - The runners have no watchdog: any forge restart can leave them
