@@ -1,0 +1,72 @@
+# nas-services-migration
+
+status: active
+updated: 2026-12-17 rev: 1
+
+## Decision (operator-approved 2026-12-17)
+
+Move all service stacks off TrueNAS (192.168.0.110) to a dedicated
+services VM on hosting01 PVE. NAS becomes storage/backup-only (ZFS
+pool, snapshots, restic repo, shares). Compile/test workloads stay on
+hosting01 + CachyOS — NAS rejected as build server (HDD pool, 98%
+full; build IO worsens the exact ingest problem that filled the pool).
+
+Evidence driving the decision (2026-12-16/17 incident chain):
+- TrueNAS docker network DB corrupted twice in one day (kv wipes).
+- VM container ran 17h with zero network attach; alerting dark.
+- Pool-full killed all 64 services at once (backup ingest vs services
+  share one pool; ix-apps/docker data-root on the same pool).
+- Runners already left the NAS (git exhaustion → CachyOS).
+
+## State
+
+| # | Task | Status | Evidence | Next |
+|---|------|--------|----------|------|
+| 1 | Pool emergency: clear vzdump snapshot pins | done | `zfs destroy vzdump@auto-2026-12-14_01-00` (28.7G); zpool 95% 43.9G free; ix-apps avail 28.7G | — |
+| 2 | Docker daemon restart after kv wipe | active | bg shell sh_282e6192d001 | verify 64 containers up |
+| 3 | Fleet verification + publishes diff (rule 4) | pending | — | after #2 |
+| 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | pending | — | script output → `ops/migration/inventory.md` |
+| 5 | R730 capacity survey + services-vm sizing | pending | — | RAM/scratch/vCPU decision |
+| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | pending | — | after #5 |
+| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | pending | — | first cutover |
+| 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
+| 9 | Move monitoring stack | pending | — | after #7 |
+| 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
+| 11 | Move ERPNext (heaviest, last) | pending | — | after #10 |
+| 12 | NAS demotion: docker off, ix-apps retired, storage-only | pending | — | after 48h green on each stack |
+
+## Migration contract (reproducibility rules)
+
+1. Per stack: compose + `.env.example` committed to repo; real `.env`
+   rsync'd to guest at 0600; secrets never enter the repo.
+2. Data: zfs send dataset-per-stack (NAS → guest local) or rsync during
+   a stopped window; checksum after copy.
+3. Bring-up from scratch = compose up -d + healthcheck per stack; must
+   be documented per stack in the migration doc.
+4. Tunnel: same tunnel ID (4efe9873), `config.yml` + `credentials.json`
+   move with the edge stack; zero DNS changes.
+5. Rollback: NAS stacks are stopped, NOT removed, until each stack has
+   48h green on the R730.
+6. Dependency edges to respect (cut in this order):
+   tunnel → traefik → iam-keycloak/authbox → everything else (OIDC
+   depends on keycloak; public routes depend on traefik+tunnel).
+7. Tenant isolation preserved: services-vm is NOT docker01/tenant; no
+   shared compose stacks or bridges with tenant-prod (estate rule 1).
+
+## Next action
+
+Verify the restarted daemon brought up 64 containers (task #3), diff
+`docker ps` publishes against compose (rule 4), then run the Phase 0
+inventory script and commit `ops/migration/inventory.md`.
+
+## Blocked
+
+- wyattdesk-backups (158G) content review: operator decision on staleness
+  before deleting anything; not required for docker start anymore.
+
+## Log
+
+- 2026-12-16 Forgejo v17 upgrade done; repo reconciled (`20da1fa`)
+- 2026-12-16 traefik extra_hosts pin cleared; OIDC fixed; monitoring public paths restored (`44dd5d8`)
+- 2026-12-17 07:05 docker died: ix-apps/docker 100% (pool ingest > capacity)
+- 2026-12-17 vzdump pruned to newest-2/VM (19.1G) + snapshot pin destroyed (28.7G) → 43.9G free
