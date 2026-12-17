@@ -27,7 +27,7 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 3 | Fleet verification + publishes diff (rule 4) | pending | — | after #2 |
 | 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | pending | — | script output → `ops/migration/inventory.md` |
 | 5 | R730 capacity survey + services-vm sizing | done | RAM 39G w/ 23G alloc-hoard (build-vm 32G alloc uses 2.4G); rpool 3.1T free HDD-zfs; sizing below | shrink build-vm → 8G before services-vm create |
-| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | pending | — | after #5 build-vm shrink |
+| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | blocked | spec ready: `terraform/hosting/services01.tf` + `ops/hosting/services01-user-data.yaml` (`6254928`); gate = NAS docker stable (incident) then build-vm shrink | apply terraform after gate |
 | 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | pending | — | first cutover |
 | 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
 | 9 | Move monitoring stack | pending | — | after #7 |
@@ -65,14 +65,16 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 
 ## Next action
 
-Verify the restarted daemon brought up 64 containers (task #3), diff
-`docker ps` publishes against compose (rule 4), then run the Phase 0
-inventory script and commit `ops/migration/inventory.md`.
+Docker on the NAS is stuck in start-rollback (two bg shells pending:
+sh_282e6192, sh_282ee6d5). When they resolve: verify 64 containers +
+publishes diff (task #3). Root cause of the incident is SOLVED (vzdump
+snapshot pin destroyed → 28.7G avail); the start is just slow on the
+saturated HDD pool.
 
 ## Blocked
 
-- wyattdesk-backups (158G) content review: operator decision on staleness
-  before deleting anything; not required for docker start anymore.
+- NAS docker start: IO-saturated pool; three bg shells will notify.
+- services-vm create: waits for NAS incident close + build-vm shrink.
 
 ## Log
 
