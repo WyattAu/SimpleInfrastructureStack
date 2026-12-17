@@ -26,8 +26,8 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 2 | Docker daemon restart after kv wipe | active | bg shell sh_282e6192d001 | verify 64 containers up |
 | 3 | Fleet verification + publishes diff (rule 4) | pending | — | after #2 |
 | 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | pending | — | script output → `ops/migration/inventory.md` |
-| 5 | R730 capacity survey + services-vm sizing | pending | — | RAM/scratch/vCPU decision |
-| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | pending | — | after #5 |
+| 5 | R730 capacity survey + services-vm sizing | done | RAM 39G w/ 23G alloc-hoard (build-vm 32G alloc uses 2.4G); rpool 3.1T free HDD-zfs; sizing below | shrink build-vm → 8G before services-vm create |
+| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | pending | — | after #5 build-vm shrink |
 | 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | pending | — | first cutover |
 | 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
 | 9 | Move monitoring stack | pending | — | after #7 |
@@ -52,6 +52,16 @@ Evidence driving the decision (2026-12-16/17 incident chain):
    depends on keycloak; public routes depend on traefik+tunnel).
 7. Tenant isolation preserved: services-vm is NOT docker01/tenant; no
    shared compose stacks or bridges with tenant-prod (estate rule 1).
+
+## Sizing decision (2026-12-17 survey)
+
+- services-vm: **8 vCPU, 20G RAM, 400G disk on rpool** (HDD-zfs, 3.1T
+  free; no SSD tier exists — DBs get no regression vs today's NAS HDD
+  pool, and services IO splits from backup ingest IO).
+- Precondition: shrink build-vm allocation 32G → 8G (it consumes 2.4G
+  actual) so PVE allocation accounting has headroom.
+- Post-move actual RAM forecast: ~12.5G (existing guests) + ~12–15G
+  (services) ≈ 28G of 39G physical — fits without overcommit risk.
 
 ## Next action
 
