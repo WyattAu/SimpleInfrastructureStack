@@ -74,7 +74,7 @@ services:
         max-size: 10m
         max-file: '3'
   vmalert:
-    image: ghcr.io/wyattau/evergreenimageregistry/vmalert:v1.143.0
+    image: victoriametrics/vmalert:v1.143.0
     container_name: monitoring-vmalert
     restart: unless-stopped
     init: true
@@ -486,7 +486,7 @@ services:
     - ${DATA_BASE_PATH}/monitoring/pgpass:/pgpass
     networks: []
   postgres-exporter:
-    image: ghcr.io/wyattau/evergreenimageregistry/postgres-exporter:v0.17.1
+    image: prometheuscommunity/postgres-exporter:v0.17.1
     container_name: monitoring-postgres-exporter
     restart: unless-stopped
     init: true

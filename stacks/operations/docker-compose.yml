@@ -5,7 +5,7 @@
 # also stop `compose up` here from recreating the app container.
 services:
   postgres-forgejo:
-    image: ghcr.io/wyattau/evergreenimageregistry/postgres:17-alpine
+    image: postgres:17-alpine
     container_name: operations-postgres-forgejo
     init: true
     restart: unless-stopped

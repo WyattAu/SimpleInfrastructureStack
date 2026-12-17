@@ -57,7 +57,7 @@ services:
         max-file: '3'
 
   headscale-postgres:
-    image: ghcr.io/wyattau/evergreenimageregistry/postgres:17-alpine
+    image: postgres:17-alpine
     container_name: headscale-postgres
     restart: unless-stopped
     init: true
