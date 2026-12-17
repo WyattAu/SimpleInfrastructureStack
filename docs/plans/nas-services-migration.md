@@ -23,9 +23,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | # | Task | Status | Evidence | Next |
 |---|------|--------|----------|------|
 | 1 | Pool emergency: clear vzdump snapshot pins | done | `zfs destroy vzdump@auto-2026-12-14_01-00` (28.7G); zpool 95% 43.9G free; ix-apps avail 28.7G | — |
-| 2 | Docker daemon restart after kv wipe | done | NAS rebooted 08:40 under IO storm; docker started no-block; 13+ containers replaying | verify 64 when settled |
-| 3 | Fleet verification + publishes diff (rule 4) | active | forgejo internal+public 200 | full count + ports diff |
-| 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | active | script committed `8eae152`; 26/27 stacks repo-tracked (blocmarket NAS-only) | run on NAS once docker settled |
+| 2 | Docker daemon restart after kv wipe | blocked | NAS rebooted 08:40 under IO storm; dockerd restarted 3x; **16/61 containers up** — rest blocked on EIR-missing image tags (see below) | operator decision: upstream repin vs EIR repopulate |
+| 3 | Fleet verification + publishes diff (rule 4) | pending | forgejo/git/registry/grafana/homepage public 200-403; auth 404 (keycloak rebuilding image); matrix/vault/headscale/kuma down | after #2 |
+| 4 | Phase 0: inventory | active | script `8eae152`; 26/27 stacks repo-tracked | run when #2 closes |
 | 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
 | 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | active | next action | cutover first |
@@ -88,6 +88,27 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   Set DNS=192.168.0.1 in new guests.
 - An empty apt keyring from a failed curl makes apt report a misleading
   InRelease error: always `curl -f`.
+- **EIR mirror is missing image tags that live compose files reference**
+  (manifest unknown): EIR postgres has only 17.10/latest but stacks pin
+  17.1/17-alpine; also missing grafana 12.2.x, vmalert v1.143.0, authbox
+  0.2.0, taiga-*, immich-server, docker-socket-proxy:latest. A running
+  container survives (image is local) but RECREATING it is impossible →
+  a pool-full image GC would brick stacks permanently.
+- Compose v2 aborts a whole stack when ONE image pull fails; per-service
+  `up -d --no-deps` isolates it.
+
+## Next action
+
+Operator decision on the missing EIR tags (repin to upstream vs
+repopulate EIR), then finish the fleet restore + publishes diff.
+keycloak rebuilds its optimized image on its own; auth.wyattau.com
+returns when it listens.
+
+## Blocked
+
+- Fleet restore (#2): EIR-missing tags listed above.
+- Edge cutover (#7+): waits for a green NAS baseline so the before/after
+  hostname diff is meaningful.
 
 ## Log
 
