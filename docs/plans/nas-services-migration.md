@@ -23,12 +23,12 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | # | Task | Status | Evidence | Next |
 |---|------|--------|----------|------|
 | 1 | Pool emergency: clear vzdump snapshot pins | done | `zfs destroy vzdump@auto-2026-12-14_01-00` (28.7G); zpool 95% 43.9G free; ix-apps avail 28.7G | — |
-| 2 | Docker daemon restart after kv wipe | active | bg shell sh_282e6192d001 | verify 64 containers up |
-| 3 | Fleet verification + publishes diff (rule 4) | pending | — | after #2 |
-| 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | pending | — | script output → `ops/migration/inventory.md` |
-| 5 | R730 capacity survey + services-vm sizing | done | RAM 39G w/ 23G alloc-hoard (build-vm 32G alloc uses 2.4G); rpool 3.1T free HDD-zfs; sizing below | shrink build-vm → 8G before services-vm create |
-| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | blocked | spec ready: `terraform/hosting/services01.tf` + `ops/hosting/services01-user-data.yaml` (`6254928`); gate = NAS docker stable (incident) then build-vm shrink | apply terraform after gate |
-| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | pending | — | first cutover |
+| 2 | Docker daemon restart after kv wipe | done | NAS rebooted 08:40 under IO storm; docker started no-block; 13+ containers replaying | verify 64 when settled |
+| 3 | Fleet verification + publishes diff (rule 4) | active | forgejo internal+public 200 | full count + ports diff |
+| 4 | Phase 0: inventory (stacks, networks, ports, secrets, tunnel hostnames) | active | script committed `8eae152`; 26/27 stacks repo-tracked (blocmarket NAS-only) | run on NAS once docker settled |
+| 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
+| 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
+| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | active | next action | cutover first |
 | 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
 | 9 | Move monitoring stack | pending | — | after #7 |
 | 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
@@ -65,16 +65,29 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 
 ## Next action
 
-Docker on the NAS is stuck in start-rollback (two bg shells pending:
-sh_282e6192, sh_282ee6d5). When they resolve: verify 64 containers +
-publishes diff (task #3). Root cause of the incident is SOLVED (vzdump
-snapshot pin destroyed → 28.7G avail); the start is just slow on the
-saturated HDD pool.
+Edge cutover (task #7): on services01 create `/opt/stacks/{edge}`, copy the
+tunnel stack (config.yml + credentials.json from the NAS, 0600), start
+cloudflared, then move proxy(traefik)+iam-keycloak and diff every public
+hostname (baseline: forgejo/git/registry/matrix/vault/headscale 200;
+auth/grafana 302; prometheus 403; kuma/homepage 403).
 
 ## Blocked
 
-- NAS docker start: IO-saturated pool; three bg shells will notify.
-- services-vm create: waits for NAS incident close + build-vm shrink.
+- Full NAS fleet verification: 13/64 containers back after the reboot
+  replay; waiting for count to settle before the publishes diff.
+
+## Lessons (2026-12-17)
+
+- vzdump snapshot @auto-* pin archives across prune runs: after any prune,
+  destroy stale vzdump snapshots or deletions free nothing (68G Dec 16,
+  28.7G Dec 17). Nightly task now excludes pool_HDD_x2/vzdump.
+- The NAS rebooted under a 64-container replay on a 95% HDD pool: starts
+  must run `--no-block` and be verified from outside (curl), not by
+  holding SSH sessions.
+- Router filters external port-53 from new VMs; gateway resolver works.
+  Set DNS=192.168.0.1 in new guests.
+- An empty apt keyring from a failed curl makes apt report a misleading
+  InRelease error: always `curl -f`.
 
 ## Log
 
