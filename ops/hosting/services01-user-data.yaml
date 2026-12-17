@@ -1,0 +1,44 @@
+#cloud-config
+# services01 — estate services VM (migration target)
+# Plan: docs/plans/nas-services-migration.md
+# Deployed to /var/lib/vz/snippets/services01-user-data.yaml by
+# ops/hosting/deploy-cloudinit.sh; referenced by terraform/hosting/services01.tf.
+# Docker/compose installed here (idempotent runcmd); stack bring-up is
+# compose from the repo — no service config lives in this file.
+hostname: services01
+manage_etc_hosts: true
+timezone: Etc/UTC
+users:
+  - name: wyatt
+    groups: [adm, sudo, docker]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMC3678uXVDuIF1H534emyZuDcopGXGl9kOjP3beA6vb terraform-provider@hosting01
+ssh_pwauth: false
+package_update: true
+packages:
+  - qemu-guest-agent
+  - cloud-guest-utils
+  - ca-certificates
+  - curl
+  - gnupg
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  # docker-ce from the official repo (>= 29 required by kit CI contract,
+  # ADR-0023; node24 actions fail under docker <= 26)
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list
+  - apt-get update
+  - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  # data-root on the big disk (the / mount on rpool), isolated from logs
+  - mkdir -p /etc/docker
+  - test -f /etc/docker/daemon.json || echo '{"data-root":"/var/lib/docker","log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}' > /etc/docker/daemon.json
+  - systemctl enable --now docker
+  # sshguard-free baseline: ufw minimal (ssh + intra-zone)
+  - ufw default deny incoming
+  - ufw allow from 192.168.0.0/24 to any port 22 proto tcp
+  - ufw allow from 192.168.1.0/24 to any port 22 proto tcp
+  - ufw --force enable
