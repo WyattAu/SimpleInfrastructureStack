@@ -28,8 +28,8 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 4 | Phase 0: inventory | active | script `8eae152`; 26/27 stacks repo-tracked | run when #2 closes |
 | 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
-| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | active | **tunnel DONE**: cloudflared runs on services01 (4 conns, verified forgejo/git/registry 200, grafana 302, homepage 403); NAS copy stopped (rollback = start it) | traefik next: map ~40 dynamic.yml backends to NAS published ports |
-| 8 | Move forge: forgejo + operations-postgres + registry | pending | — | after #7 |
+| 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | done | tunnel→services01 (31 origins); traefik→services01 with nas-fallback delegation + `nas-delegate@file` transport (docs: context7 /traefik/traefik v3.7); keycloak→services01 (healthy, realm discovery 200, forgejo OIDC 0 errors); NAS iam stopped-not-removed (rollback) | authbox still on NAS (dogfood) |
+| 8 | Move forge: forgejo + operations-postgres + registry | active | NAS-side: forgejo/git/registry answer, but NAS containers increasingly have dead veths (hang/502/000 rotating) | next: stop NAS forgejo, rsync appdata+db dump, bring up on services01 |
 | 9 | Move monitoring stack | pending | — | after #7 |
 | 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
 | 11 | Move ERPNext (heaviest, last) | pending | — | after #10 |
@@ -107,7 +107,16 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   before any write (even sed temp files) succeeds.
 - keycloak crash-loops while REBUILDING its optimized image on a full
   pool (\"Updating the server image\" every restart) — a full pool breaks
-  containers that write at boot, not just new pulls.
+  containers that write at boot, not just new pulls. Moving it to
+  services01 (fresh space) repaired it.
+- Traefik dynamic config: `serversTransports` lives UNDER `http:` (verified
+  via context7 docs v3.7), not top-level; reference as `name@file`.
+  HostRegexp needs an anchored regex (`^.+$`).
+- The tunnel can be moved first and safely: same tunnel ID + origin still
+  pointing at the old traefik = zero routing change (HA replicas overlap).
+- The NAS's recurring failure mode is containers that are \"Up\" with a dead
+  veth (healthy on localhost, unreachable on their network): recreate
+  fixes one at a time; migration is the only durable cure.
 
 ## Next action
 
