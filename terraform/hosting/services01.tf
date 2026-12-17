@@ -41,11 +41,9 @@ resource "proxmox_virtual_environment_vm" "services01" {
     interface    = "scsi0"
   }
 
-  network_interface {
-    bridge     = "vmbr0"
-    trunks     = []
-    vlan_id    = null
-    firewall   = false
+  network_device {
+    bridge   = "vmbr0"
+    firewall = false
   }
 
   operating_system {
@@ -58,7 +56,25 @@ resource "proxmox_virtual_environment_vm" "services01" {
 
   initialization {
     datastore_id = var.snippet_datastore
-    user_data_id = "services01-user-data"
+
+    dns {
+      domain  = var.search_domain
+      # Gateway resolver: the router filters external port-53 from this
+      # VM (observed 2026-12-17) while forwarding via 192.168.0.1 works.
+      servers = ["192.168.0.1"]
+    }
+
+    ip_config {
+      ipv4 {
+        address = "192.168.0.135/24"
+        gateway = "192.168.0.1"
+      }
+    }
+
+    # cloud-init user data managed OUT of terraform state (bpg file
+    # read-back breaks on this PVE build) — deployed by
+    # ops/hosting/deploy-cloudinit.sh to /var/lib/vz/snippets/.
+    user_data_file_id = "local:snippets/services01-user-data.yaml"
   }
 
   lifecycle {

@@ -27,11 +27,14 @@ packages:
 runcmd:
   - systemctl enable --now qemu-guest-agent
   # docker-ce from the official repo (>= 29 required by kit CI contract,
-  # ADR-0023; node24 actions fail under docker <= 26)
+  # ADR-0023; node24 actions fail under docker <= 26).
+  # 2026-12-17 lessons: the router filters external port-53 for this VM
+  # (DNS via 192.168.0.1 only), and a failed key download must NOT leave an
+  # empty keyring behind (curl -f + apt-get then fails loudly).
   - install -m 0755 -d /etc/apt/keyrings
-  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - curl -4 -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
   - echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list
-  - apt-get update
+  - apt-get -o Acquire::ForceIPv4=true update
   - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
   # data-root on the big disk (the / mount on rpool), isolated from logs
   - mkdir -p /etc/docker
