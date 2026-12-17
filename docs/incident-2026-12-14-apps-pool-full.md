@@ -73,7 +73,10 @@ Render and was unaffected throughout.
 
 - The runners have no watchdog: any forge restart can leave them
   crash-looping indefinitely (ADR-0013 in janus_docs documents the
-  pattern; the systemd timer is still TODO).
+  pattern). **DONE 2026-12-17**: the watchdog is live as root cron
+  (`*/5 * * * *` → `~/forge-runner-watchdog.sh` on truenas) — stuck
+  `Restarting` runners restart automatically; log at
+  `~/forge-runner-watchdog.log`.
 - forgejo's API-token auth path hung post-recovery while SSH-key auth
   worked; tokens and SSH keys are independent credential paths — if one
   breaks, use the other. Worth re-testing the token path after the DB
