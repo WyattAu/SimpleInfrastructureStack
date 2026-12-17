@@ -96,12 +96,15 @@ services:
     - ./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro
     - ./prometheus/backup_rules.yml:/etc/vmalert/backup_rules.yml:ro
     command:
+    # VM addressed via the host-published port: docker-embedded DNS hung on
+    # this netns after the 2026-12-16 endpoint churn (IP path was fine);
+    # 192.168.0.110:8428 is stable and matches the documented service map.
     - --rule=/etc/vmalert/alert_rules.yml
     - --rule=/etc/vmalert/recording_rules.yml
     - --rule=/etc/vmalert/backup_rules.yml
-    - --datasource.url=http://monitoring-victoriametrics:8428
+    - --datasource.url=http://192.168.0.110:8428
     - --notifier.url=http://monitoring-alertmanager:9093
-    - --remoteWrite.url=http://monitoring-victoriametrics:8428
+    - --remoteWrite.url=http://192.168.0.110:8428
     - --httpListenAddr=:8880
     networks:
     - backend_net
