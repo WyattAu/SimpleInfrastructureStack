@@ -23,8 +23,8 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | # | Task | Status | Evidence | Next |
 |---|------|--------|----------|------|
 | 1 | Pool emergency: clear vzdump snapshot pins | done | `zfs destroy vzdump@auto-2026-12-14_01-00` (28.7G); zpool 95% 43.9G free; ix-apps avail 28.7G | — |
-| 2 | Docker daemon restart after kv wipe | blocked | NAS rebooted 08:40 under IO storm; dockerd restarted 3x; **16/61 containers up** — rest blocked on EIR-missing image tags (see below) | operator decision: upstream repin vs EIR repopulate |
-| 3 | Fleet verification + publishes diff (rule 4) | pending | forgejo/git/registry/grafana/homepage public 200-403; auth 404 (keycloak rebuilding image); matrix/vault/headscale/kuma down | after #2 |
+| 2 | Docker daemon restart after kv wipe | blocked | 16/61 up; pool ZFS-avail 0B blocks writes; safe-reclaim running (46 stopped containers removed, image prune -a in progress); 5 EIR-missing tags repinned upstream (`3997cac`) | wait for prune; then per-service up pass |
+| 3 | Fleet verification + publishes diff (rule 4) | pending | forgejo/git/registry/grafana/homepage public 200-403; auth 404 (keycloak image rebuild) | after #2 |
 | 4 | Phase 0: inventory | active | script `8eae152`; 26/27 stacks repo-tracked | run when #2 closes |
 | 5 | R730 capacity survey + services-vm sizing | done | sizing in doc; build-vm alloc 32G→8G (`qm set 100`); rpool 3.1T free HDD | — |
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
@@ -96,6 +96,15 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   a pool-full image GC would brick stacks permanently.
 - Compose v2 aborts a whole stack when ONE image pull fails; per-service
   `up -d --no-deps` isolates it.
+- `docker image prune -a` reclaims NOTHING while stopped containers
+  reference the images: remove re-pullable containers first (46 done),
+  protect private-registry ones. Only 5/33 EIR refs were truly missing
+  after the churn settled (manifest inspect is the arbiter, not pull
+  errors).
+- NAS root filesystem filled separately from the data pool (syslog +
+  daemon.log ~700M): truncate logs + journal vacuum before blaming the pool.
+- ZFS \"avail 0B\" at 96% is slop space: reclamation must go below ~93%
+  before any write (even sed temp files) succeeds.
 
 ## Next action
 
