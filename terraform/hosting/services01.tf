@@ -66,7 +66,7 @@ resource "proxmox_virtual_environment_vm" "services01" {
 
     ip_config {
       ipv4 {
-        address = "192.168.0.135/24"
+        address = "192.168.0.136/24"
         gateway = "192.168.0.1"
       }
     }

@@ -4,7 +4,7 @@ Companion to `docs/plans/nas-services-migration.md`. Moves, in dependency
 order: **tunnel → traefik (proxy) → keycloak (iam)**. Every step is
 reversible; do one step per window, verify, then proceed.
 
-Target: services01 = 192.168.0.135 (`/opt/stacks/<name>`). Source: NAS
+Target: services01 = 192.168.0.136 (`/opt/stacks/<name>`). Source: NAS
 192.168.0.110 (`/mnt/pool_HDD_x2/infra/stacks/stacks/<name>`).
 
 ## Step 1 — tunnel (cloudflared)
@@ -15,9 +15,9 @@ do not change in step 1.
 
 ```bash
 # services01 already staged: /opt/stacks/tunnel/{config.yml,credentials.json(600),docker-compose.yml}
-ssh wyatt@192.168.0.135 'cd /opt/stacks/tunnel && sudo docker compose up -d'
+ssh wyatt@192.168.0.136 'cd /opt/stacks/tunnel && sudo docker compose up -d'
 # verify: 4 registered connections in the container log
-ssh wyatt@192.168.0.135 'sudo docker logs infra-tunnel --tail 20 2>&1 | grep -c Registered'
+ssh wyatt@192.168.0.136 'sudo docker logs infra-tunnel --tail 20 2>&1 | grep -c Registered'
 # stop the NAS copy (brief 502s during re-registration)
 ssh truenas_admin@192.168.0.110 'sudo docker stop infra-tunnel'
 # verify public names still resolve through the NAS traefik
