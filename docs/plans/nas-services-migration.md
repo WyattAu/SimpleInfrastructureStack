@@ -30,10 +30,20 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 6 | Provision services-vm per VM-DEPLOYMENT-GUIDE | done | VM 165 services01 8c/20G/400G, .135, docker 29.10.2 + compose v5.8.1, tf `df43508` | — |
 | 7 | Move edge: tunnel + traefik + iam-keycloak + authbox | done | tunnel→services01 (31 origins); traefik→services01 with nas-fallback delegation + `nas-delegate@file` transport (docs: context7 /traefik/traefik v3.7); keycloak→services01 (healthy, realm discovery 200, forgejo OIDC 0 errors); NAS iam stopped-not-removed (rollback) | authbox still on NAS (dogfood) |
 | 8 | Move forge: forgejo + operations-postgres + registry | done | forgejo+DB on services1 (.136): dump restored (352 repos), appdata 44G bulk + files-only delta, app.ini paths OK, public 200; traefik route flipped; NAS pair STOPPED (rollback) | follow-up: re-point runners (they used NAS docker DNS); registry host retest |
-| 9 | Move monitoring stack | pending | — | after #7 |
-| 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack |
+| 9 | Move monitoring stack | active | compose+.env staged; appdata copy running (detached, `/tmp/opencode/mon-copy.log`, marker MON-COPY-DONE) | on done: start on services01, fix vmalert URL to .136, verify grafana/kuma/prometheus |
+| 10 | Move apps (ocis/documents/photos/books/calibre/rss/matrix/vaultwarden/headscale/vpn/office/webhook/homepage/utility/updater/taiga/security/dogfood) | pending | — | per-stack after #9 |
 | 11 | Move ERPNext (heaviest, last) | pending | — | after #10 |
 | 12 | NAS demotion: docker off, ix-apps retired, storage-only | pending | — | after 48h green on each stack |
+
+## Open items (not blocking)
+
+- registry.wyattau.com 502: file router loads clean (throwaway-traefik API: 12/12 enabled),
+  forgejo /v2/ answers 401 locally with the Host header, yet traefik 502s both registry hosts
+  while forgejo/git (same service) are 200. Suspect cross-provider router name shadowing on
+  the live instance; needs live traefik API (publish 8080 temporarily).
+- CI runners: NAS pair Exited (legacy); CachyOS fleet not reachable from here (no key).
+  Re-point when access exists: config address → http://192.168.0.136:3000.
+- runner01 VM holds .135 via DHCP (services01 moved to .136).
 
 ## Migration contract (reproducibility rules)
 
