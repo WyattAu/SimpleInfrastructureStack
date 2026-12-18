@@ -127,6 +127,12 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
 - The NAS's recurring failure mode is containers that are \"Up\" with a dead
   veth (healthy on localhost, unreachable on their network): recreate
   fixes one at a time; migration is the only durable cure.
+- **Duplicate tunnel**: after a cutover, any stack-restore on the old host
+  restarts its cloudflared (same credentials = HA replicas), so requests
+  alternate between old and new traefik → flapping 200/404. Stop the old
+  tunnel AND set its compose restart to \"no\" so a reboot can't revive it.
+- A docker provider can miss container events; restarting traefik re-lists
+  everything (headscale reappeared).
 
 ## Next action
 
