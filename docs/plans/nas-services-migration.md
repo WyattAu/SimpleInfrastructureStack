@@ -133,6 +133,11 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   tunnel AND set its compose restart to \"no\" so a reboot can't revive it.
 - A docker provider can miss container events; restarting traefik re-lists
   everything (headscale reappeared).
+- services01's qemu was OOM-killed twice by the hypervisor: guest
+  allocations (92G) far exceed the R730's 39G RAM. Allocation is not
+  usage: build-vm reserves 32G while using 2.4G. services01 now 12G;
+  build-vm drops to 8G at its next reboot. Watch `dmesg | grep oom` when
+  a VM vanishes.
 
 ## Next action
 
