@@ -10,8 +10,9 @@ GUEST_KEY=${GUEST_KEY:-$HOME/.config/opencode/keys/hosting01-deploy-ed25519}
 REPO=${REPO:-$(cd "$(dirname "$0")/../.." && pwd)}
 APPDATA=/mnt/pool_HDD_x2/tank/datasources/sis/appdata
 STACKS=/mnt/pool_HDD_x2/infra/stacks/stacks
-nas()   { ssh -i "$NAS_KEY" "$NAS" "$@"; }
-guest() { ssh -o BatchMode=yes -i "$GUEST_KEY" "$GUEST" "$@"; }
+COPY_TIMEOUT=${COPY_TIMEOUT:-2400}   # 40 min per data copy; a hung HDD stream must not block the batch
+nas()   { timeout 120 ssh -i "$NAS_KEY" "$NAS" "$@"; }
+guest() { timeout 120 ssh -o BatchMode=yes -i "$GUEST_KEY" "$GUEST" "$@"; }
 
 for S in "$@"; do
   echo "=== $S ==="
@@ -23,8 +24,10 @@ for S in "$@"; do
   if nas "test -f $STACKS/$S/.env"; then
     nas "sudo cat $STACKS/$S/.env" | guest "umask 077 && cat > /opt/stacks/$S/.env && sed -i \"s|^DATA_BASE_PATH=.*|DATA_BASE_PATH=/opt/stacks|\" /opt/stacks/$S/.env"
   fi
-  # 3. data (preserved ownership via sudo extract)
-  nas "sudo tar -c -C $APPDATA $S" 2>/dev/null | guest "sudo tar -x -C /opt/stacks"
+  # 3. data (preserved ownership via sudo extract); bounded so a hung HDD
+  #    stream fails the stack instead of the batch
+  timeout $COPY_TIMEOUT bash -c "ssh -i $NAS_KEY $NAS 'sudo tar -c -C $APPDATA $S' 2>/dev/null | ssh -o BatchMode=yes -i $GUEST_KEY $GUEST 'sudo tar -x -C /opt/stacks'"; RC=$?
+  [ $RC -ne 0 ] && { echo "  DATA COPY rc=$RC (timeout/hung stream?) — re-run later"; continue; }
   # 4. ownership = the stack's top dir owner on the NAS
   UIDGID=$(nas "sudo stat -c '%u:%g' $APPDATA/$S" 2>/dev/null)
   [ -n "$UIDGID" ] && guest "sudo chown -R $UIDGID /opt/stacks/$S" && echo "  owner $UIDGID"
