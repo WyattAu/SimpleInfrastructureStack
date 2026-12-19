@@ -13,7 +13,7 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 | R730 / hosting01 PVE (zone A) | 192.168.0.120 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 root@192.168.0.120` |
 | docker01 (tenant VM 110) | 192.168.0.127 | same key, `wyatt@` |
 | docker02 (staging VM 120) | 192.168.0.129 | same key, `wyatt@` |
-| M710q board (sovereign zone, os-core host) | 192.168.1.191 | distccd TCP 3632 (8 slots, lzo; rust 1.100 exact pin per ADR-0036); ssh access not in key store - TBD; silicon check open: i5-7400 is 4C/4T, verify 8-slot config against the 65W/thermal ceiling |
+| M710q board (sovereign zone, os-core host) | 192.168.1.191 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 wyatt@192.168.1.191` (ferro NAS key also works); distccd TCP 3632 — 4 slots (silicon-verified: i5-7400 4C/4T, no HT; ADR-0036 thermal ceiling); rust pinned 1.100.1 exact via rustup (DS-6 sync green 2026-12-19); sccache 0.19 + redis client; `offload-board.sh` targets it |
 | tradebot (VM 130) | 192.168.0.113 | same key, `wyatt@` |
 | gpu-lab (VM 150) | 192.168.0.131 | same key, `wyatt@` |
 | Workstation (this machine) | 192.168.0.105 / 192.168.1.1 | inter-zone router: enp3s0 = 192.168.1.1/24, wlan0 = 192.168.0.105 |
