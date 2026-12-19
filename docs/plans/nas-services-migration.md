@@ -32,8 +32,8 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 8 | Move forge: forgejo + operations-postgres + registry | done | forgejo+DB on services1 (.136): dump restored (352 repos), appdata 44G bulk + files-only delta, app.ini paths OK, public 200; traefik route flipped; NAS pair STOPPED (rollback) | follow-up: re-point runners (they used NAS docker DNS); registry host retest |
 | 9 | Move monitoring stack | done | 12+ containers on services01 (VM healthy, vmalert up, grafana 302/kuma 403/prometheus 403 = baseline); data 3.3G preserved-owner copy + delta; zfs-exporter stopped (no ZFS on guest); NAS monitoring stopped (rollback) | follow-ups: grafana dashboards check; postgres-exporter needs DB host review |
 | 10 | Move apps | active | Moved+verified: vaultwarden(200) headscale(200) rss(302) books(403 gate) documents security utility accounting vpn project-management(6 svcs) storage (ocis via 18.4G rsync mirror; cloud 403 gate, office 200); collaboration PARKED (DB is postgres 18 data vs 17.10 pin + docker-DNS); blocmarket/authbox/eventbusd/flagsd: no compose source | ERPNext next |
-| 11 | Move ERPNext (heaviest, last) | pending | — | after #10 |
-| 12 | NAS demotion: docker off, ix-apps retired, storage-only | pending | — | after 48h green on each stack |
+| 11 | Move ERPNext (heaviest, last) | active | data in NAMED volumes (not appdata): all 5 volumes streamed NAS→services01 rc=0 (sites/assets/logs/db/redis); compose staged; bring-up running (bg sh_2909d305) | verify erp.wyattau.com after up |
+| 12 | NAS demotion: docker off, ix-apps retired, storage-only | pending | nightly vzdump now excludes build-vm; VM 165 backup running on hosting01 | after 48h green on each stack |
 
 ## Open items (not blocking)
 
