@@ -200,6 +200,7 @@ services:
     volumes:
     - ./nginx-assets.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
+      - backend_net
     - traefik_net
     healthcheck:
       test:
@@ -353,4 +354,6 @@ networks:
     name: erpnext_default
     external: true
   traefik_net:
+    external: true
+  backend_net:
     external: true

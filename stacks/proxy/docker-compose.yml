@@ -145,6 +145,7 @@ services:
     networks:
     - traefik_net
     - backend_net
+    - erpnext_default
     deploy:
       resources:
         limits:
@@ -228,4 +229,6 @@ networks:
   traefik_net:
     external: true
   backend_net:
+    external: true
+  erpnext_default:
     external: true
