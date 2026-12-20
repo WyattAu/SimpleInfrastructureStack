@@ -139,12 +139,17 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   build-vm drops to 8G at its next reboot. Watch `dmesg | grep oom` when
   a VM vanishes.
 
+## Hardening follow-ups (Track 2)
+
+- Restore drill of the 183G archive → VM 999: RUNNING (detached `restore-drill-165`; proves the archive).
+- Host probes NAS+R730 with scoped HostUnreachable alert: DONE (`6a94846`, vmalert 0 fatals).
+- Durable :8428 publish declared in compose (was manual → lost on daemon churn): DONE.
+- 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > 110G free).
+- UPS: hardware, operator.
+
 ## Next action
 
-Operator decision on the missing EIR tags (repin to upstream vs
-repopulate EIR), then finish the fleet restore + publishes diff.
-keycloak rebuilds its optimized image on its own; auth.wyattau.com
-returns when it listens.
+Operator decision on the remaining open items (see table): demotion after soak; collaboration pg18 recreate; registry 502; runners re-point; webhook token rotation.
 
 ## Blocked
 
