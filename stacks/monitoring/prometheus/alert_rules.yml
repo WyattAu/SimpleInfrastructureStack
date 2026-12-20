@@ -873,3 +873,12 @@ groups:
   #           description: >-
   #             CachyOS (CI runners + Minecraft) is using over 90% of memory.
   #             Minecraft server may crash from OOM.
+
+      - alert: HostUnreachable
+        expr: 'probe_success{host=~"nas|r730"} == 0'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Host unreachable: {{ $labels.instance }}"
+          description: "Blackbox TCP probe failing 5m (NAS/R730 reachability)."

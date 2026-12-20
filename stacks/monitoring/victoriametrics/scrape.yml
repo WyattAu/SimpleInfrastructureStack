@@ -250,3 +250,22 @@ scrape_configs:
       - targets: ['192.168.0.129:9100']
         labels:
           host: docker02
+
+  - job_name: blackbox-hosts
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ['192.168.0.110:22']
+        labels:
+          host: nas
+      - targets: ['192.168.0.120:22']
+        labels:
+          host: r730
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: monitoring-blackbox-exporter:9115
