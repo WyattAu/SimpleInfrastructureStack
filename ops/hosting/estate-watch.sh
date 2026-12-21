@@ -22,6 +22,12 @@ cap=$(zpool list -H -o capacity pool_HDD_x2 2>/dev/null | tr -d '%')
 pins=$(zfs list -t snapshot -Hp -o name,used -r pool_HDD_x2 2>/dev/null | awk '$2 > 5368709120 {print $1}' | head -3)
 [ -n "$pins" ] && fails="$fails snapshot-pin($(echo $pins | wc -w))"
 
+# backup freshness: newest vzdump archive and newest restic log < 48h
+newest_arch=$(find /mnt/pool_HDD_x2/vzdump/dump -name 'vzdump-qemu-*.vma.zst' -mmin -2880 2>/dev/null | head -1)
+[ -z "$newest_arch" ] && fails="$fails vzdump-stale-48h"
+newest_restic=$(find /mnt/pool_HDD_x2/tank/datasources/sis/backups -maxdepth 1 -name 'backup-*.log' -mmin -2880 2>/dev/null | head -1)
+[ -z "$newest_restic" ] && fails="$fails restic-stale-48h"
+
 prev=$(cat "$STATE" 2>/dev/null)
 if [ -n "$fails" ]; then
   [ "$prev" != "$fails" ] && alert "ESTATE ALERT:$fails" && echo "$fails" > "$STATE"
