@@ -11,6 +11,7 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 |---|---|---|
 | TrueNAS SCALE | 192.168.0.110 | `ssh -i ~/.ssh/id_ed25519_ferro_test truenas_admin@192.168.0.110` (passwordless sudo) |
 | R730 / hosting01 PVE (zone A) | 192.168.0.120 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 root@192.168.0.120` |
+| services01 (VM 165, ALL estate services) | 192.168.0.136 | same key, `wyatt@192.168.0.136` — docker stacks under `/opt/stacks` |
 | docker01 (tenant VM 110) | 192.168.0.127 | same key, `wyatt@` |
 | docker02 (staging VM 120) | 192.168.0.129 | same key, `wyatt@` |
 | M710q board (sovereign zone, os-core host) | 192.168.1.191 | `ssh -i ~/.config/opencode/keys/hosting01-deploy-ed25519 wyatt@192.168.1.191` (ferro NAS key also works); distccd TCP 3632 — 4 slots (silicon-verified: i5-7400 4C/4T, no HT; ADR-0036 thermal ceiling); rust pinned 1.100.1 exact via rustup (DS-6 sync green 2026-12-19); sccache 0.19 + redis client; `offload-board.sh` targets it |
@@ -32,18 +33,23 @@ Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730
 
 | Service | URL |
 |---|---|
-| Forgejo (git + CI) | forgejo.wyattau.com / 192.168.0.110:3000, SSH :2222 |
-| authbox (OIDC issuer) | 192.168.0.110:9005 |
-| headscale (tailnet coord) | 192.168.0.110:8080 |
-| VictoriaMetrics | 192.168.0.110:8428 |
+| Forgejo (git + CI) | forgejo.wyattau.com / 192.168.0.136:3000 (services01), SSH :2222 |
+| authbox (OIDC issuer) | 192.168.0.110:9005 (dogfood, still on NAS) |
+| headscale (tailnet coord) | 192.168.0.136:8080 (services01) |
+| VictoriaMetrics | 192.168.0.136:8428 (services01) |
 | ferro (NAS dogfood) | 192.168.0.110:8081 |
 | Tenant canary | docker02: smoke-files-ferro (prod-20261105) |
+
+NOTE 2026-12-21: the NAS is **storage-only** (ZFS pool, restic backups,
+shares). Every service runs on services01 (VM 165 on hosting01). If a
+service seems missing on the NAS, that is expected: look on services01
+first, and in `docs/plans/nas-services-migration.md` for its exact home.
 
 ## Cloudflare tunnels
 
 | Tunnel ID | Runner | Routes |
 |---|---|---|
-| 4efe9873 (infra-tunnel) | TrueNAS (container, since Nov 27) | *.wyattau.com: ssh/git :2222, traefik/auth/forgejo/registry/grafana/prometheus/kuma/homepage → 127.0.0.1:443 |
+| 4efe9873 (infra-tunnel) | services01 container (VM 165, since Dec 21; NAS copy retired) | *.wyattau.com: ssh/git :2222, traefik/auth/forgejo/registry/grafana/prometheus/kuma/homepage → 192.168.0.136:443 |
 | 93d2bd0a (local) | Workstation `/home/wyatt/.cloudflared/config.yml` | blocmarket.org + www + api.blocmarket.org → 127.0.0.1:4322/8090 |
 | bd3d1153 | **UNKNOWN — not on any estate box** (workstation/TrueNAS/hosting01/docker01 eliminated; tradebot+gpu-lab powered off; suspected Render-side worker) | api.kingstonpeptides.com → the KP API (Render origin `kp-api-f0zd.onrender.com`) |
 
@@ -118,9 +124,11 @@ Rules learned 2026-11-29/30 (kp_ecom BF incident):
 
 ## CI runners
 
-Forgejo runners ×2 on the NAS (`sis-rust`, `ubuntu-latest` →
-`catthehacker/ubuntu:act-latest`, `docker-host` labels). One runner on
-this workstation. The act_runner's actions layer fails jobs at container
+Forgejo runners ×2 on the NAS are LEGACY (stopped 2026-12-21); the active
+fleet is on CachyOS (`sis-rust`, `ubuntu-latest` →
+`catthehacker/ubuntu:act-latest`, `docker-host` labels) plus one runner on
+this workstation. They poll forgejo on services01 now. The act_runner's
+actions layer fails jobs at container
 setup — workflows here use plain git, not actions/checkout (see
 KP/kp_ecom ci-v2 and janus/janus_docs for the pattern).
 (2026-12-15: the actions layer is VERIFIED on the hosting01-kit runner
