@@ -133,6 +133,17 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   tunnel AND set its compose restart to \"no\" so a reboot can't revive it.
 - A docker provider can miss container events; restarting traefik re-lists
   everything (headscale reappeared).
+- **The R730 host can OOM-kill guest VMs** when host-side workloads compete
+  (2026-12-21: lean-audit.service with MemoryMax=20G + 39G physical killed
+  services01's qemu). Mitigations: oom_score_adj=-500 on the qemu process
+  (set, but transient across VM restarts), lower lean-audit cap, or host
+  swap/zram.
+- **A kv-wipe daemon cycle also deletes custom docker networks**: recreate
+  `backend_net data_net erpnext_default traefik_net` (plain bridges) from
+  compose `external: true` declarations BEFORE restoring stacks, then run
+  the per-stack restore. 44/64 containers and the full public surface
+  recovered that way (registry 502 from earlier vanished with the clean
+  state).
 - services01's qemu was OOM-killed twice by the hypervisor: guest
   allocations (92G) far exceed the R730's 39G RAM. Allocation is not
   usage: build-vm reserves 32G while using 2.4G. services01 now 12G;
