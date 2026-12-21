@@ -15,7 +15,8 @@ import sys
 
 import yaml
 
-REG = "ops/hosting/hostname-registry.yml"
+import os
+REG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hostname-registry.yml")
 SSH = ["ssh", "-o", "BatchMode=yes", "-i", "/home/wyatt/.config/opencode/keys/hosting01-deploy-ed25519", "wyatt@192.168.0.136"]
 LIVE = "/opt/stacks/tunnel/config.yml"
 NO_TLS = {"https-traefik"}

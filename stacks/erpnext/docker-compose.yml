@@ -201,7 +201,7 @@ services:
     - ./nginx-assets.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - backend_net
-    - traefik_net
+      - traefik_net
     healthcheck:
       test:
       - CMD-SHELL
