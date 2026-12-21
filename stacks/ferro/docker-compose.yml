@@ -55,7 +55,7 @@ services:
       - -q
       - http://127.0.0.1:8080/healthz
       timeout: 10s
-    image: ghcr.io/wyattau/ferro:prod-20260905
+    image: ghcr.io/wyattau/ferro:latest   # prod-20260905 tag no longer exists in the registry (2026-12-21); repin when versioned tags return
     init: true
     labels:
     - traefik.enable=true
