@@ -1,0 +1,17 @@
+services:
+  authbox:
+    image: ghcr.io/wyattau/authbox:0.2.0
+    container_name: authbox
+    restart: unless-stopped
+    init: true
+    ports:
+    - 9005:9005
+    volumes:
+    - ${DATA_BASE_PATH}/authbox:/var/lib/authbox
+    environment:
+    - TZ=${TZ:-Etc/UTC}
+    networks:
+    - backend_net
+networks:
+  backend_net:
+    external: true
