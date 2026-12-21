@@ -12,7 +12,8 @@ traefik docker-provider event misses made the label router unreliable.
 | Server starts on services01 (data dir, OIDC env, cedar) | OK |
 | `/healthz` public | 200 |
 | WebDAV `PROPFIND /` | 401 auth challenge (service alive) |
-| Web UI at `/` | 200 (needed the `--static-dir /ui` CLI flag; env alone is ignored) |
+| Web UI at `/` | HTML shell 200 (`--static-dir /ui` CLI flag required; env alone is ignored) |
+| UI assets | BROKEN in image `:latest`: index.html references `/ui/web-*` JS/WASM but the image ships only icons+html (find / -name 'web-*' = none) - blank screen in browsers |
 | REST API | 401 auth challenge |
 | Postgres sidecar | healthy |
 
