@@ -33,7 +33,7 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 | 9 | Move monitoring stack | done | 12+ containers on services01 (VM healthy, vmalert up, grafana 302/kuma 403/prometheus 403 = baseline); data 3.3G preserved-owner copy + delta; zfs-exporter stopped (no ZFS on guest); NAS monitoring stopped (rollback) | follow-ups: grafana dashboards check; postgres-exporter needs DB host review |
 | 10 | Move apps | active | Moved+verified: vaultwarden(200) headscale(200) rss(302) books(403 gate) documents security utility accounting vpn project-management(6 svcs) storage (ocis via 18.4G rsync mirror; cloud 403 gate, office 200); collaboration PARKED (DB is postgres 18 data vs 17.10 pin + docker-DNS); blocmarket/authbox/eventbusd/flagsd: no compose source | ERPNext next |
 | 11 | Move ERPNext (heaviest, last) | done | volumes re-transferred from REAL `erpnext_erpnext-*` names (v1 copied empty bare-name vols); assets rebuilt by image; erp public 200; traefik joined erpnext_default (durable in compose `7ac585a`) | verify a login page flow; NAS copy stopped |
-| 12 | NAS demotion: docker off, ix-apps retired, storage-only | active | appdata originals of soaked stacks DELETED (books 4.8G, operations, storage 18G, utility, monitoring, vaultwarden, vpn, documents, headscale, accounting, project-management, rss, security) after the documented daemon cycle cleared wedged containers. NAS pool 91% / 77G free. Still running on NAS: proxy trio + tunnel(stopped) + backup pair (fallback path) | remaining: retest all hostnames, then drop nas-fallback + stop proxy, NAS = storage-only |
+| 12 | NAS demotion: docker off, ix-apps retired, storage-only | done | NAS proxy stopped + nas-fallback REMOVED from dynamic.yml (0 delegation refs); NAS serves nothing publicly; backup pair (restic) still runs = its only job; two wedged runner containers remain until next daemon cycle | optional: disable docker at next NAS maintenance |
 
 ## Open items (not blocking)
 
@@ -131,6 +131,9 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   restarts its cloudflared (same credentials = HA replicas), so requests
   alternate between old and new traefik → flapping 200/404. Stop the old
   tunnel AND set its compose restart to \"no\" so a reboot can't revive it.
+  **2026-12-21: the real flapper was a SYSTEMD cloudflared-ha on docker02**
+  (same tunnel ID, origin = NAS) - not a container. When flapping persists
+  after container checks, `pgrep -af cloudflared` on EVERY host.
 - A docker provider can miss container events; restarting traefik re-lists
   everything (headscale reappeared).
 - **The R730 host can OOM-kill guest VMs** when host-side workloads compete
