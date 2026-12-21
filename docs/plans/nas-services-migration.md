@@ -152,10 +152,13 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
 
 ## Hardening follow-ups (Track 2)
 
-- Restore drill of the 183G archive → VM 999: RUNNING (detached `restore-drill-165`; proves the archive).
+- Restore drill of the 183G archive → VM 999: PASSED 2026-12-20 (full config restored, artifact destroyed).
 - Host probes NAS+R730 with scoped HostUnreachable alert: DONE (`6a94846`, vmalert 0 fatals).
 - Durable :8428 publish declared in compose (was manual → lost on daemon churn): DONE.
-- 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > 110G free).
+- OOM prevention: qemu hookscript `oom_score_adj=-500` on VM 165 (persistent); zram swap 19.6G on hosting01; guest allocations trimmed (docker01 10G, runner01 4G, build-vm 8G).
+- Off-host watchdog: NAS `/root/estate-watch.sh` every 10m (services01 ping, forgejo public, PVE:8006) + R730 `/root/r730-mem-check.sh` every 10m (MemAvailable < 3G) → Telegram (pipeline tested OK).
+- Docker recovery runbook codified: `ops/migration/DOCKER-NETWORK-RECOVERY.md`.
+- 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > free) — needs the capacity decision.
 - UPS: hardware, operator.
 
 ## Next action
