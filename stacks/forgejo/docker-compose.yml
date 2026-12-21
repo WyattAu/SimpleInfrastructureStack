@@ -1,17 +1,8 @@
-# Forgejo (git forge) APP — the durable spec of the running container.
-# The DB lives in stacks/operations (project "operations"); this stack owns
-# the app container (project "forgejo"). backend_net carries the DB link and
-# the edge/tunnel path.
-#
-# History / gotchas:
-# - Manual :3000 publishes are lost on NAS docker daemon restarts (AUDIT
-#   rule 4) — this stack exists to make the full spec durable.
-# - v17 rootless image: GITEA_APP_INI + HOME MUST be pinned in .env (the
-#   image defaults them to /var/lib/gitea/* which does not exist here).
-# - Image is upstream codeberg.org (EIR mirror has no v17 tags as of
-#   2026-12-16; swap back to evergreenimageregistry when it catches up).
-# - `user: 65532:65532` matters: the rootless image runs forgejo directly
-#   (no s6 privilege drop), so the container user must own /data.
+# Forgejo (git forge) - merged project: app + database in ONE compose project.
+# History: they were split (project "forgejo" + project "operations") which
+# caused repeated confusion (two files, two .envs, two projects for one service).
+# The app reaches the DB via 192.168.0.136:5434 (app.ini HOST), which is the
+# host-published port of postgres-forgejo below - deterministic, no docker DNS.
 services:
   forgejo:
     image: codeberg.org/forgejo/forgejo:17.0.3-rootless
@@ -27,11 +18,42 @@ services:
     env_file: .env
     volumes:
       - ${DATA_BASE_PATH}/operations/forgejo:/data:rw
+
+  postgres-forgejo:
+    image: postgres:17-alpine
+    container_name: operations-postgres-forgejo
+    ports:
+    - "5434:5432"
+    init: true
+    restart: unless-stopped
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    - DAC_OVERRIDE
+    - FOWNER
+    - SETGID
+    - SETUID
+    volumes:
+    - ${DATA_BASE_PATH}/operations/postgres-forgejo:/var/lib/postgresql/data
+    environment:
+    - POSTGRES_DB=${POSTGRES_DB_FORGEJO}
+    - POSTGRES_USER=${POSTGRES_USER_FORGEJO}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_FORGEJO}
+    - POSTGRES_INITDB_ARGS=-c max_connections=120
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U ${POSTGRES_USER_FORGEJO} -d ${POSTGRES_DB_FORGEJO}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend_net
 networks:
   backend_net:
     external: true
-    ipam:
-      config:
-      - subnet: 172.16.4.0/24
   data_net:
     external: true

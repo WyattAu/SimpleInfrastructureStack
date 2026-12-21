@@ -1,0 +1,175 @@
+# Hostname registry - the single source for public names.
+# Generated entries seeded 2026-12-22 from the live tunnel config;
+# edit by hand from now on. `gen-tunnel-config.py --check` validates
+# the live tunnel against this file.
+hosts:
+  ssh:
+    fqdn: ssh.wyattau.com
+    host: services01
+    kind: ssh
+    origin: ssh://192.168.0.136:2222
+  git:
+    fqdn: git.wyattau.com
+    host: services01
+    kind: ssh
+    origin: ssh://192.168.0.136:2222
+  traefik:
+    fqdn: traefik.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  auth:
+    fqdn: auth.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  forgejo:
+    fqdn: forgejo.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  registry-forgejo:
+    fqdn: registry-forgejo.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  registry:
+    fqdn: registry.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  grafana:
+    fqdn: grafana.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  prometheus:
+    fqdn: prometheus.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  kuma:
+    fqdn: kuma.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  homepage:
+    fqdn: homepage.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  matrix:
+    fqdn: matrix.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  element:
+    fqdn: element.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  ocis:
+    fqdn: ocis.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  collabora:
+    fqdn: collabora.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  rss:
+    fqdn: rss.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  photos:
+    fqdn: photos.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  docs:
+    fqdn: docs.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  hookshot:
+    fqdn: hookshot.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  taiga:
+    fqdn: taiga.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  books:
+    fqdn: books.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  cloud:
+    fqdn: cloud.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  git:
+    fqdn: git.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  status:
+    fqdn: status.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  akaunting:
+    fqdn: akaunting.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  office:
+    fqdn: office.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  erp:
+    fqdn: erp.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  vault:
+    fqdn: vault.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  vm:
+    fqdn: vm.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  mesh:
+    fqdn: mesh.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  deploy:
+    fqdn: deploy.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  deploy2:
+    fqdn: deploy2.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  ferro:
+    fqdn: ferro.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
+  headscale:
+    fqdn: headscale.wyattau.com
+    host: services01
+    kind: https-traefik
+    origin: https://192.168.0.136:443
