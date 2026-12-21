@@ -12,6 +12,7 @@ traefik docker-provider event misses made the label router unreliable.
 | Server starts on services01 (data dir, OIDC env, cedar) | OK |
 | `/healthz` public | 200 |
 | WebDAV `PROPFIND /` | 401 auth challenge (service alive) |
+| Web UI at `/` | 200 (needed the `--static-dir /ui` CLI flag; env alone is ignored) |
 | REST API | 401 auth challenge |
 | Postgres sidecar | healthy |
 
