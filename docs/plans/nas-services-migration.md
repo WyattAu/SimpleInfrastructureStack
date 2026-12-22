@@ -161,7 +161,9 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
 - OOM prevention: qemu hookscript `oom_score_adj=-500` on VM 165 (persistent); zram swap 19.6G on hosting01; guest allocations trimmed (docker01 10G, runner01 4G, build-vm 8G).
 - Off-host watchdog: NAS `/root/estate-watch.sh` every 10m (services01 ping, forgejo public, PVE:8006) + R730 `/root/r730-mem-check.sh` every 10m (MemAvailable < 3G) → Telegram (pipeline tested OK).
 - Docker recovery runbook codified: `ops/migration/DOCKER-NETWORK-RECOVERY.md`.
-- 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > free) — needs the capacity decision.
+- NAS restic client move: ENABLERS DONE 2026-12-22 (NFS export of backups to .136, nfs-common on services01, restic binary there, repo readable - 216 snapshots). FINAL FORM: replace the NAS docker backup pair with a systemd timer running restic natively on the NAS host (/usr/bin/restic), then disable NAS docker.
+- estate CLI + smoke (23 green) + DNS matrix + digest snapshot: DONE (5460721). Balloon verified (8G actual of 12G max).
+- - 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > free) — needs the capacity decision.
 - UPS: hardware, operator.
 
 ## Next action
