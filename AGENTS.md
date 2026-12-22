@@ -45,6 +45,11 @@ shares). Every service runs on services01 (VM 165 on hosting01). If a
 service seems missing on the NAS, that is expected: look on services01
 first, and in `docs/plans/nas-services-migration.md` for its exact home.
 
+## Push targets
+
+- **Forgejo** (canonical forge, services01): `https://forgejo.wyattau.com` or ssh alias `forgejo` (→ 192.168.0.136:2222, user git). Pushes to Forgejo repos pass a repo-lease gate: `repo-lease acquire <repo> 240` (or use `ops/hosting/push-verified.sh`, which leases, pushes and verifies remote HEAD).
+- **GitHub** (public mirror, org WyattAu): this infrastructure repo pushes here (`origin` = github.com/WyattAu/SimpleInfrastructureStack).
+
 ## Cloudflare tunnels
 
 | Tunnel ID | Runner | Routes |
