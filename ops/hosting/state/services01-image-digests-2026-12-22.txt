@@ -4,6 +4,10 @@ codeberg.org/forgejo/forgejo:17.0.3-rootless codeberg.org/forgejo/forgejo@sha256
 favonia/cloudflare-ddns:1 favonia/cloudflare-ddns@sha256:345b41895a8846d74c62d30bd27e61101a754f8ab8da10c68115823883803afb
 frappe/erpnext:v15.128.0 frappe/erpnext@sha256:35e917f585be3648ce495ce509fa69719ecf79a742dd94d05d6ff07f847dfb9b
 freshrss/freshrss:1.30.0 freshrss/freshrss@sha256:258b8edfc8a76a61f60d2d6a14d8f8d12495d78abf38646a2137612dfa264a21
+ghcr.io/immich-app/immich-machine-learning:v2.7.5 ghcr.io/immich-app/immich-machine-learning@sha256:a2501141440f10516d329fdfba2c68082e19eb9ba6016c061ac80d23beadf7f3
+ghcr.io/immich-app/immich-server:v2.7.5 ghcr.io/immich-app/immich-server@sha256:c15bff75068effb03f4355997d03dc7e0fc58720c2b54ad6f7f10d1bc57efaa5
+ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 ghcr.io/immich-app/postgres@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+ghcr.io/wyattau/authbox:0.2.0 ghcr.io/wyattau/authbox@sha256:d1e0bbbf5cf56a2b5cc0b430f756f98e2c0260547b47986ef80b0154df656303
 ghcr.io/wyattau/evergreenimageregistry/alertmanager:0.32.1 ghcr.io/wyattau/evergreenimageregistry/alertmanager@sha256:d50da1169e7268270e1523c4c0cfa7013a846db742adaaa5a5951c5cf8bdd4ac
 ghcr.io/wyattau/evergreenimageregistry/blackbox-exporter:v0.28.0 ghcr.io/wyattau/evergreenimageregistry/blackbox-exporter@sha256:9e9dfcf5fe7af6d7e127bb18c2a81cdb0933f1d95b68f14f8284f7355cd7554f
 ghcr.io/wyattau/evergreenimageregistry/cadvisor:v0.57.0 ghcr.io/wyattau/evergreenimageregistry/cadvisor@sha256:f6c55e1083dc0a3fe6ed7265f62143fd9a1c654b954368e3884e04d8ae476e5a
@@ -25,6 +29,7 @@ ghcr.io/wyattau/evergreenimageregistry/redis:7.4-alpine ghcr.io/wyattau/evergree
 ghcr.io/wyattau/evergreenimageregistry/tempo:2.10.5 ghcr.io/wyattau/evergreenimageregistry/tempo@sha256:03f53cd51ab8f312ea47ab1c3c83ecfa44dd3e9b29d9fa3aeb475ad128751431
 ghcr.io/wyattau/evergreenimageregistry/traefik:3.7.3 ghcr.io/wyattau/evergreenimageregistry/traefik@sha256:bf4ac0b599a751c5a45076ada29f1b1ef45d56f5821f1a2c06072439d6ae6afe
 ghcr.io/wyattau/evergreenimageregistry/uptime-kuma:2.3.2 ghcr.io/wyattau/evergreenimageregistry/uptime-kuma@sha256:a0661c7cdbed001b75e0441a0dc221fe349e150a19d756fc94bef9761a18be27
+ghcr.io/wyattau/evergreenimageregistry/valkey:9.0.4 ghcr.io/wyattau/evergreenimageregistry/valkey@sha256:d235d74519a45534902b592e3df98d6c58a0996ff431086f5f80ddec72910079
 ghcr.io/wyattau/evergreenimageregistry/vaultwarden:1.36.0 ghcr.io/wyattau/evergreenimageregistry/vaultwarden@sha256:6b47a545c08b8d98e2109d5c8c7e886ad8727e119a6c38f2970e037abb8cac28
 ghcr.io/wyattau/evergreenimageregistry/victoria-logs:1.50.0 ghcr.io/wyattau/evergreenimageregistry/victoria-logs@sha256:f0aad5d57ef416d84644f8ec4498e5ace7c6c692c5fa17f60db13e88850dbef6
 ghcr.io/wyattau/evergreenimageregistry/victoriametrics:v1.143.0 ghcr.io/wyattau/evergreenimageregistry/victoriametrics@sha256:94d5df3a41e6e38f486981b4b858293fe1dd70172e01b6f3ae0b5731e134e754
@@ -32,12 +37,15 @@ ghcr.io/wyattau/evergreenimageregistry/zfs-exporter:latest ghcr.io/wyattau/everg
 ghcr.io/wyattau/ferro:latest ghcr.io/wyattau/ferro@sha256:e8dd23496e6ea6baa859044d04ec9f56f0685bde309adaa94e16b970c5bf79b1
 linuxserver/wireguard:1.0.20260223 linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b
 lscr.io/linuxserver/calibre-web:0.6.27 lscr.io/linuxserver/calibre-web@sha256:1b7f45f085134ffef3e64213a0a63d4f904919ea5c45bb556be5287ee6fa9134
+matrixdotorg/synapse:v1.161.0 matrixdotorg/synapse@sha256:6b95dd129e35e97e8032cb759e5db4a516a5f7ef6c98d34d716fea1ae239b62a
 nginx:alpine nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 postgres:16-alpine postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
 postgres:17-alpine postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+postgres:18-alpine postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
 prometheuscommunity/postgres-exporter:v0.17.1 prometheuscommunity/postgres-exporter@sha256:38606faa38c54787525fb0ff2fd6b41b4cfb75d455c1df294927c5f611699b17
 rabbitmq:3.13-management rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
 taigaio/taiga-front:latest taigaio/taiga-front@sha256:570c8792ce802ff803a2275967e1d593cdd7c748e2d63163c4dab35fe2d2d646
 taigaio/taiga-protected:latest taigaio/taiga-protected@sha256:fd4568a97a59225db90f422594cf0e05010be50c9a2a383c01477c5ee521d393
 tecnativa/docker-socket-proxy:latest tecnativa/docker-socket-proxy@sha256:411fc62cb99f22a1f50d65d8afee6d8c45de5924fa716d1897bcadb5b8bbe19f
+vectorim/element-web:v1.12.27 vectorim/element-web@sha256:7050130b263bbcf0e4ad8da875a2821cd89dc55b2f04e93aaa13f682d013019e
 victoriametrics/vmalert:v1.143.0 victoriametrics/vmalert@sha256:7212161ea40e20d56cdfbb5e9cc2488121755be0cc8cca3fb3d65be50740c813

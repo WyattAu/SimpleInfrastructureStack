@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# estate - one entry point for the estate's recurring operations.
+# Dispatches to the scripts in SimpleInfrastructureStack/ops/hosting.
+set -uo pipefail
+REPO=${ESTATE_REPO:-$HOME/dev/src/github.com/WyattAu/SimpleInfrastructureStack}
+OPS=$REPO/ops/hosting
+cmd=${1:-help}; shift || true
+
+case "$cmd" in
+  smoke)        exec "$OPS/estate-smoke.sh" "$@" ;;
+  dns)          exec "$OPS/dns-matrix.sh" "$@" ;;
+  consistency)  exec "$OPS/hostname-consistency.sh" "$@" ;;
+  reconcile)    exec "$OPS/forge-repo-reconcile.sh" "$@" ;;
+  shadow-audit) exec "$OPS/volume-shadow-audit.sh" "$@" ;;
+  digests)      exec "$OPS/image-digest-snapshot.sh" "$@" ;;
+  push)         exec "$OPS/push-verified.sh" "$@" ;;
+  purge)        exec "$OPS/cf-purge.sh" "$@" ;;
+  lease)        exec repo-lease "$@" ;;
+  watch)        exec ssh -i "$HOME/.ssh/id_ed25519_ferro_test" truenas_admin@192.168.0.110 "sudo /root/estate-watch.sh; sudo cat /tmp/estate-watch.state 2>/dev/null || echo all-clear" ;;
+  mem)          exec ssh -o BatchMode=yes -i "$HOME/.config/opencode/keys/hosting01-deploy-ed25519" root@192.168.0.120 "/root/r730-mem-check.sh; free -g | head -2 | tail -1" ;;
+  help|*)
+    cat <<'USAGE'
+estate <command>:
+  smoke          assert the estate's public surface + core containers
+  dns            resolve critical names from every host (down hosts reported separately)
+  consistency    tunnel <-> traefik routers <-> Cloudflare DNS
+  reconcile      forgejo DB <-> bare repos on disk
+  shadow-audit   anonymous docker volumes shadowing bind mounts
+  digests        snapshot running image digests for drift comparison
+  push [remote]  git push with auto lease + remote HEAD verification
+  purge <url>…   purge Cloudflare cache entries
+  lease <args>   repo-lease passthrough (acquire/release/status)
+  watch          run the NAS watchdog now and show its state
+  mem            run the R730 memory guard now and show host memory
+USAGE
+    ;;
+esac
