@@ -42,3 +42,22 @@ If ping answers but SSH says "Permission denied", the key or the user changed du
 - [ ] The full service inventory (what runs where on this host).
 - [ ] Where the Forgejo config and database actually live, and the restore command.
 - [ ] The pool -> dataset layout and quotas.
+
+## services01 (192.168.0.136): forgejo + monitoring
+
+Verified 2026-12-22. Forgejo runs as `operations-forgejo` (plus
+`operations-postgres-forgejo`); its data is at `/opt/stacks/operations/forgejo`
+on the host, mounted as `/data` in the container. The monitoring stack is
+`/opt/stacks/monitoring` (victoriametrics, vmalert, alertmanager, grafana,
+node-exporter, cadvisor).
+
+- `archive_cleanup` is ENABLED in the forgejo app.ini (`@midnight`, 720h
+  retention), so the repo-archive cache that once filled the pool is bounded.
+- node-exporter excludes `/data` by configuration, so the forge data disk is
+  measured by a textfile metric instead: `ops/monitoring/forge-data-metric.sh`
+  (installed at `~/bin` on services01, cron every 10 minutes) writes
+  `forge_data_disk_used_ratio` and `forge_data_disk_avail_bytes` into
+  `/opt/stacks/monitoring/textfile-collector/forge_data.prom`.
+- vmalert rule `ForgeDataDiskUsage` fires above 80% (`alert_rules.yml`).
+- Gotcha: replacing a bind-mounted file (e.g. `install`) leaves the container
+  on the old inode; write in place (`cat > file`) or restart the container.
