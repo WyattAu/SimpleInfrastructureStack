@@ -108,6 +108,15 @@ groups:
           summary: "Host disk usage above 85%"
           description: "Host disk {{ $labels.device }} at {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full."
 
+      - alert: ForgeDataDiskUsage
+        expr: forge_data_disk_used_ratio > 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Forge data disk above 80%"
+          description: "{{ $labels.instance }} at {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full - forgejo repo-archive grows here."
+
       - alert: DataPoolHighDiskUsage
         expr: (1 - (node_filesystem_avail_bytes{mountpoint="/mnt/pool_HDD_x2"} / node_filesystem_size_bytes{mountpoint="/mnt/pool_HDD_x2"})) > 0.85
         for: 5m
@@ -882,3 +891,48 @@ groups:
         annotations:
           summary: "Host unreachable: {{ $labels.instance }}"
           description: "Blackbox TCP probe failing 5m (NAS/R730 reachability)."
+
+  # A disappearing signal is different from a bad one: these fire when the
+  # series stops existing (job removed or renamed, exporter uninstalled,
+  # pipeline broken). `up == 0` alerts cannot see that.
+  - name: absent_signals
+    rules:
+      - alert: ScrapeTargetsGone
+        expr: absent(up)
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VictoriaMetrics has no scrape targets at all"
+          description: "Every `up` series is gone: scrape config empty or no ingestion."
+      - alert: NodeExporterJobGone
+        expr: absent(up{job="node-exporter"})
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "node-exporter scrape job disappeared"
+          description: "The job is absent from `up` (removed or renamed), not merely down."
+      - alert: CadvisorJobGone
+        expr: absent(up{job="cadvisor"})
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "cadvisor scrape job disappeared"
+      - alert: BackupMetricGone
+        expr: absent(sis_backup_last_success)
+        for: 26h
+        labels:
+          severity: critical
+        annotations:
+          summary: "backup metric missing for over a day"
+          description: "The backup textfile metric vanished: the backup job stopped writing."
+      - alert: HostMetricsGone
+        expr: absent(estate_systemd_failed_units)
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: "estate host metrics are missing"
+          description: "estate-host-metrics.timer stopped writing to the textfile collector."
