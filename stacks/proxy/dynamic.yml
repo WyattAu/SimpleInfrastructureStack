@@ -1,0 +1,162 @@
+http:
+  middlewares:
+    keycloak-auth:
+      forwardAuth:
+        address: http://oauth2-proxy:4180
+        trustForwardHeader: true
+        authResponseHeaders:
+        - X-Auth-Request-Email
+        - X-Auth-Request-User
+    global-rate-limit:
+      rateLimit:
+        average: 100
+        burst: 50
+    ferro-csp:
+      headers:
+        customResponseHeaders:
+          Content-Security-Policy: 'default-src ''self''; script-src ''self''; style-src
+            ''self'' ''unsafe-inline'' https://fonts.googleapis.com; img-src ''self''
+            data: blob:; font-src ''self'' https://fonts.gstatic.com; media-src ''self''
+            blob:; connect-src ''self'' https://auth.wyattau.com https://api.github.com
+            ws: wss:; frame-src ''self'' blob: https://collabora.wyattau.com; frame-ancestors
+            ''none''; base-uri ''self''; form-action ''self''; worker-src ''self''
+            blob:'
+  routers:
+    ferro-web:
+      rule: Host(`ferro.wyattau.com`)
+      priority: 100
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: ferro-web-svc
+    questhive-web:
+      rule: Host(`questhive.co.uk`) || Host(`www.questhive.co.uk`) || Host(`app.questhive.co.uk`) || Host(`api.questhive.co.uk`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: questhive-web-svc
+    forgejo-web:
+      rule: Host(`forgejo.wyattau.com`) || Host(`git.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: forgejo-svc
+    forgejo-registry:
+      rule: Host(`registry.wyattau.com`) || Host(`registry-forgejo.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: forgejo-svc
+    cloud-alias:
+      rule: Host(`cloud.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: ocis-alias-svc
+      middlewares:
+      - keycloak-auth@file
+    status-alias:
+      rule: Host(`status.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: kuma-alias-svc
+      middlewares:
+      - keycloak-auth@file
+    erpnext-socketio:
+      rule: Host(`erp.wyattau.com`) && PathPrefix(`/socket.io/`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: erpnext-socketio-svc
+    erpnext-assets:
+      rule: Host(`erp.wyattau.com`) && (PathPrefix(`/assets/`) || PathPrefix(`/files/`))
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: erpnext-assets-svc
+    erpnext:
+      rule: Host(`erp.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: erpnext-svc
+    office-alias:
+      rule: Host(`office.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: collabora-alias-svc
+    prometheus-web:
+      rule: Host(`prometheus.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      middlewares:
+      - keycloak-auth@file
+      service: prometheus-svc
+    matrix-web:
+      rule: Host(`matrix.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      service: matrix-svc
+  services:
+    ferro-web-svc:
+      loadBalancer:
+        servers:
+        - url: http://192.168.0.136:8081
+    questhive-web-svc:
+      loadBalancer:
+        servers:
+        - url: http://192.168.0.136:8090
+    forgejo-svc:
+      loadBalancer:
+        servers:
+        - url: http://operations-forgejo:3000
+    ocis-alias-svc:
+      loadBalancer:
+        servers:
+        - url: http://storage-ocis:9200
+    kuma-alias-svc:
+      loadBalancer:
+        servers:
+        - url: http://monitoring-kuma:3001
+    erpnext-socketio-svc:
+      loadBalancer:
+        servers:
+        - url: http://erpnext-socketio:9000
+    erpnext-assets-svc:
+      loadBalancer:
+        servers:
+        - url: http://erpnext-assets:80
+    erpnext-svc:
+      loadBalancer:
+        servers:
+        - url: http://erpnext-backend:8000
+    collabora-alias-svc:
+      loadBalancer:
+        servers:
+        - url: http://storage-collabora:9980
+
+    prometheus-svc:
+      loadBalancer:
+        servers:
+        - url: http://192.168.0.110:8428
+    matrix-svc:
+      loadBalancer:
+        servers:
+        - url: http://collaboration-synapse:8008
+
