@@ -153,6 +153,24 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
   build-vm drops to 8G at its next reboot. Watch `dmesg | grep oom` when
   a VM vanishes.
 
+## Open item: crowdsec cloudflare-worker-bouncer (2026-12-23)
+
+The bouncer container restarts: its config.yaml has an empty account token,
+and the binary was lost with /mnt/pool_HDD_x2/infra/bin/ (wiped 2026-12-18).
+The upstream image (docker.io/crowdsecurity/cloudflare-worker-bouncer) is
+pulled and the stack now uses it; the blocker is the CF Worker auth token
+that lives only in /mnt/pool_HDD_x2/infra/stacks/secrets/security.env.encrypted
+(SOPS age-encrypted; age key is on the NAS at /root/.config/sops/age/keys.txt
+but sops binary is not installed on the NAS host).
+
+To fix: install sops on the NAS (or run the decrypt in a throwaway container
+with the age key mounted), extract CLOUDFLARE_WORKER_BOUNCER_* secrets into
+/opt/stacks/security/config/workers-bouncer/config.yaml, then
+`docker compose up -d --no-deps crowdsec-cf-workers-bouncer`.
+
+Impact: edge IP-ban automation for Cloudflare Workers is OFF. CrowdSec core
+detection and all other security services are unaffected.
+
 ## Hardening follow-ups (Track 2)
 
 - Restore drill of the 183G archive → VM 999: PASSED 2026-12-20 (full config restored, artifact destroyed).
