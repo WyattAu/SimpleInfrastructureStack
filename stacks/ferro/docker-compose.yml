@@ -38,6 +38,8 @@ services:
     - FERRO_OIDC_AUDIENCE=${OIDC_AUDIENCE:-account}
     - FERRO_OIDC_CLIENT_SECRET=${FERRO_OIDC_CLIENT_SECRET:?set in stacks/ferro/.env}
     - FERRO_CORS_ORIGINS=https://ferro.wyattau.com
+    - FERRO_WOPI_OFFICE_URL=http://storage-collabora:9980
+    - FERRO_WOPI_TOKEN_SECRET=${FERRO_WOPI_TOKEN_SECRET:?set in stacks/ferro/.env}
     - FERRO_STATIC_DIR=/ui
     - FERRO_CEDAR_POLICY_FILE=/etc/ferro/cedar_policies.cedar
     - FERRO_EXTERNAL_URL=https://ferro.wyattau.com
