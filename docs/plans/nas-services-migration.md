@@ -58,8 +58,14 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   was cleartext in stacks/webhook/hooks.yaml history); deploy-signal DNS
   created via cloudflare-dns-token; Worker uploaded + secrets set, dormant
   (deploy.wyattau.com stays tunnel-direct to the agent).
-- ferro Cedar bug fixed in repo (0bd4de6f): group-valued context dropped;
-  deployed image pending build (hosting01, tag cedar-groups-fix).
+- ferro Cedar bug fixed + DEPLOYED (2026-12-26): image cedar-groups-fix
+  (commit 0bd4de6f) built on hosting01, pinned in compose; wget healthcheck
+  replaced with bash /dev/tcp probe (image has no wget — health stayed
+  "starting" forever); authenticated validation green — files list 200,
+  WebDAV put 201 / get 200 round-trip as ferro-test (ferro-admin group).
+  Remaining 403s are correct policy (writes outside own-home need space
+  membership). Parity items 1-4 of OCIS-TO-FERRO.md pass; WOPI (5) and
+  ocis usage comparison (7) remain operator-gated.
 - registry.wyattau.com 502: file router loads clean (throwaway-traefik API: 12/12 enabled),
   forgejo /v2/ answers 401 locally with the Host header, yet traefik 502s both registry hosts
   while forgejo/git (same service) are 200. Suspect cross-provider router name shadowing on
