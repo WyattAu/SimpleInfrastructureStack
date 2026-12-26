@@ -66,10 +66,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   Remaining 403s are correct policy (writes outside own-home need space
   membership). Parity items 1-4 of OCIS-TO-FERRO.md pass; WOPI (5) and
   ocis usage comparison (7) remain operator-gated.
-- registry.wyattau.com 502: file router loads clean (throwaway-traefik API: 12/12 enabled),
-  forgejo /v2/ answers 401 locally with the Host header, yet traefik 502s both registry hosts
-  while forgejo/git (same service) are 200. Suspect cross-provider router name shadowing on
-  the live instance; needs live traefik API (publish 8080 temporarily).
+- registry.wyattau.com 502: RESOLVED (2026-12-26) — both registry hosts
+  answer 401 auth challenge on /v2/ (correct); healed with the forgejo
+  v17 reconfiguration. No action needed.
 - CI runners: NAS pair Exited (legacy); CachyOS fleet not reachable from here (no key).
   Re-point when access exists: config address → http://192.168.0.136:3000.
 - runner01 VM holds .135 via DHCP (services01 moved to .136).
