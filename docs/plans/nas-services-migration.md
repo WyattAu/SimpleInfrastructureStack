@@ -78,6 +78,16 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   containers by EXACT name list, never by `name=<prefix>` substring
   filters. Fleet had TWO headscales (NAS + services01) after the cutover —
   reconcile control-server wiring before shutting down the old one.
+- 2026-12-26 CHRONIC 530 flapping root-caused: VM 165 ballooned 12G→8G
+  under host memory pressure → guest at 0 available, kernel OOM-killer
+  firing every few minutes; the EvergreenShim-supervised traefik child
+  (PID 8) was a recurring SIGKILL victim — each death window = CF 530
+  burst, docker `unless-stopped` restarts it, flapping looks random.
+  (Shim log line `Main child process 8 killed by signal SIGKILL` is the
+  diagnostic signature.) FIX: 8G swapfile at /swapfile (fstab-persisted)
+  + `qm set 165 --balloon 12288`. FOLLOW-UPS: host is 30/39G — before
+  adding more estate load, rebalance VM memory across hosting01 guests;
+  ERPNext java and traefik are the biggest OOM victims so far.
 
 ## Migration contract (reproducibility rules)
 
