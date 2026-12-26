@@ -1,0 +1,18 @@
+[Unit]
+Description=Estate deploy agent (GitHub webhook receiver, HMAC-validated)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/stacks/deploy-agent/deploy-agent.py
+Environment=DEPLOY_AGENT_PORT=9443
+Restart=always
+RestartSec=5
+# Runs as root: applies docker compose stacks and holds the deploy lock.
+NoNewPrivileges=true
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

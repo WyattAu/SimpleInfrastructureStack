@@ -1,0 +1,13 @@
+name = "deploy-receiver"
+main = "deploy-receiver.ts"
+compatibility_date = "2026-12-01"
+
+# Takes over deploy.wyattau.com as a Worker custom domain (overrides the
+# old tunnel CNAME for that hostname).
+routes = [
+  { pattern = "deploy.wyattau.com", custom_domain = true },
+]
+
+# Secrets (never in this file):
+#   npx wrangler secret put WEBHOOK_SECRET
+#   npx wrangler secret put DEPLOY_ENDPOINT   # https://deploy-signal.wyattau.com/deploy
