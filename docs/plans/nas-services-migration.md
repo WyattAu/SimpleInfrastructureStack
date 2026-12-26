@@ -37,6 +37,29 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 
 ## Open items (not blocking)
 
+- NAS docker shutdown 21/22 containers stopped (2026-12-26, volumes kept):
+  monitoring-* (self-contained NAS-local observability — metrics GAP on the
+  central grafana until exporters are rehomed), iam-keycloak/iam-postgres
+  (stale, 0 events/24h), dogfood-authbox/eventbusd (moved to services01),
+  backup-restic remnant. Remaining: `headscale-server` — its only client is
+  this workstation's tailscale, still pointing at the NAS control server.
+  Operator action (needs workstation root):
+  `sudo tailscale up --login-server=http://192.168.0.136:8080`, verify
+  `tailscale status`, then `docker stop headscale-server` + `systemctl
+  stop docker` on the NAS. NAS docker daemon is `disabled` but stays
+  `active` (TrueNAS middleware) until that final stop.
+- NAS-local monitoring gap: services01's stack does not scrape NAS
+  exporters, and the exporters ran in NAS docker (now stopped). NAS
+  signals (ZFS, node) visible only via TrueNAS-native reporting +
+  estate-watch/backup-age alerts until host-native exporters or a
+  decision to accept the gap.
+- deploy-agent + CF Worker worker redesign DONE (2026-26): agent on
+  services01 :9443 validates GitHub HMAC itself; secret ROTATED (old one
+  was cleartext in stacks/webhook/hooks.yaml history); deploy-signal DNS
+  created via cloudflare-dns-token; Worker uploaded + secrets set, dormant
+  (deploy.wyattau.com stays tunnel-direct to the agent).
+- ferro Cedar bug fixed in repo (0bd4de6f): group-valued context dropped;
+  deployed image pending build (hosting01, tag cedar-groups-fix).
 - registry.wyattau.com 502: file router loads clean (throwaway-traefik API: 12/12 enabled),
   forgejo /v2/ answers 401 locally with the Host header, yet traefik 502s both registry hosts
   while forgejo/git (same service) are 200. Suspect cross-provider router name shadowing on
@@ -44,6 +67,17 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 - CI runners: NAS pair Exited (legacy); CachyOS fleet not reachable from here (no key).
   Re-point when access exists: config address → http://192.168.0.136:3000.
 - runner01 VM holds .135 via DHCP (services01 moved to .136).
+
+## Lessons (migration)
+
+- 2026-12-26 estate-wide 530 incident (self-inflicted, ~10 min):
+  `docker stop $(docker ps -qf name=headscale)` on services01 matched BOTH
+  headscale-server AND headscale-postgres; only the server was restarted,
+  its crash-loop churned traefik/tunnel into "unable to reach origin" and
+  every public hostname 530'd until the pair was restored. RULE: stop
+  containers by EXACT name list, never by `name=<prefix>` substring
+  filters. Fleet had TWO headscales (NAS + services01) after the cutover —
+  reconcile control-server wiring before shutting down the old one.
 
 ## Migration contract (reproducibility rules)
 
