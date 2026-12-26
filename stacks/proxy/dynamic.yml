@@ -11,6 +11,11 @@ http:
       rateLimit:
         average: 100
         burst: 50
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
     ferro-csp:
       headers:
         customResponseHeaders:
@@ -29,6 +34,9 @@ http:
       - websecure
       tls:
         certResolver: cloudflare
+      middlewares:
+      - ferro-csp@file
+      - security-headers@file
       service: ferro-web-svc
     questhive-web:
       rule: Host(`questhive.co.uk`) || Host(`www.questhive.co.uk`) || Host(`app.questhive.co.uk`) || Host(`api.questhive.co.uk`)
