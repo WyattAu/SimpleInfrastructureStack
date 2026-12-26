@@ -43,13 +43,32 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   config referenced the old 100.64.0.1, verified by repo+stacks grep).
   docker.service stopped + disabled; NAS is storage-only.
 - ocis→ferro cutover DECIDED (2026-12-26, operator): per-user sync
-  (option b) — ocis stays source. Inventory: ONE dominant space 16.6G
-  (three others <1MB), effectively a single-user copy. BLOCKER: ocis v8
-  trusts keycloak as IdP and rejects keycloak tokens without ocis claim
-  mappers (401 on /graph even for ocis_admin via direct grant). Unblock:
-  add claim mappers to the ocis keycloak client, or mint internal tokens
-  with OCIS_JWT_SECRET. Copy path after that: WebDAV into wyatt's ferro
-  own-home, written by ferro-test (ferro-admin group, full reach).
+  (option b) — ocis stays source. INVENTORY SURPRISE: the API-visible
+  ocis data is ~zero (3 users, all drives used=0) while the DISK holds
+  16.6G of blobs in storage/users/spaces/22/2dad5a-0d33-41ab-b903-
+  96733621bc56/{nodes,blobs,trash} — the big space is ORPHANED: its owner
+  binding predates the keycloak transition (original admin_user_id
+  cf5a988e-6dc5-46f9-aeec-2686a777475f, from ocis.yaml). Recovery tried:
+  keycloak user imported with that exact id + login → ocis provisions a
+  fresh personal space but does NOT rebind the orphaned space (ownership
+  lives in decomposedfs node xattrs). NEXT (focused session): read the
+  root-node xattrs (getfattr/python os.listxattr on nodes/) to confirm
+  the owner attr form, then either (a) rewrite xattrs to a live user id,
+  (b) use ocis storage-users admin tooling if any, or (c) reconstruct
+  paths from nodes/ metadata and copy blobs directly. DO NOT delete the
+  16.6G — it is the only copy (B2 holds an appdata backup from the
+  docker era which may include ocis-data: verify before any surgery).
+- ocis API access UNBLOCKED (2026-12-26): ocis v8 + keycloak needs (1)
+  token scope with openid (else userinfo 403), (2) `name` claim (user
+  first/last name set, else proxy 500 "missing claim 'name'"), (3) roles
+  claim mapping — PROXY_ROLE_ASSIGNMENT_DRIVER=oidc + default mapping
+  ocisAdmin→admin; client-scoped hardcoded mapper ocis-roles-admin
+  (claim.value=ocisAdmin) on the ocis client; realm-roles expansion must
+  NOT pollute the claim (roles client scope removed from the ocis
+  client's defaults). Working creds: keycloak user ocis_migrate (admin
+  via mapper) + ocis-owner-restored (original admin id, no role) —
+  passwords in /tmp files on services01 + this workstation (TEMP; move
+  to keycloak-managed values or rotate after migration).
 - UPS: DECLINED by operator (2026-12-26) — risk accepted, removed from
   backlog.
 - Backblaze B2 offsite leg RESTORED (2026-12-26): repo verified (251
