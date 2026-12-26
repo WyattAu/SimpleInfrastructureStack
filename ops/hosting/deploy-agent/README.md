@@ -9,7 +9,7 @@ Replaces the NAS-hosted `infra-webhook` container. GitHub pushes to
 GitHub push
   → deploy.wyattau.com        CF Worker (optional): HMAC check at the edge
   → deploy-signal.wyattau.com tunnel → services01:9443 deploy-agent
-      HMAC re-check → flock → git pull (if /opt/stacks is a checkout)
+      HMAC check → flock → refresh /opt/infra-src (pull-only reference)
       → docker compose up -d per changed stack (detached, logged)
 ```
 

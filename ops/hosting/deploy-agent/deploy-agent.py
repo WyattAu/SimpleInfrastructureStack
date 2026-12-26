@@ -37,7 +37,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 SECRET_FILE = "/opt/stacks/deploy-agent/.secret"
 LOG_FILE = "/var/log/deploy-agent.log"
 LOCK_FILE = "/var/run/deploy-agent.lock"
-STACKS_DIR = "/opt/stacks"
+STACKS_DIR = "/opt/stacks"          # live compose state (deployed here)
+REPO_CHECKOUT = "/opt/infra-src"    # pull-only reference copy of the repo
+REPO_URL = "https://github.com/WyattAu/SimpleInfrastructureStack.git"
 PORT = int(os.environ.get("DEPLOY_AGENT_PORT", "9443"))
 MAX_BODY = 25 * 1024 * 1024  # GitHub webhook payload cap
 REQUIRED_REPO = "WyattAu/SimpleInfrastructureStack"
@@ -77,6 +79,24 @@ def deploy_stacks(lock_fd: int, stacks: list[str]) -> None:
     """Run in a detached child. lock_fd is inherited (pass_fds) so the
     flock survives the parent's exit and releases only when we finish."""
     try:
+        # Refresh the pull-only reference checkout. NEVER copied over the
+        # live stacks (they carry local-only state: .env, mounts, pins) —
+        # this is a current reference for humans/agents, not a sync.
+        try:
+            if not os.path.isdir(os.path.join(REPO_CHECKOUT, ".git")):
+                subprocess.run(
+                    ["git", "clone", "--depth", "1", "--quiet", REPO_URL, REPO_CHECKOUT],
+                    capture_output=True, timeout=300, check=True,
+                )
+            else:
+                subprocess.run(
+                    ["git", "-C", REPO_CHECKOUT, "pull", "--ff-only", "--quiet"],
+                    capture_output=True, timeout=300, check=True,
+                )
+            log(f"repo checkout refreshed at {REPO_CHECKOUT}")
+        except Exception as e:  # noqa: BLE001 — reference only, never fatal
+            log(f"repo checkout refresh failed (non-fatal): {e}")
+
         for stack in stacks:
             stack_dir = os.path.join(STACKS_DIR, stack)
             compose = os.path.join(stack_dir, "docker-compose.yml")
@@ -84,12 +104,6 @@ def deploy_stacks(lock_fd: int, stacks: list[str]) -> None:
                 log(f"deploy {stack}: no docker-compose.yml, skipping")
                 continue
             try:
-                # Apply latest tracked config if /opt/stacks is a checkout;
-                # stacks with local-only state keep it (pull failure is fine).
-                subprocess.run(
-                    ["git", "-C", STACKS_DIR, "pull", "--ff-only", "--quiet"],
-                    capture_output=True, timeout=120, check=False,
-                )
                 r = subprocess.run(
                     ["docker", "compose", "up", "-d", "--remove-orphans"],
                     cwd=stack_dir, capture_output=True, text=True, timeout=1800,
