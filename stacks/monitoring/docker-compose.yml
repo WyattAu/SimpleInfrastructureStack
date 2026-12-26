@@ -192,6 +192,8 @@ services:
   victorialogs:
     image: ghcr.io/wyattau/evergreenimageregistry/victoria-logs:1.50.0
     container_name: monitoring-victorialogs
+    ports:
+    - "9428:9428"   # hosts push logs here (Vector /insert/jsonline); lost on daemon restarts otherwise
     restart: unless-stopped
     init: true
     security_opt:
@@ -410,6 +412,9 @@ services:
   zfs-exporter:
     image: ghcr.io/wyattau/evergreenimageregistry/zfs-exporter:latest
     container_name: monitoring-zfs-exporter
+    # The evergreen shim drops privileges; zfs-exporter panics without root
+    # ("Permission denied the ZFS utilities must be run as root").
+    user: root
     restart: unless-stopped
     privileged: true
     deploy:
