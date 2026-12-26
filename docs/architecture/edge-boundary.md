@@ -15,7 +15,7 @@ authority for identity, data, backups or deployments.
 | Asset | Where it lives now | Edge fit | Decision |
 |---|---|---|---|
 | Stateless HTTP surface (redirects, well-knowns, security headers) | CF Worker routes on wyattau.com | Native | Workers (already the pattern) |
-| Webhook receiver | `infra-webhook` stack (docker.sock, ssh keys, SOPS age, deploy lock) | Only as a thin HMAC-validating forwarder | Leave until redesigned deliberately |
+| Webhook receiver | `deploy-agent` systemd service on services01 + dormant CF Worker `deploy-receiver` | **Live** — agent validates GitHub HMAC itself (no docker.sock/SOPS anywhere); Worker is an optional edge filter | Leave until redesigned deliberately |
 | WASM modules (ferro workers, wasm-lane crates) | ferro + wasm32 CI builds | **Best fit** - WASM is first-class on Workers | Edge-deploy when stateless |
 | In-memory DBs (redis/valkey, SQLite WAL) | docker01 sccache-redis, erpnext/taiga redis, embedded SQLite (ferro, memory-kit) | No Supabase equivalent; edge needs are KV/Durable Objects | Keep in the estate |
 | Postgres (all instances) | services01 (forgejo, keycloak, taiga, ERPNext mariadb…) | Hyperdrive only if a managed DB is accepted | Keep self-hosted |

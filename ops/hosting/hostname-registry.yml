@@ -156,13 +156,17 @@ hosts:
   deploy:
     fqdn: deploy.wyattau.com
     host: services01
-    kind: https-traefik
-    origin: https://192.168.0.136:443
-  deploy2:
-    fqdn: deploy2.wyattau.com
+    kind: tunnel-direct
+    origin: http://192.168.0.136:9443
+    note: deploy-agent (GitHub webhook, HMAC-validated); Worker deploy-receiver
+      uploaded-dormant, activation steps in ops/hosting/cf-worker/README.md
+  deploy-signal:
+    fqdn: deploy-signal.wyattau.com
     host: services01
-    kind: https-traefik
-    origin: https://192.168.0.136:443
+    kind: tunnel-direct
+    origin: http://192.168.0.136:9443
+    note: same agent, hostname reserved for the CF Worker forward target
+      (DNS record pending — token lacks DNS write)
   ferro:
     fqdn: ferro.wyattau.com
     host: services01

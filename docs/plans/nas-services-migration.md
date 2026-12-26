@@ -196,6 +196,13 @@ Operator decision on the remaining open items (see table): demotion after soak; 
 
 ## Log
 
+- 2026-12-26 webhook worker redesign DONE: deploy-agent (systemd, python3) live on
+  services01 :9443 — validates GitHub HMAC itself, deploys changed stacks/* via
+  detached `docker compose up -d` under flock; tunnel ingress deploy.wyattau.com
+  repointed 127.0.0.1:9001 (dead NAS port) → 192.168.0.136:9443; deploy2 →
+  deploy-signal (Worker forward target); GitHub hooks deduped 3→1, ping 200
+  verified through GitHub; CF Worker deploy-receiver uploaded + secrets set,
+  dormant pending DNS write perm (activation: ops/hosting/cf-worker/README.md)
 - 2026-12-16 Forgejo v17 upgrade done; repo reconciled (`20da1fa`)
 - 2026-12-16 traefik extra_hosts pin cleared; OIDC fixed; monitoring public paths restored (`44dd5d8`)
 - 2026-12-17 07:05 docker died: ix-apps/docker 100% (pool ingest > capacity)
