@@ -37,22 +37,35 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 
 ## Open items (not blocking)
 
-- NAS docker shutdown 21/22 containers stopped (2026-12-26, volumes kept):
-  monitoring-* (self-contained NAS-local observability — metrics GAP on the
-  central grafana until exporters are rehomed), iam-keycloak/iam-postgres
-  (stale, 0 events/24h), dogfood-authbox/eventbusd (moved to services01),
-  backup-restic remnant. Remaining: `headscale-server` — its only client is
-  this workstation's tailscale, still pointing at the NAS control server.
-  Operator action (needs workstation root):
-  `sudo tailscale up --login-server=http://192.168.0.136:8080`, verify
-  `tailscale status`, then `docker stop headscale-server` + `systemctl
-  stop docker` on the NAS. NAS docker daemon is `disabled` but stays
-  `active` (TrueNAS middleware) until that final stop.
+- NAS docker shutdown DONE (2026-12-26): headscale-server stopped after
+  the operator repointed the workstation's tailscale to services01
+  (workstation node re-registered, new tailnet IP 100.64.0.2 — no estate
+  config referenced the old 100.64.0.1, verified by repo+stacks grep).
+  docker.service stopped + disabled; NAS is storage-only.
+- ocis→ferro cutover DECIDED (2026-12-26, operator): per-user sync
+  (option b) — ocis stays source. Inventory: ONE dominant space 16.6G
+  (three others <1MB), effectively a single-user copy. BLOCKER: ocis v8
+  trusts keycloak as IdP and rejects keycloak tokens without ocis claim
+  mappers (401 on /graph even for ocis_admin via direct grant). Unblock:
+  add claim mappers to the ocis keycloak client, or mint internal tokens
+  with OCIS_JWT_SECRET. Copy path after that: WebDAV into wyatt's ferro
+  own-home, written by ferro-test (ferro-admin group, full reach).
+- UPS: DECLINED by operator (2026-12-26) — risk accepted, removed from
+  backlog.
+- Backblaze B2 offsite leg RESTORED (2026-12-26): repo verified (251
+  snapshots, stale at Dec 17 — the sync died with the docker demotion;
+  operator's memory was right). New host-native /root/nas-b2-sync.sh
+  (restic copy local→B2, distinct repo keys via RESTIC_FROM_PASSWORD,
+  unlock-first per the Sep 2025 lock lesson) + nas-b2-sync.timer 04:30
+  daily. First delta copy RUNNING. PENDING: nas systemd/dbus wedged
+  during install (org.freedesktop.systemd1 activation timeout at load
+  0.07) — timer enable waits for systemd recovery; manual sync unaffected.
+  Note: TrueNAS blocks direct execve of /root scripts from SSH (ENOSYS) —
+  run via `sudo bash <script>`.
 - NAS-local monitoring gap: services01's stack does not scrape NAS
-  exporters, and the exporters ran in NAS docker (now stopped). NAS
-  signals (ZFS, node) visible only via TrueNAS-native reporting +
-  estate-watch/backup-age alerts until host-native exporters or a
-  decision to accept the gap.
+  exporters (they ran in NAS docker, now stopped). NAS signals visible
+  only via TrueNAS-native reporting + estate-watch/backup-age alerts
+  until host-native exporters or the gap is accepted.
 - deploy-agent + CF Worker worker redesign DONE (2026-26): agent on
   services01 :9443 validates GitHub HMAC itself; secret ROTATED (old one
   was cleartext in stacks/webhook/hooks.yaml history); deploy-signal DNS
