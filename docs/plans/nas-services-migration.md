@@ -122,7 +122,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   was unwired). OPERATOR DECISION: stop/retune the clawdius maintain
   job (its archive fetches now 403) — do not leave both the block and
   the job fighting.
-- Ferro READY probe v1 (2026-12-27): 12/13 gates PASS live (F1-F7,
+- Ferro READY probe v1 (2026-12-27): 13/13 gates PASS live (F8 evidenced:
+  sqlite integrity ok w/ WAL; ocis data IMPORTED 9,404 files / 4,571 MiB
+  sha1-verified 0 failures; B2 services01 repo initialized on NAS side) (F1-F7,
   P1/P2/P4/P5, S1/S3) — F8 PASS with evidence (graceful restart, file
   count 13251 unchanged, sqlite integrity ok with WAL replay 38/38
   tables); P3 FCP + R6 soak pending (time-gated); R1 smoke 22/23 (the
