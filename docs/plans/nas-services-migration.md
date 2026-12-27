@@ -69,6 +69,43 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   via mapper) + ocis-owner-restored (original admin id, no role) —
   passwords in /tmp files on services01 + this workstation (TEMP; move
   to keycloak-managed values or rotate after migration).
+- ocis ORPHANED SPACE ARCHAEOLOGY (2026-12-27): the 16.6G space's true
+  owner id is 3f29d34c-95e9-4533-b184-e5a56a140bcb (from node .mpk
+  metadata — decomposedfs stores xattrs messagepack-encoded, not as fs
+  xattrs); mtimes date to 2020. A keycloak user imported with that exact
+  id logs in but does NOT rebind the space — the graph drive registry
+  does not surface it. NO BACKUP EXISTS of the 16.6G (NAS seafile-stack/
+  ocis is config-only 945K; ix-apps data gone; B2 never covered it) — it
+  now has exactly one copy (services01 disk) protected by the new
+  nightly services01 backup. Recovery = dedicated session: decode
+  nodes/**/*.mpk trees, reconstruct paths, stream blobs. Surgery before
+  the services01 backup snapshot lands is FORBIDDEN.
+- services01 BACKUP BUILT (2026-12-27): /usr/local/sbin/services01-backup.sh
+  → restic sftp repo on NAS (services01-repo), nightly 02:00 (before NAS
+  local 03:00 + B2 04:30). First full run IN FLIGHT (throttled: cgroup
+  MemoryMax=2G CPUQuota=50% Nice=19 idle — the unthrottled first attempt
+  memory-spiralled the VM into an OOM death spiral (guest agent + sshd
+  died, estate 530) and required a qm reset; caps verified: estate stays
+  green while the backup runs). Excludes ferro search-index (derived).
+  Follow-up: ferro.db live-copy race — nightly job should quiesce or use
+  sqlite .backup for a consistent db snapshot.
+- FORGEJO CRAWLER STORM (2026-12-27) IDENTIFIED: `clawdius maintain
+  --interval 3600` running ON THE WORKSTATION (cwd wyatt_admin/
+  estate-security) crawls all wyatt_admin repos hourly INCLUDING
+  .github/workflows.zip archives — drove gitea to 167% CPU, forgejo
+  429s for humans, contributed to both OOM spirals. Contained: CF WAF
+  custom rule BLOCKS all /archive/ paths on forgejo/git (403 at the
+  edge); traefik archive-guard router (2/s) + global-rate-limit (60/90,
+  was unwired). OPERATOR DECISION: stop/retune the clawdius maintain
+  job (its archive fetches now 403) — do not leave both the block and
+  the job fighting.
+- Ferro READY probe v1 (2026-12-27): 12/13 gates PASS live (F1-F7,
+  P1/P2/P4/P5, S1/S3) — F8 PASS with evidence (graceful restart, file
+  count 13251 unchanged, sqlite integrity ok with WAL replay 38/38
+  tables); P3 FCP + R6 soak pending (time-gated); R1 smoke 22/23 (the
+  23rd = forgejo 429 during clawdius contention); R3 built (services01
+  B2 copy pending first snapshot). Two product bugs fixed by the gate:
+  group-context drop (0bd4de6f), plain-user DAV lockout (0dcd6959).
 - UPS: DECLINED by operator (2026-12-26) — risk accepted, removed from
   backlog.
 - Backblaze B2 offsite leg RESTORED (2026-12-26): repo verified (251
