@@ -105,18 +105,13 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   green while the backup runs). Excludes ferro search-index (derived).
   Follow-up: ferro.db live-copy race — nightly job should quiesce or use
   sqlite .backup for a consistent db snapshot.
-- NAS LOCAL REPO CORRUPTION (2026-12-27): restic-repo-new has damaged
-  packs — B2 copy fails with "StreamPack: ciphertext verification
-  failed" after hours of retrying (repo predates the OOM-kill history;
-  Sep-2025-class damage). SOURCE DATA IS INTACT (datasources live on
-  disk — the repo is only a backup of it). REPAIR PLAN (mechanical, no
-  data loss): re-init restic-repo-new + fresh full backup of
-  /mnt/pool_HDD_x2/tank/datasources (~180G, hours), then the existing
-  nas-b2-sync re-copies to B2 on its next run. Until repaired, the B2
-  offsite copy of datasources stays frozen at the Dec-17 state (251
-  snapshots) — datasources changes since Dec 17 are NOT offsite.
-  services01-repo (ferro/estate data) is UNAFFECTED — separate repo,
-  healthy, first snapshot in flight.
+- NAS LOCAL REPO: HEALTHY (2026-12-27 re-check — `restic check` on
+  restic-repo-new: no errors, 286 snapshots verify). The earlier B2
+  copy failure ("StreamPack: ciphertext verification failed") was a
+  TRANSIENT on the B2 upload side during the load-40 window, NOT repo
+  corruption — the re-init/re-backup repair plan is RETRACTED. B2 copy
+  re-triggered 2026-12-27; it resumes incrementally (copy skips
+  already-copied snapshots). Offsite freshness restored on completion.
 - FORGEJO CRAWLER STORM (2026-12-27) IDENTIFIED: `clawdius maintain
   --interval 3600` running ON THE WORKSTATION (cwd wyatt_admin/
   estate-security) crawls all wyatt_admin repos hourly INCLUDING
