@@ -58,6 +58,18 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   paths from nodes/ metadata and copy blobs directly. DO NOT delete the
   16.6G — it is the only copy (B2 holds an appdata backup from the
   docker era which may include ocis-data: verify before any surgery).
+- ocis 16.6G RECOVERED (2026-12-27): the full node tree was reconstructed
+  from the .mpk metadata (key insight: node id = the hash-dir hex prefix
+  bd/6c/bf/a1 + filename; containers omit user.ocis.id). Tree: 2,010
+  containers + 12,348 files = 14,082 MiB referenced, 9,632 unique blobs =
+  4,566 MiB unique content (the rest is ~3x sync duplication — Books
+  folders copied with (N) suffixes). Content: Books/course materials
+  (IB textbooks), code projects, Screenshots 2024-25, personal files;
+  dates 2020→2026. RECOVERED with per-file sha1 verification: 11,726
+  files / 4.5G at /opt/ocis-recovered (full tree incl. .REV revisions,
+  duplicates hardlinked, ZERO failures) + /opt/ocis-dedup (9,632 unique
+  files for the ferro import). Both dirs in the nightly backup. Import
+  into ferro (via ferro-test WebDAV, /ocis-migrated/) in flight.
 - ocis API access UNBLOCKED (2026-12-26): ocis v8 + keycloak needs (1)
   token scope with openid (else userinfo 403), (2) `name` claim (user
   first/last name set, else proxy 500 "missing claim 'name'"), (3) roles
