@@ -7,6 +7,7 @@ Usage: python3 ferro-readiness.py [full|quick]
 Requires network access to auth.wyattau.com + ferro.wyattau.com and the
 estate SSH key for P5 (server RSS).
 """
+import asyncio
 import base64
 import json
 import os
@@ -239,6 +240,47 @@ def p5_rss():
         gate("P5", False, f"rss probe failed: {e}")
 
 
+def f9_render():
+    """The UI must actually RENDER in a browser at desktop + mobile sizes
+    (regression: a CSP change blanked the whole app while the API gates
+    stayed green — probes must catch rendering, not just status codes)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        os.environ.setdefault("PW_TIMEOUT", "30000")
+        from playwright.async_api import async_playwright
+    except ImportError:
+        gate("F9", False, "playwright not installed — render check skipped")
+        return
+
+    async def check(width, height):
+        async with async_playwright() as p:
+            b = await p.chromium.launch(headless=True)
+            ctx = await b.new_context(viewport={"width": width, "height": height},
+                                      ignore_https_errors=True)
+            page = await ctx.new_page()
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)[:60]))
+            await page.goto(FERRO + "/ui/", wait_until="networkidle", timeout=45000)
+            await page.wait_for_timeout(3000)
+            info = await page.evaluate(
+                "() => ({kids: document.body.children.length,"
+                " text: document.body.innerText.trim().length,"
+                " blank: getComputedStyle(document.body).visibility === 'hidden'})")
+            await b.close()
+            return info, errs
+
+    loop = asyncio.new_event_loop()
+    try:
+        d_info, d_errs = loop.run_until_complete(check(1280, 900))
+        m_info, m_errs = loop.run_until_complete(check(375, 812))
+    finally:
+        loop.close()
+    ok = all(i["kids"] > 1 and i["text"] > 10 and not i["blank"] for i in (d_info, m_info))
+    gate("F9", ok, f"render desktop kids={d_info['kids']} text={d_info['text']} | "
+                    f"mobile kids={m_info['kids']} text={m_info['text']} | "
+                    f"pageerrors={len(d_errs) + len(m_errs)}")
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
     secret = ferro_secret()
@@ -258,6 +300,7 @@ def main():
     s1_surface()
     s3_headers()
     p5_rss()
+    f9_render()
     passes = sum(1 for _, s, _ in SCORE if s == "PASS")
     print(f"\nSCORECARD: {passes}/{len(SCORE)} gates PASS")
     for gid, status, detail in SCORE:
