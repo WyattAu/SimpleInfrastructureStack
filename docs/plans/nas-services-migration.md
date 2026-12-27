@@ -69,7 +69,11 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   files / 4.5G at /opt/ocis-recovered (full tree incl. .REV revisions,
   duplicates hardlinked, ZERO failures) + /opt/ocis-dedup (9,632 unique
   files for the ferro import). Both dirs in the nightly backup. Import
-  into ferro (via ferro-test WebDAV, /ocis-migrated/) in flight.
+  into ferro: RUNNING (resumable importer with token-refresh + done-list;
+  first attempt died on keycloak token expiry after ~2.6k files — the v2
+  importer handles it). Lands in ferro-test's home /ocis-migrated/
+  (dav canonicalization puts every non-admin write in the caller's own
+  tree — final placement into wyatt's account is a UI move).
 - ocis API access UNBLOCKED (2026-12-26): ocis v8 + keycloak needs (1)
   token scope with openid (else userinfo 403), (2) `name` claim (user
   first/last name set, else proxy 500 "missing claim 'name'"), (3) roles
