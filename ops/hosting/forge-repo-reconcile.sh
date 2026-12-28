@@ -26,3 +26,19 @@ if [ -n "$orphan_disk" ]; then
   printf '%s\n' "$orphan_disk" | head -10
 fi
 [ -z "$missing_disk$orphan_disk" ] && echo "== CONSISTENT"
+
+# --- third source: the operator's local clones (catches repos that
+# vanished from BOTH db and disk — invisible to the comparison above;
+# estate-security lesson, 2026-12-28) ---
+CLONES_DIR=${CLONES_DIR:-$HOME/dev/src/git.wyattau.com}
+if [ -d "$CLONES_DIR" ]; then
+  clone_list=$(ls -d "$CLONES_DIR"/*/* 2>/dev/null | sed "s|$CLONES_DIR/||" | sort -u)
+  server_list=$(printf '%s\n' "$db_list" | sort -u)
+  missing_server=$(comm -23 <(printf '%s\n' "$clone_list") <(printf '%s\n' "$server_list"))
+  if [ -n "$missing_server" ]; then
+    echo "== repos present locally but MISSING on the server (recreate from the local clone!):"
+    printf '%s\n' "$missing_server"
+  else
+    echo "== local clones: all present on the server"
+  fi
+fi

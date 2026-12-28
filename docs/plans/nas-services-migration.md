@@ -122,6 +122,22 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   was unwired). OPERATOR DECISION: stop/retune the clawdius maintain
   job (its archive fetches now 403) — do not leave both the block and
   the job fighting.
+- FORGEJO PUSH OUTAGE RESOLVED (2026-12-28): the user's push failures had a
+  THREE-layer cause. (1) My global-rate-limit (60/90) starved the aggregate
+  estate traffic (mirror syncs + CI + scrapes share one tunnel-IP bucket) —
+  raised to 300/600 then REMOVED from forgejo-web entirely (the abuse
+  vectors are the CF WAF archive block + the 2/s archive-guard). (2) The
+  archive-guard router had an operator-precedence bug — `A || B && C`
+  matched ALL forgejo traffic and 429'd everything at 2/s — parenthesized
+  correctly now. (3) wyatt_admin/estate-security had VANISHED from both the
+  forgejo db and disk (second maison-730-class incident; invisible to the
+  db-vs-disk reconcile) — recreated via API + the local clone pushed
+  (83b5c47 sweep commit now on the server); the reconcile script now also
+  compares the operator's local clones (third source). NOTE: the ssh
+  identity split — the IP-form remote (git@192.168.0.136) resolves the
+  'wyatt' user (key wyatt@cachyos) while the 'forgejo' alias resolves
+  wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
+  repos need collaborator access or the alias remote.
 - Ferro READY probe v1 (2026-12-27): 13/13 gates PASS live (F8 evidenced:
   sqlite integrity ok w/ WAL; ocis data IMPORTED 9,404 files / 4,571 MiB
   sha1-verified 0 failures; B2 services01 repo initialized on NAS side) (F1-F7,
