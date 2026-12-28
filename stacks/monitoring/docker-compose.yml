@@ -90,7 +90,11 @@ services:
     # resolver (CGO_ENABLED=0) can't resolve container names via Docker DNS.
     extra_hosts:
     - "monitoring-victoriametrics:172.16.7.200"
-    - "monitoring-alertmanager:172.16.7.201"
+    # NOTE: alertmanager's IP is NOT stable (it moved to 172.21.0.43 when the
+    # daemon recreated it on 2026-12-28; the stale pin caused notifier
+    # timeouts until re-pinned). Prefer fixing the embedded-DNS problem at
+    # the daemon level; if you pin, re-check after any compose recreate.
+    - "monitoring-alertmanager:172.21.0.43"
     volumes:
     - ./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro
     - ./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro
