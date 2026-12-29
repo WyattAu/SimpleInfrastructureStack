@@ -138,6 +138,22 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   'wyatt' user (key wyatt@cachyos) while the 'forgejo' alias resolves
   wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
   repos need collaborator access or the alias remote.
+- FORGEJO CRAWLER ESCALATION (2026-12-29): the crawler EVOLVED — after the
+  archive WAF block it switched UA (evading the no-UA rule) and walked
+  commit trees at 65/s (200s — real content reads), driving 251 concurrent
+  git cat-file processes + load 37. Contained: traefik global-rate-limit
+  re-wired to forgejo-web at 30/60 (the crawler halves; humans ~4/s fine).
+  CF rate-limit product: not entitled on this plan (throttle behaviour).
+  Mirror sync of SimpleInfrastructureStack DISABLED (mirror_interval 0) —
+  its failing 8-hourly syncs (empty error, full object scans) were a
+  second storm source; the GitHub source is unaffected. Residual: the
+  mirror needs its GitHub credential renewed before re-enabling.
+- R6 soak window RESTARTED (2026-12-28 09:24): an unexplained ferro
+  stop/start (no deploy, no crash — RestartCount=0, data intact) reset the
+  window; RSS settled 139-240 MiB (peak 853 under import load = no leak
+  signature), 0 crashes since. Verdict due 2026-12-29 09:24. The stop/start
+  cause is unidentified (no operator, no deploy, no crash) — watch for
+  recurrence; the deploy-agent itself also restarted 35s later.
 - FERRO BRANCH DIVERGENCE (2026-12-28): the ferro checkout silently flipped
   k3-arc-swap → main mid-session (dev-tree flakiness class) — the session's
   work split across both branches (security fix + LAN-vantage docs on main;
