@@ -154,6 +154,16 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   signature), 0 crashes since. Verdict due 2026-12-29 09:24. The stop/start
   cause is unidentified (no operator, no deploy, no crash) — watch for
   recurrence; the deploy-agent itself also restarted 35s later.
+- FORGEJO PUSH PATH VERIFIED (2026-12-29): end-to-end push proven —
+  7c5859c pushed through the tunnel (ssh.wyattau.com:2222 → forgejo) and
+  the remote HEAD matches. The user-reported push failure root cause was
+  the vanished estate-security repo (recovered) + the rate-limit/429
+  storms (now capped at a level that serves humans and sheds crawlers).
+  The crawler EVOLVED through three evasion rounds (archives → UA spoof →
+  commit-tree walking at 65/s); each round's counter is in place: CF WAF
+  (archives + no-UA), traefik archive-guard (2/s), global cap 10/20.
+  Residual 404/502 noise on the edge = the dead homebite route + the
+  capped crawler; the estate serves humans normally.
 - FERRO BRANCH DIVERGENCE (2026-12-28): the ferro checkout silently flipped
   k3-arc-swap → main mid-session (dev-tree flakiness class) — the session's
   work split across both branches (security fix + LAN-vantage docs on main;
