@@ -149,9 +149,9 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 256M
-          pids: 100
+          cpus: '1.5'
+          memory: 1G
+          pids: 500
     logging:
       driver: json-file
       options:

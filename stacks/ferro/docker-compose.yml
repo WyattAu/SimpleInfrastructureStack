@@ -25,7 +25,7 @@ services:
       resources:
         limits:
           cpus: '2.0'
-          memory: 1G
+          memory: 2G
           pids: 100
     entrypoint:
     - /ferro-server
@@ -51,14 +51,12 @@ services:
     healthcheck:
       interval: 30s
       retries: 3
-      start_period: 30s
       test:
       - CMD
       - bash
       - -c
       - 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /healthz HTTP/1.0\r\n\r\n" >&3 && head -1 <&3 | grep -q 200'
-      timeout: 10s
-    image: ghcr.io/wyattau/ferro:cedar-groups-fix   # pinned 2026-12-26: cedar group-context fix (0bd4de6f); latest floated unpinned for too long
+    image: ghcr.io/wyattau/ferro:3f907de7
     init: true
     labels:
     - traefik.enable=true
@@ -85,7 +83,8 @@ services:
     volumes:
     - ${DATA_BASE_PATH}/ferro/data:/data
     - ${DATA_BASE_PATH}/ferro/cedar_policies.cedar:/etc/ferro/cedar_policies.cedar:ro
-    - /mnt/pool_HDD_x2/infra/stacks/stacks/ferro/cedar_space_members.json:/etc/ferro/space_members.json:ro
+    - /opt/stacks/ferro/space_members.json:/etc/ferro/space_members.json:ro
+    - ${DATA_BASE_PATH}/ferro/ui-dist:/ui:ro
   postgres-ferro:
     cap_add:
     - CHOWN
