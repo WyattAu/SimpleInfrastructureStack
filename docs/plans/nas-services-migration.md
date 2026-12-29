@@ -138,6 +138,22 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   'wyatt' user (key wyatt@cachyos) while the 'forgejo' alias resolves
   wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
   repos need collaborator access or the alias remote.
+- FERRO BRANCH DIVERGENCE (2026-12-28): the ferro checkout silently flipped
+  k3-arc-swap → main mid-session (dev-tree flakiness class) — the session's
+  work split across both branches (security fix + LAN-vantage docs on main;
+  mobile fixes + 13/13 scoreboard on the remote k3-arc-swap). Detected when
+  the hosting01 build fetched a stale tree. Resolved: merged
+  origin/k3-arc-swap into main (READY.md add/add conflict — kept the local
+  superset), pushed main:k3-arc-swap (3f907de7). LESSON: verify
+  `git branch --show-current` before every commit/push in the dev tree.
+- ACCOUNT_LOCKED LAN bug (2026-12-28, ferro bc39e6d9): extract_client_ip
+  returned 'unknown' without X-Forwarded-For and 'unknown' fails
+  is_private_ip — the trusted-network bypass never applied to LAN callers,
+  and ALL direct callers shared one collectively-lockable brute-force
+  bucket (the readiness probe's own boot-race 401s locked out every LAN
+  client). Fixed: ConnectInfo socket-IP fallback (XFF still wins for
+  proxied callers). LAN-XFF-spoofing bypass accepted under VLAN trust;
+  trusted-proxy allowlist tracked for later.
 - Ferro READY probe v1 (2026-12-27): 13/13 gates PASS live (F8 evidenced:
   sqlite integrity ok w/ WAL; ocis data IMPORTED 9,404 files / 4,571 MiB
   sha1-verified 0 failures; B2 services01 repo initialized on NAS side) (F1-F7,
