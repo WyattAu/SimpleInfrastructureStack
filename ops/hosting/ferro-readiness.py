@@ -127,7 +127,12 @@ def f5_wopi():
 
 
 def f67_isolation(secret):
-    tok2 = token("ferro-user2", open("/tmp/opencode/ferro-user2-password.txt").read().strip(), secret)
+    pw_file = os.path.expanduser("~/.config/opencode/keys/ferro-user2-password")
+    if not os.path.exists(pw_file):
+        gate("F6", False, "user2 password file missing")
+        gate("F7", False, "user2 password file missing")
+        return
+    tok2 = token("ferro-user2", open(pw_file).read().strip(), secret)
     if not tok2:
         gate("F6", False, "user2 token failed")
         gate("F7", False, "user2 token failed")
