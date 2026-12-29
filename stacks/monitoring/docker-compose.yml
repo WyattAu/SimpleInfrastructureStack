@@ -88,12 +88,13 @@ services:
     # extra_hosts maps container names to static IPs, bypassing Docker's
     # broken embedded DNS (127.0.0.11) on TrueNAS. Go binaries with pure
     # resolver (CGO_ENABLED=0) can't resolve container names via Docker DNS.
+    # NOTE: these pins are fragile — IPs change whenever compose recreates a
+    # container (alertmanager -> 172.21.0.43 on 2026-12-28; victoriametrics
+    # -> 172.21.0.40 on 2026-12-29; the stale VM pin broke its own scrapes).
+    # Re-verify with docker inspect after any recreate, or fix daemon DNS
+    # and delete the pins.
     extra_hosts:
-    - "monitoring-victoriametrics:172.16.7.200"
-    # NOTE: alertmanager's IP is NOT stable (it moved to 172.21.0.43 when the
-    # daemon recreated it on 2026-12-28; the stale pin caused notifier
-    # timeouts until re-pinned). Prefer fixing the embedded-DNS problem at
-    # the daemon level; if you pin, re-check after any compose recreate.
+    - "monitoring-victoriametrics:172.21.0.40"
     - "monitoring-alertmanager:172.21.0.43"
     volumes:
     - ./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro
