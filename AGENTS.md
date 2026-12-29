@@ -163,3 +163,15 @@ Heavy cargo builds and test suites offload to hosting01 (R730, 32
 threads): sync via git push+pull, run remotely, scp artifacts back. See
 the global `~/.config/opencode/AGENTS.md` §Compute offloading for the
 exact pattern and the exclusions.
+
+
+## Where the truth lives
+
+| Concern | File |
+|---|---|
+| Latest estate audit | `AUDIT-2026-12-05.md` |
+| Pattern adoption record | `PATTERN_ADOPTION.md` |
+| Rebuild procedure | `REBUILD.md` |
+| Architecture and agent docs | `docs/` |
+| Fleet scripts | `scripts/` |
+| Policy files | `policies/` |

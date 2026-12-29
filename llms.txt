@@ -1,0 +1,10 @@
+# SimpleInfrastructureStack
+
+> Self-hosted infrastructure stack: TrueNAS SCALE NAS + Proxmox R730 (hosting01) + a workstation that routes between zones. Full audit: `AUDIT-2026-11-27.md`. DR runbook: `REBUILD.md`. VM provisioning guide: `ops/hosting/VM-DEPLOYMENT-GUIDE.md`.
+
+- [AUDIT-2026-12-05.md](AUDIT-2026-12-05.md)
+- [PATTERN_ADOPTION.md](PATTERN_ADOPTION.md)
+- [REBUILD.md](REBUILD.md)
+- [docs](docs/)
+- [policies](policies/)
+- [scripts](scripts/)
