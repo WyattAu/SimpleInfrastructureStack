@@ -88,11 +88,12 @@ services:
     # extra_hosts maps container names to static IPs, bypassing Docker's
     # broken embedded DNS (127.0.0.11) on TrueNAS. Go binaries with pure
     # resolver (CGO_ENABLED=0) can't resolve container names via Docker DNS.
-    # THESE PINS ARE THE STANDING INCIDENT SOURCE: every compose recreate
-    # re-randomizes IPs (alertmanager: .201 -> .43 -> .5; victoriametrics:
-    # .200 -> .40 -> .32, all within 2026-12-28/29). After ANY `compose up`
-    # that recreates these two, re-pin or the notifier/self-scrapes die
-    # silently. The real fix is daemon-level DNS; these pins are debt.
+    # THESE PINS ARE THE STANDING INCIDENT SOURCE: every compose up / daemon
+    # restart re-randomizes backend_net IPs. History: alertmanager
+    # .201 -> .43 (12-28) -> .5 (12-29) -> .3 (12-30); victoriametrics
+    # .200 -> .40 (12-29) -> .32 (12-29) -> .40 (12-30). Each drift silently
+    # killed notifiers or self-scrapes until manually re-pinned. THE REAL FIX
+    # (daemon-level DNS) is tracked as a P1; re-pin after ANY recreate.
     extra_hosts:
     - "monitoring-victoriametrics:172.21.0.32"
     - "monitoring-alertmanager:172.21.0.5"
