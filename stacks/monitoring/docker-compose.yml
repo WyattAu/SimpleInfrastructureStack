@@ -34,7 +34,7 @@ services:
     networks:
       traefik_net:
       data_net:
-        ipv4_address: 172.16.7.200
+        ipv4_address: 172.20.0.50
       backend_net:
     healthcheck:
       test:
@@ -465,7 +465,7 @@ services:
     - /data/alertmanager:mode=0777
     networks:
       data_net:
-        ipv4_address: 172.16.7.201
+        ipv4_address: 172.20.0.51
     healthcheck:
       test: ["CMD", "/usr/local/bin/shim", "healthcheck", "--tcp", "127.0.0.1:9093"]
       interval: 30s
