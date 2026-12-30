@@ -5,7 +5,7 @@
 	# ACME account contact.
 	email {{ hosting_acme_email }}
 
-	# Explicitly pin the challenge set — this host has a public static IP
+	# Explicitly pin the challenge set - this host has a public static IP
 	# and serves 80/443 directly (see nftables baseline).
 	servers {
 		timeouts {
@@ -16,7 +16,7 @@
 }
 
 # ===================================================================
-# Tenant routes — generated from the hosting_tenants list.
+# Tenant routes - generated from the hosting_tenants list.
 # Each tenant publishes on 127.0.0.1:<port> (see ops/tenants/).
 # ===================================================================
 {% for tenant in hosting_tenants %}

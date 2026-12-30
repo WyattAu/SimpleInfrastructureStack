@@ -9,7 +9,7 @@
 # timeouts, headers, and success criteria.
 
 modules:
-  # HTTP probes — verify web services respond with correct status codes
+  # HTTP probes - verify web services respond with correct status codes
   http_2xx:
     prober: http
     timeout: 10s
@@ -40,14 +40,14 @@ modules:
       method: POST
       preferred_ip_protocol: ip4
 
-  # TCP probe — verify a TCP port is accepting connections
+  # TCP probe - verify a TCP port is accepting connections
   tcp_connect:
     prober: tcp
     timeout: 10s
     tcp:
       preferred_ip_protocol: ip4
 
-  # DNS probe — verify DNS resolution
+  # DNS probe - verify DNS resolution
   # query_name is set per-target via Prometheus relabeling.
   # This module uses the target address as the DNS server to query.
   dns_query:
@@ -58,7 +58,7 @@ modules:
       query_name: "localhost"
       query_type: "A"
 
-      # ICMP probe — verify host is reachable (requires privileged mode)
+      # ICMP probe - verify host is reachable (requires privileged mode)
       # NOTE: Disabled by default. Requires --cap-add=NET_RAW on the container.
       # icmp:
       #   prober: icmp

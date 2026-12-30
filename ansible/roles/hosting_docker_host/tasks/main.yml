@@ -1,8 +1,8 @@
 ---
 # ===================================================================
-# hosting_docker_host — turn docker01 into the tenant platform host
+# hosting_docker_host - turn docker01 into the tenant platform host
 # ===================================================================
-# Idempotent: safe to re-run at any time. Order matters — packages and
+# Idempotent: safe to re-run at any time. Order matters - packages and
 # mounts first, security baseline second, platform tooling last.
 #
 # What this role deliberately does NOT do:
@@ -68,7 +68,7 @@
     state: present
     update_cache: true
 
-- name: Userns-remap — ensure the dockremap service account exists
+- name: Userns-remap - ensure the dockremap service account exists
   # Research loop iter 29 (2026-11-23): the daemon would create this on
   # restart, but the verification task below ran BEFORE handlers fired, so
   # the first real bootstrap always failed here.
@@ -80,14 +80,14 @@
     comment: "docker userns-remap"
   when: hosting_docker_userns_remap | bool
 
-- name: Userns-remap — check for existing dockremap subordinate UID ranges
+- name: Userns-remap - check for existing dockremap subordinate UID ranges
   ansible.builtin.command: grep -q '^dockremap:' /etc/subuid
   register: hosting_dockremap_subuid
   changed_when: false
   failed_when: hosting_dockremap_subuid.rc not in [0, 1]
   when: hosting_docker_userns_remap | bool
 
-- name: Userns-remap — allocate dockremap subordinate UID/GID ranges
+- name: Userns-remap - allocate dockremap subordinate UID/GID ranges
   # `useradd -r` (system account) does NOT allocate subids on Ubuntu, so
   # this must be explicit. usermod appends, hence the guard above.
   ansible.builtin.command: >-
@@ -99,7 +99,7 @@
 
 - name: Docker daemon configuration (log rotation, address pools, userns-remap, hardening)
   # Research loop iter 31: built as a DICT then to_nice_json. The previous
-  # string-concatenation template rendered `],` + `,"userns-remap"` — a
+  # string-concatenation template rendered `],` + `,"userns-remap"` - a
   # double comma, i.e. INVALID JSON, which would have failed dockerd at
   # first bootstrap (found by render-validation before the EPYC bring-up).
   ansible.builtin.copy:
@@ -143,7 +143,7 @@
       - "'dockremap' in (hosting_subid_maps.results | map(attribute='content') | map('b64decode') | join('\n'))"
     fail_msg: >-
       /etc/subuid or /etc/subgid lacks a dockremap entry after enabling
-      userns-remap — the dockremap account and range tasks should have
+      userns-remap - the dockremap account and range tasks should have
       created it; check both ran.
   when: hosting_docker_userns_remap | bool
 
@@ -174,7 +174,7 @@
   ansible.builtin.assert:
     that: hosting_data_disk.stat.exists
     fail_msg: >-
-      /dev/disk/by-id/{{ hosting_data_disk_by_id }} not found — set
+      /dev/disk/by-id/{{ hosting_data_disk_by_id }} not found - set
       hosting_data_disk_by_id to the scsi1 disk's by-id name
       (`ls -l /dev/disk/by-id/`).
   when: hosting_data_disk_by_id | length > 0
@@ -188,13 +188,13 @@
 
 # Per-tenant DISK quotas (research loop iter 9) are DEFERRED (iter 29,
 # 2026-11-23): ext4's internal `quota` feature fails to mount on this
-# guest kernel — "ext4_enable_quotas ... err=-3" then mount(2) ESRCH,
+# guest kernel - "ext4_enable_quotas ... err=-3" then mount(2) ESRCH,
 # even when the inodes are initialized by mkfs (verified empirically:
 # mkfs -O project,quota, tune2fs -O quota -Q prjquota, and e2fsck -f all
 # still fail). `project` requires `quota`, so tenant directory quotas
 # cannot ship until either (a) the kernel bug is fixed/resolved by an
 # external-aquota (usrjquota/jqfmt=vfsv1) setup, or (b) tenants move to
-# per-tenant ZFS datasets — the documented growth path. Backlog entry
+# per-tenant ZFS datasets - the documented growth path. Backlog entry
 # tracks it; until then a runaway tenant is contained only by its
 # container limits.
 - name: Strip the default quota feature from the data disk
@@ -219,7 +219,7 @@
   failed_when: "' quota' in hosting_data_fs_features.stdout"
   when: hosting_data_disk_by_id | length > 0
 
-- name: Install cosign (pinned) — the tenant-provision cosign gate needs it
+- name: Install cosign (pinned) - the tenant-provision cosign gate needs it
   # The gate is armed via TENANT_COSIGN_IDENTITY in the tooling env; this
   # binary is its enforcement mechanism. Pinned release, .deb for clean
   # install/upgrade.
@@ -236,7 +236,7 @@
 
 - name: Runtime dependencies (node for the dashboard service)
   # Iter 29: the dashboard unit execs /usr/bin/node but nothing installed
-  # it — first bootstrap would have systemd-failed sis-hosting-dashboard
+  # it - first bootstrap would have systemd-failed sis-hosting-dashboard
   # immediately after a green playbook run. Ubuntu 24.04 nodejs = 18.x,
   # current enough for the Astro server output.
   ansible.builtin.apt:
@@ -374,7 +374,7 @@
 
 - name: Install tenant service templates
   # Iteration 29: the provisioner died with "no template 'files'.
-  # Available: (empty)" — the role shipped the script but never the
+  # Available: (empty)" - the role shipped the script but never the
   # template tree it reads. Landed at ../tenants/templates relative to
   # the bin dir, which the provisioner resolves.
   ansible.builtin.copy:
@@ -461,12 +461,12 @@
 
 - name: Install the dashboard build artifact (dist + production deps)
   # rsync, not `copy`: the artifact is ~230 MiB with node_modules and
-  # ansible's copy streams it through the controller's connection — slow
+  # ansible's copy streams it through the controller's connection - slow
   # enough to hit playbook timeouts mid-transfer (iteration 29), leaving
   # a truncated tree and a crash-looping unit. synchronize resumes and is
   # idempotent; delete keeps stale chunks from previous builds out.
   # Trailing slash semantics: contents land in dest directly.
-  # (community.general.rsync no longer exists in 13.x — synchronize is
+  # (community.general.rsync no longer exists in 13.x - synchronize is
   # the supported form.)
   ansible.posix.synchronize:
     src: "{{ hosting_dashboard_dist_src }}/"
@@ -538,24 +538,24 @@
   # (ro) drives container discovery/stats and /sys,/rootfs cover the
   # cgroup+sysfs reads; /dev/kmsg stays exposed for OOM events. If a
   # future driver genuinely needs host-level access, the answer is a
-  # dedicated non-remapped daemon or a host systemd unit — NOT turning
+  # dedicated non-remapped daemon or a host systemd unit - NOT turning
   # userns off for everyone.
   community.docker.docker_container:
     name: hosting-cadvisor
     image: "ghcr.io/wyattau/evergreenimageregistry/cadvisor:{{ hosting_cadvisor_version }}"
     restart_policy: unless-stopped
     # cgroup v2 + Docker's default private cgroup namespace hides the host's
-    # docker-*.scope dirs from the bind mount — cadvisor then exports ONLY the
+    # docker-*.scope dirs from the bind mount - cadvisor then exports ONLY the
     # root cgroup (Dec 9: 0 container series on docker01/02). host namespace
     # is required for container discovery; orthogonal to userns-remap.
     cgroupns_mode: host
     # The userns-remap daemon maps the container's root to an unassigned UID,
-    # which cannot reach /var/run/docker.sock (permission denied — the docker
+    # which cannot reach /var/run/docker.sock (permission denied - the docker
     # factory never registered, same 0-container symptom). userns=host on this
     # one container restores socket access WITHOUT privileged mode; the
     # daemon's remap still applies to every other container.
     userns_mode: host
-    # The image drops to distroless nonroot (65532) — which is neither the
+    # The image drops to distroless nonroot (65532) - which is neither the
     # socket's owning root nor in the docker group, so the factory still
     # cannot connect. The official cadvisor deployment runs as root; do the
     # same (mounts are ro; this is an estate-controlled monitoring agent).
@@ -580,7 +580,7 @@
       # (cpu, memory, network, diskIO, oom_event). referenced_memory is
       # disabled because cAdvisor's own docs flag it as intrusive - it
       # perturbs kernel page reclaim to measure working-set size.
-      # (iter 29: `numa` dropped — this cAdvisor build rejects it as
+      # (iter 29: `numa` dropped - this cAdvisor build rejects it as
       # unsupported and exits to usage text.)
       - --disable_metrics=percpu,referenced_memory,udp,tcp,advtcp,cpuLoad,hugetlb,disk,process
   tags: [monitoring]

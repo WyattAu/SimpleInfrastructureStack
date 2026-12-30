@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# SIS VPS Relay Setup — run on the Oracle Cloud VPS as root
+# SIS VPS Relay Setup - run on the Oracle Cloud VPS as root
 # Sets up: WireGuard server + TCP 443 proxy to TrueNAS via tunnel
 # ============================================================================
 set -euo pipefail

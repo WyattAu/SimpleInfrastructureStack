@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ferro-readiness — automated measurement of the Ferro READY gates
+"""ferro-readiness - automated measurement of the Ferro READY gates
 (docs/READY.md in the ferro repo). Runs against the PRODUCTION deployment
 from this workstation. Scorecard maps to gate ids F/P/S (+R via --local).
 
@@ -35,7 +35,7 @@ if "--lan" in sys.argv:
                         capture_output=True, text=True, timeout=15).stdout
         _ip = [v["IPAddress"] for v in json.loads(_nets).values() if v.get("IPAddress")][0]
         KC_TOKEN = f"http://{_ip}:8080/realms/company-realm/protocol/openid-connect/token"
-    except Exception:  # noqa: BLE001 — fall back to the public endpoint
+    except Exception:  # noqa: BLE001 - fall back to the public endpoint
         pass
 SSH_KEY = "/home/wyatt/.config/opencode/keys/hosting01-deploy-ed25519"
 SSH_HOST = "wyatt@192.168.0.136"
@@ -270,13 +270,13 @@ def p5_rss():
 def f9_render():
     """The UI must actually RENDER in a browser at desktop + mobile sizes
     (regression: a CSP change blanked the whole app while the API gates
-    stayed green — probes must catch rendering, not just status codes)."""
+    stayed green - probes must catch rendering, not just status codes)."""
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         os.environ.setdefault("PW_TIMEOUT", "30000")
         from playwright.async_api import async_playwright
     except ImportError:
-        gate("F9", False, "playwright not installed — render check skipped")
+        gate("F9", False, "playwright not installed - render check skipped")
         return
 
     async def check(width, height):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# deploy.sh — Thin wrapper for ansible-playbook site.yml.
+# deploy.sh - Thin wrapper for ansible-playbook site.yml.
 #
 # All deployment logic (SOPS decrypt, template expansion,
 # Docker Compose, bind-mount restart, health checks, rollback, cleanup)
@@ -10,7 +10,7 @@
 #   2. Output logging to /var/log/infra-deploy.log
 #   3. Git pull to get latest code BEFORE Ansible parses the playbook
 #      (Ansible parses site.yml before executing any tasks, so in-playbook
-#       git sync cannot update site.yml itself — only role files)
+#       git sync cannot update site.yml itself - only role files)
 #   4. Setting environment variables needed by Ansible
 #   5. Calling ansible-playbook site.yml
 
@@ -20,7 +20,7 @@ REPO_DIR="${REPO_DIR:-/mnt/pool_HDD_x2/infra/stacks}"
 LOG_FILE="/var/log/infra-deploy.log"
 LOCK_FILE="/var/run/infra-deploy.lock"
 
-# Prevent concurrent deploys — flock exits immediately if another deploy is running
+# Prevent concurrent deploys - flock exits immediately if another deploy is running
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Another deploy is already running, exiting." >&2

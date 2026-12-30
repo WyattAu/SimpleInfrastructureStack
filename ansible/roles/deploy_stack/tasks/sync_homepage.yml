@@ -32,4 +32,4 @@
   rescue:
     - name: Warn on Homepage config sync failure
       ansible.builtin.debug:
-        msg: "Homepage config sync failed — skipping"
+        msg: "Homepage config sync failed - skipping"

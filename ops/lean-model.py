@@ -238,7 +238,7 @@ def main() -> int:
     budgets = LeanBudgets()
     model = ModelInputs()
     failures = check(budgets, model)
-    print("LEAN PROOF — hosting platform")
+    print("LEAN PROOF - hosting platform")
     steady = (
         PLATFORM_OVERHEAD["edge_cpu"]
         + PLATFORM_OVERHEAD["control_cpu"]

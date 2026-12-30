@@ -1,18 +1,18 @@
 ---
-# site.yml — Single entrypoint for infrastructure deployment.
+# site.yml - Single entrypoint for infrastructure deployment.
 # Replaces deploy.sh as the orchestrator. The webhook calls this playbook
 # directly via: ansible-playbook ansible/playbooks/site.yml
 #
 # Flow:
-#   prepare       → git sync, SOPS decrypt
-#   include_vars  → load decrypted secrets as Ansible variables
-#   expand        → Jinja2 template expansion (needs vars loaded first)
-#   detect        → identify bind-mount changes (needs changed_files)
-#   deploy        → docker compose up (9 stacks)
-#   handler       → restart containers with changed bind-mounted configs
-#   health        → poll all containers until healthy
-#   rescue        → rollback to previous commit and redeploy
-#   always        → clean up decrypted secrets from disk
+#   prepare       -> git sync, SOPS decrypt
+#   include_vars  -> load decrypted secrets as Ansible variables
+#   expand        -> Jinja2 template expansion (needs vars loaded first)
+#   detect        -> identify bind-mount changes (needs changed_files)
+#   deploy        -> docker compose up (9 stacks)
+#   handler       -> restart containers with changed bind-mounted configs
+#   health        -> poll all containers until healthy
+#   rescue        -> rollback to previous commit and redeploy
+#   always        -> clean up decrypted secrets from disk
 
 - name: Deploy infrastructure
   hosts: truenas
@@ -164,7 +164,7 @@
           ansible.builtin.uri:
             url: "https://ntfy.sh/{{ NTFY_TOPIC | default('') }}"
             method: POST
-            body: "✅ Deploy succeeded ({{ pre_deploy_sha.stdout[:7] | default('unknown') }} → {{ deploy_sha.stdout[:7] | default('unknown') }})"
+            body: "✅ Deploy succeeded ({{ pre_deploy_sha.stdout[:7] | default('unknown') }} -> {{ deploy_sha.stdout[:7] | default('unknown') }})"
             status_code: [200, 201, 429]
           ignore_errors: true
           when: NTFY_TOPIC is defined
@@ -177,13 +177,13 @@
             msg: >-
               === DEPLOY COMPLETED WITH ISSUES ===
               Some tasks failed. Check logs for details.
-              No rollback performed — containers remain in current state.
+              No rollback performed - containers remain in current state.
 
         - name: Notify deploy issues
           ansible.builtin.uri:
             url: "https://ntfy.sh/{{ NTFY_TOPIC | default('') }}-critical"
             method: POST
-            body: "⚠️ Deploy completed with issues — manual review needed"
+            body: "⚠️ Deploy completed with issues - manual review needed"
             headers:
               Priority: high
               Tags: warning

@@ -1,10 +1,10 @@
 #cloud-config
-# services01 — estate services VM (migration target)
+# services01 - estate services VM (migration target)
 # Plan: docs/plans/nas-services-migration.md
 # Deployed to /var/lib/vz/snippets/services01-user-data.yaml by
 # ops/hosting/deploy-cloudinit.sh; referenced by terraform/hosting/services01.tf.
 # Docker/compose installed here (idempotent runcmd); stack bring-up is
-# compose from the repo — no service config lives in this file.
+# compose from the repo - no service config lives in this file.
 hostname: services01
 manage_etc_hosts: true
 timezone: Etc/UTC

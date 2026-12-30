@@ -1,24 +1,24 @@
 #!/usr/sbin/nft -f
 # ===================================================================
-# {{ inventory_hostname }} — nftables baseline
+# {{ inventory_hostname }} - nftables baseline
 # Managed by Ansible (hosting_docker_host). Local edits are overwritten.
 #
 # DESIGN NOTE: this ruleset hardens the `input` chain and adds a
 # tenant-EGRESS fence (research loop iter 8). The `forward` path is owned
 # by Docker (iptables-nft), so the fence is a separate table hooked at
-# priority -5 — it runs BEFORE Docker's rules and contains only DROPs, so
+# priority -5 - it runs BEFORE Docker's rules and contains only DROPs, so
 # it can never break container publishing/NAT.
 #
 # ITERATION 29 CORRECTION (2026-11-23): the previous version claimed
-# "`flush ruleset` does not touch Docker's own table" — FALSE. flush
+# "`flush ruleset` does not touch Docker's own table" - FALSE. flush
 # ruleset wipes EVERY table including Docker's `ip nat` (iptables-nft),
 # silently destroying all container port publishing until the daemon
 # restarts (found when cAdvisor could not start: "No chain/target/match
 # by that name"). This file therefore flushes ONLY the tables it owns,
 # via the create-then-flush idiom, leaving Docker's tables alone.
 # Effect: tenant containers (the hosting_docker_address_pools ranges)
-# can reach the internet but NOT the LAN — the mgmt LAN, TrueNAS and
-# every RFC1918 neighbour — so one compromised tenant cannot pivot
+# can reach the internet but NOT the LAN - the mgmt LAN, TrueNAS and
+# every RFC1918 neighbour - so one compromised tenant cannot pivot
 # laterally. Docker's embedded DNS egresses from the host namespace and
 # is unaffected; tenants wanting LAN services should be a reviewed
 # exception, not a default.
@@ -33,7 +33,7 @@ flush table inet filter
 
 # Tenant egress fence: deny docker bridges -> private ranges. Drops only.
 # Research loop iter 18: the table is family `inet` so IPv6 tenants are
-# fenced too — Docker ULA sources (fd00::/8 default) cannot reach ULA or
+# fenced too - Docker ULA sources (fd00::/8 default) cannot reach ULA or
 # link-local v6 destinations. Turning on Docker IPv6 networking can never
 # silently bypass the fence; global-to-global tenant v6 egress stays open
 # (mirrors the v4 rule: internet allowed, private denied).
@@ -85,7 +85,7 @@ table inet filter {
         ip protocol icmp accept
         meta l4proto ipv6-icmp accept
 
-        # SSH — from the management LAN only (Proxmox node + workstation).
+        # SSH - from the management LAN only (Proxmox node + workstation).
         # Tenant-bridge peers are NOT allowed to SSH here.
         ip saddr 192.168.0.0/24 tcp dport 22 ct state new accept
         # Tenant bridge: the node itself (10.10.10.1) and trusted sibling
@@ -94,7 +94,7 @@ table inet filter {
         # traffic to 10/8 before it ever reaches input.
         ip saddr 10.10.10.0/24 tcp dport 22 ct state new accept
 
-        # Edge proxy — the only tenant-facing surface.
+        # Edge proxy - the only tenant-facing surface.
 {% for port in hosting_public_tcp_ports %}
         tcp dport {{ port }} ct state new accept
 {% endfor %}

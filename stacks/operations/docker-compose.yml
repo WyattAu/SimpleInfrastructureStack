@@ -1,4 +1,4 @@
-# Forgejo database (postgres) — project "operations".
+# Forgejo database (postgres) - project "operations".
 # The forgejo APP lives in stacks/forgejo (project "forgejo") and reaches
 # this DB over backend_net by hostname. Split stacks: the app spec changed
 # often (upgrades) while the DB spec is stable; separate compose projects
@@ -52,7 +52,7 @@ services:
 
   # NOTE: All CI runners moved to CachyOS (192.168.1.191).
   # See /opt/forgejo-runners/ on CachyOS for runner configs.
-  # No runners on TrueNAS — prevents git process exhaustion on the NAS.
+  # No runners on TrueNAS - prevents git process exhaustion on the NAS.
 networks:
   backend_net:
     external: true

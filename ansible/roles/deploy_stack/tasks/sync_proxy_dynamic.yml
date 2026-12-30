@@ -8,7 +8,7 @@
 # stacks/proxy/config/dynamic.yml is canonical from here on.
 #
 # Traefik runs with providers.file.watch=true, so a changed file is
-# picked up live — no container restart needed. Non-critical: failure
+# picked up live - no container restart needed. Non-critical: failure
 # here must NOT fail the deploy (rescue + warn, same contract as the
 # Homepage sync).
 
@@ -43,4 +43,4 @@
   rescue:
     - name: Warn on proxy route sync failure
       ansible.builtin.debug:
-        msg: "proxy dynamic.yml sync failed — skipping (non-critical)"
+        msg: "proxy dynamic.yml sync failed - skipping (non-critical)"

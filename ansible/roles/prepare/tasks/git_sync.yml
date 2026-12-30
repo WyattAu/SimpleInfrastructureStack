@@ -1,5 +1,5 @@
 ---
-# 1. Git state — detect changed files for bind-mount restart.
+# 1. Git state - detect changed files for bind-mount restart.
 #
 # IMPORTANT: The actual git pull happens in deploy.sh BEFORE ansible-playbook
 # runs, because Ansible parses site.yml before executing any tasks.

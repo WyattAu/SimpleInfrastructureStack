@@ -34,7 +34,7 @@ echo "=== cutover: $STACK ==="
 on_nas "sudo docker ps --format '{{.Names}}' | grep -i '$STACK' | head -5"
 RUNNING=$(on_nas "sudo docker ps --format '{{.Names}}' | grep -ic '$STACK' || true")
 if [ "${RUNNING:-0}" != "0" ] && [ "$DRY_RUN" != "1" ]; then
-  echo "!! NAS-side '$STACK' containers still running — stop them first:" >&2
+  echo "!! NAS-side '$STACK' containers still running - stop them first:" >&2
   on_nas "sudo docker ps --format '{{.Names}}' | grep -i '$STACK'" >&2
   exit 1
 fi
@@ -64,4 +64,4 @@ echo "--- compose up"
 on_guest "cd $GUEST_STACKS/$STACK && sudo docker compose up -d"
 on_guest "cd $GUEST_STACKS/$STACK && sudo docker compose ps"
 
-echo "=== cutover $STACK done — verify the public hostname before stopping NAS-side containers ==="
+echo "=== cutover $STACK done - verify the public hostname before stopping NAS-side containers ==="

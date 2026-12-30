@@ -2,7 +2,7 @@
 apiVersion: 1
 groups:
   # Prometheus-based alerts are managed in alert_rules.yml and evaluated by
-  # vmalert. Do NOT duplicate them here — that causes double notifications.
+  # vmalert. Do NOT duplicate them here - that causes double notifications.
   # This file contains ONLY log-based alerts using VictoriaLogs LogsQL.
 
   - orgId: 1

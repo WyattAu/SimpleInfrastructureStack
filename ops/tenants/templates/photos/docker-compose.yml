@@ -5,7 +5,7 @@
 # staging tenant before offering to a customer (see ops/tenants/README.md).
 #
 # Self-contained: own Postgres (vector data), own upload/thumbnail/library dirs.
-# The ML container is deliberately omitted by default — it is multi-GB and
+# The ML container is deliberately omitted by default - it is multi-GB and
 # CPU-hungry. Enable with SET_ML=true in the tenant .env for face/search.
 #
 # Published on 127.0.0.1 only; TLS terminated by the shared edge proxy.

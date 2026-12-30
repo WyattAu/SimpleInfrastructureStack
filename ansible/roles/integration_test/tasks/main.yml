@@ -1,18 +1,18 @@
 ---
-# Integration Tests — Service-to-Service Communication Verification
+# Integration Tests - Service-to-Service Communication Verification
 # Runs after health checks to verify critical communication paths.
 # Tests run on the TrueNAS host, using container DNS names where possible.
 #
 # Non-blocking: failures are logged but don't trigger rollback.
 # The deploy pipeline uses ignore_errors: true for this role.
 
-- name: Integration Tests — Service Communication
+- name: Integration Tests - Service Communication
   block:
 
     # =========================================================================
     # Test Group 1: Internal HTTP endpoints (application health checks)
     # Uses tools available inside each container:
-    #   - Keycloak: minimal image, no curl/wget — use /dev/tcp via bash
+    #   - Keycloak: minimal image, no curl/wget - use /dev/tcp via bash
     #   - Forgejo, Grafana, VictoriaMetrics, VictoriaLogs, Synapse, Alertmanager, Tempo: wget
     #   - All tests use docker exec to run inside the container
     # =========================================================================
@@ -71,19 +71,19 @@
     # Uses docker exec + bash /dev/tcp for minimal containers.
     # =========================================================================
 
-    - name: "[DNS] Keycloak → PostgreSQL"
+    - name: "[DNS] Keycloak -> PostgreSQL"
       ansible.builtin.command: docker exec iam-keycloak bash -c "timeout 3 bash -c 'echo > /dev/tcp/iam-postgres/5432' 2>/dev/null && echo OK || echo FAIL"
       register: test_dns_keycloak_pg
       changed_when: false
       failed_when: false
 
-    - name: "[DNS] Synapse → PostgreSQL"
+    - name: "[DNS] Synapse -> PostgreSQL"
       ansible.builtin.command: docker exec collaboration-synapse bash -c "getent hosts collaboration-postgres"
       register: test_dns_synapse_pg
       changed_when: false
       failed_when: false
 
-    - name: "[DNS] VictoriaMetrics → Traefik"
+    - name: "[DNS] VictoriaMetrics -> Traefik"
       ansible.builtin.command: docker exec monitoring-victoriametrics busybox wget -q -O /dev/null http://proxy-traefik:8080/metrics
       register: test_dns_vm_traefik
       changed_when: false
@@ -130,9 +130,9 @@
           [HTTP]  VictoriaMetrics:   {{ '✅' if test_victoriametrics_health.rc == 0 else '❌ (rc=' + (test_victoriametrics_health.rc | string) + ')' }}
           [HTTP]  Alertmanager:      {{ '✅' if test_alertmanager_healthy.rc == 0 else '❌ (rc=' + (test_alertmanager_healthy.rc | string) + ')' }}
           [HTTP]  Tempo ready:       {{ '✅' if test_tempo_ready.rc == 0 else '❌ (rc=' + (test_tempo_ready.rc | string) + ')' }}
-          [DNS]   Keycloak→PG:       {{ '✅' if test_dns_keycloak_pg.stdout.strip() == 'OK' else '❌' }}
-          [DNS]   Synapse→PG:        {{ '✅' if test_dns_synapse_pg.rc == 0 else '❌ (rc=' + (test_dns_synapse_pg.rc | string) + ')' }}
-          [DNS]   VM→Traefik:        {{ '✅' if test_dns_vm_traefik.rc == 0 else '❌' }}
+          [DNS]   Keycloak->PG:       {{ '✅' if test_dns_keycloak_pg.stdout.strip() == 'OK' else '❌' }}
+          [DNS]   Synapse->PG:        {{ '✅' if test_dns_synapse_pg.rc == 0 else '❌ (rc=' + (test_dns_synapse_pg.rc | string) + ')' }}
+          [DNS]   VM->Traefik:        {{ '✅' if test_dns_vm_traefik.rc == 0 else '❌' }}
           [METRICS] Keycloak:        {{ '✅' if test_keycloak_metrics.stdout.strip() == '200' else '❌' }}
           [METRICS] Synapse:         {{ '✅' if test_synapse_metrics.rc == 0 and test_synapse_metrics.stdout.strip() == '200' else '❌' }}
           [METRICS] CrowdSec:        {{ '✅' if test_crowdsec_api.rc == 0 else '❌' }}

@@ -148,7 +148,7 @@ services:
     container_name: storage-collabora
     restart: unless-stopped
     init: true
-    # Upstream Collabora CODE image — replaces EIR image that had ldconfig
+    # Upstream Collabora CODE image - replaces EIR image that had ldconfig
     # issues and missing coolforkit-ns/coolforkit-caps binaries.
     # Uses namespace-based sandboxing (security.capabilities=false).
     cap_drop:

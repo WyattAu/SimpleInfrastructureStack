@@ -15,7 +15,7 @@ infra_secrets_path: "{{ infra_repo_path }}/.secrets.tmp"
 infra_log_path: /var/log
 
 # Stack deployment order (respecting dependencies)
-# Tunnel must be first — deploy webhook routes through it.
+# Tunnel must be first - deploy webhook routes through it.
 # If Traefik breaks, the tunnel must still deliver deploys.
 stacks:
   - tunnel
@@ -29,7 +29,7 @@ stacks:
   - storage
   - accounting
   - erpnext
-  # - project-management  # Taiga — disabled: GHCR images need auth, not yet deployed
+  # - project-management  # Taiga - disabled: GHCR images need auth, not yet deployed
   - utility
   - backup
   - vaultwarden
@@ -45,7 +45,7 @@ stacks:
 # Containers with health checks that must pass after deploy
 # Only containers WITH a Docker healthcheck defined in compose should be listed here.
 health_check_containers:
-  # NOTE: proxy-well-known-server NOT listed — Chainguard distroless has no shell for healthcheck
+  # NOTE: proxy-well-known-server NOT listed - Chainguard distroless has no shell for healthcheck
   - security-crowdsec
   - security-cf-workers-bouncer
   - proxy-oauth2-proxy

@@ -1,5 +1,5 @@
 ---
-# 4. Bind-mount change detection — identify containers that need restart.
+# 4. Bind-mount change detection - identify containers that need restart.
 # git reset --hard creates new inodes, but Docker bind mounts still reference
 # old inodes. We dynamically cross-reference changed files with container
 # mount sources using docker inspect.

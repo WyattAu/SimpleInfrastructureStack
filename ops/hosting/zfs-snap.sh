@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# zfs-snap.sh — rolling ZFS snapshots for hosting01's VM data (iteration 29).
+# zfs-snap.sh - rolling ZFS snapshots for hosting01's VM data (iteration 29).
 #
 # Installed on hosting01 by ops tooling; systemd timer zfs-snap.timer runs
 # it hourly. Keeps 48 hourly + 14 daily snapshots of the local-zfs VM
-# datasets — point-in-time recovery against deletion/corruption without
+# datasets - point-in-time recovery against deletion/corruption without
 # needing a second node (the NAS replication target and B2 offsite are the
-# node-loss layer; snapshots are NOT — same pool).
+# node-loss layer; snapshots are NOT - same pool).
 #
 #   zfs-snap.sh            # hourly pass (creates @auto-hourly-<ts>, prunes)
 # ==============================================================================

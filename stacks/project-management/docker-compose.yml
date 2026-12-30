@@ -1,19 +1,19 @@
 # ===================================================================
-# Taiga — Agile Project Management Platform
+# Taiga - Agile Project Management Platform
 # ===================================================================
 # Full-featured project management with Kanban boards, Scrum sprints,
 # issue tracking, and wiki. Integrated with Keycloak SSO via
 # oauth2-proxy.
 #
 # Architecture (8 containers):
-#   taiga-gateway  — nginx reverse proxy, routes to internal services
-#   taiga-front    — Angular SPA served by nginx
-#   taiga-back     — Django REST API (gunicorn)
-#   taiga-async    — Celery worker for async tasks (email, exports)
-#   taiga-events   — Node.js WebSocket server for realtime updates
-#   taiga-protected — Python microservice for signed media URLs
-#   rabbitmq       — AMQP broker (events + async, separate vhosts)
-#   postgres       — Dedicated PostgreSQL 16 (PG 18 not tested)
+#   taiga-gateway  - nginx reverse proxy, routes to internal services
+#   taiga-front    - Angular SPA served by nginx
+#   taiga-back     - Django REST API (gunicorn)
+#   taiga-async    - Celery worker for async tasks (email, exports)
+#   taiga-events   - Node.js WebSocket server for realtime updates
+#   taiga-protected - Python microservice for signed media URLs
+#   rabbitmq       - AMQP broker (events + async, separate vhosts)
+#   postgres       - Dedicated PostgreSQL 16 (PG 18 not tested)
 #
 # SSO: Protected by oauth2-proxy (Keycloak OIDC) at Traefik level.
 #   Taiga does not have native OIDC support, so oauth2-proxy provides
@@ -440,7 +440,7 @@ services:
 
   taiga-gateway:
     # Chainguard nginx: distroless, no shell, daily CVE rebuilds.
-    # Free tier only provides :latest tag — pinned to digest for reproducibility.
+    # Free tier only provides :latest tag - pinned to digest for reproducibility.
     # Default port is 8080 (not 80).
     image: nginx:alpine
     container_name: project-management-gateway
@@ -473,7 +473,7 @@ services:
     networks:
     - traefik_net
     - backend_net
-    # Chainguard nginx is distroless — no /bin/sh for CMD-SHELL healthcheck.
+    # Chainguard nginx is distroless - no /bin/sh for CMD-SHELL healthcheck.
     # Relies on Traefik health checking via reverse proxy.
     # distroless_no_shell exemption covers this in OPA policy.
     labels:

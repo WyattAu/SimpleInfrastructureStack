@@ -1,5 +1,5 @@
 # ==============================================================================
-# dogfood — estate software running beside the incumbent stack.
+# dogfood - estate software running beside the incumbent stack.
 # Wave 2: flagsd (flag-kit rollout control) + eventbusd (durable events).
 # Both are shadow services: loopback-only, no user-facing routing yet.
 # ==============================================================================

@@ -77,7 +77,7 @@ scrape_configs:
       - target_label: __address__
         replacement: monitoring-postgres-exporter:9187
 
-  # Paperless-ngx metrics — DISABLED: /metrics requires authentication even with
+  # Paperless-ngx metrics - DISABLED: /metrics requires authentication even with
   # PAPERLESS_ENABLE_METRICS=true (returns 302 redirect to login page).
   # Re-enable when Paperless exposes unauthenticated metrics.
   # - job_name: 'paperless'
@@ -171,8 +171,8 @@ scrape_configs:
       - target_label: __address__
         replacement: monitoring-blackbox-exporter:9115
 
-  # External HTTP probes — verify public URLs resolve and respond via TrueNAS IP.
-  # These test the full chain: DNS → Cloudflare → Tunnel → Traefik → Backend.
+  # External HTTP probes - verify public URLs resolve and respond via TrueNAS IP.
+  # These test the full chain: DNS -> Cloudflare -> Tunnel -> Traefik -> Backend.
   - job_name: 'blackbox-http-external'
     scrape_interval: 120s
     metrics_path: /probe
@@ -196,7 +196,7 @@ scrape_configs:
       - target_label: __address__
         replacement: monitoring-blackbox-exporter:9115
 
-  # TCP probes — verify critical ports are accepting connections
+  # TCP probes - verify critical ports are accepting connections
   - job_name: 'blackbox-tcp'
     scrape_interval: 60s
     metrics_path: /probe
@@ -222,7 +222,7 @@ scrape_configs:
       - target_label: __address__
         replacement: monitoring-blackbox-exporter:9115
 
-        # DNS probes removed — Docker DNS health is already implicitly verified by all HTTP/TCP probes.
+        # DNS probes removed - Docker DNS health is already implicitly verified by all HTTP/TCP probes.
 
   # Headscale VPN control server metrics (via shim on :9101)
   - job_name: 'headscale'
@@ -239,7 +239,7 @@ scrape_configs:
       - targets: ['security-crowdsec:6060']
 
   # ===================================================================
-  # hosting01 guests (docker01 production / docker02 staging) — added
+  # hosting01 guests (docker01 production / docker02 staging) - added
   # iteration 29. The exporters ran on the guests since bootstrap but
   # nothing scraped them: platform metrics were invisible. cAdvisor on
   # the guests publishes :8081 (fence restricts sources); node-exporter

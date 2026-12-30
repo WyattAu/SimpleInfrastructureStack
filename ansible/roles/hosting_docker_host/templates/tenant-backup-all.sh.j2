@@ -1,6 +1,6 @@
 #!/bin/bash
 # ===================================================================
-# tenant-backup-all.sh — nightly per-tenant backup sweep.
+# tenant-backup-all.sh - nightly per-tenant backup sweep.
 # Managed by Ansible (hosting_docker_host). Edits are overwritten.
 #
 # Iterates every provisioned tenant under /srv/tenants and runs
@@ -29,7 +29,7 @@ for tenant_dir in "$TENANT_ROOT"/*/; do
     echo "[$(date -Is)] backing up tenant: $tenant"
     # Offsite leg runs only when B2 is provisioned (hosting.env values
     # non-empty). The watchdog's OFFSITE BACKUP STALE alert owns paging
-    # for a missing offsite — the nightly backup failing nightly for a
+    # for a missing offsite - the nightly backup failing nightly for a
     # KNOWN-unprovisioned dependency is noise, not signal (iteration 29).
     OFFSITE_ARGS=""
     if [ -n "${B2_BUCKET:-}" ] && [ -n "${B2_ENDPOINT_HOST:-}" ] \
@@ -141,7 +141,7 @@ if [ "$(date +%u)" = "7" ] && [ "$(date +%-d)" -le 7 ]; then
             echo "[$(date -Is)] restore drill OK: $drill_tenant (${drill_secs}s, $total_files files restored + verified)"
         else
             curl -s -H "Title: HOSTING: RESTORE DRILL FAILED" -H "Priority: high" \
-                -d "tenant:$drill_tenant — $drill_why. The backup cannot be trusted; run the DR drill by hand NOW" "$NTFY" > /dev/null
+                -d "tenant:$drill_tenant - $drill_why. The backup cannot be trusted; run the DR drill by hand NOW" "$NTFY" > /dev/null
         fi
         rm -rf "$drill_dir"
     fi
@@ -151,10 +151,10 @@ fi
 # ran. (Iteration 29 regression caught by the watchdog itself: the old
 # unconditional write refreshed the marker on local-only sweeps, so the
 # OFFSITE BACKUP STALE page for a missing B2 would have gone quiet
-# forever — the exact failure the marker exists to surface.)
+# forever - the exact failure the marker exists to surface.)
 if [ "${OFFSITE_RAN:-0}" = 1 ]; then
     date +%s > "$OFFSITE_LOG"
     echo "[$(date -Is)] all tenant backups OK (offsite copy done)"
 else
-    echo "[$(date -Is)] all tenant backups OK (LOCAL ONLY — offsite not provisioned; watchdog pages until B2 exists)"
+    echo "[$(date -Is)] all tenant backups OK (LOCAL ONLY - offsite not provisioned; watchdog pages until B2 exists)"
 fi

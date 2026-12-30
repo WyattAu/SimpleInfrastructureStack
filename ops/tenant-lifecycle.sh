@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# tenant-lifecycle.sh — business lifecycle for a tenant (research loop iter 10).
+# tenant-lifecycle.sh - business lifecycle for a tenant (research loop iter 10).
 #
 #   ./ops/tenant-lifecycle.sh <tenant> suspend|resume|deprovision
 #

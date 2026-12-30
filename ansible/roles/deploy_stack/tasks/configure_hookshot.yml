@@ -6,7 +6,7 @@
 #   - passkey.pem path is HARDCODED to ./passkey.pem relative to the
 #     working directory (/bin/matrix-hookshot/). The passkeyPath config
 #     option is IGNORED. Workaround: docker cp after container start.
-#   - queue.monolithic is deprecated and causes Redis errors — omit.
+#   - queue.monolithic is deprecated and causes Redis errors - omit.
 #   - GitHub auth uses `id` (not `appId`), `privateKeyFile` (not
 #     `privateKeyPath`). Webhook secret goes under `github.webhook.secret`.
 #   - Synapse only mounts its own data directory. Registration must be

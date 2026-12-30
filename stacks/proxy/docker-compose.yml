@@ -169,7 +169,7 @@ services:
     - no-new-privileges:true
     cap_drop:
     - ALL
-    # entrypoint now in EIR Dockerfile — no compose override needed
+    # entrypoint now in EIR Dockerfile - no compose override needed
     networks:
     - traefik_net
     - backend_net

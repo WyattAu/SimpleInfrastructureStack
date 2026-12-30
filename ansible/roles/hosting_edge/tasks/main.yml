@@ -1,9 +1,9 @@
 ---
 # ===================================================================
-# hosting_edge — Caddy as the tenant-facing edge proxy
+# hosting_edge - Caddy as the tenant-facing edge proxy
 # ===================================================================
 # One Caddyfile, generated from the hosting_tenants list. TLS certs are
-# obtained via Let's Encrypt HTTP-01 against the host's static IP — no
+# obtained via Let's Encrypt HTTP-01 against the host's static IP - no
 # Cloudflare dependency, no tunnel: this host is publicly addressed by
 # design (business premises broadband).
 #
@@ -11,7 +11,7 @@
 #   - Automatic certificates with zero per-tenant configuration
 #   - One static file, no provider machinery, trivially auditable
 #   - vane (our own edge gateway) replaces this once it is hardened for
-#     multi-tenant ACME — the Caddyfile routes translate 1:1
+#     multi-tenant ACME - the Caddyfile routes translate 1:1
 
 - name: Caddy apt keyring directory
   ansible.builtin.file:
@@ -26,7 +26,7 @@
     mode: "0644"
 
 - name: Caddy apt repository
-  # Iteration 29: the URL was `.../stable/debian any-version main` — not
+  # Iteration 29: the URL was `.../stable/debian any-version main` - not
   # a real Cloudsmith path for EITHER distro (the tree is /deb/debian and
   # /deb/ubuntu), so apt-cache update failed hard on first edge bring-up
   # and the whole apt cache update was poisoned with it.
@@ -47,7 +47,7 @@
 - name: Caddy log directory (owned by the caddy user BEFORE first load)
   # Iteration 29: on first tenant bring-up the reload created
   # /var/log/caddy/smoke.access.log as ROOT (dir race during package
-  # install), mode 0600 — and then EVERY reload failed with
+  # install), mode 0600 - and then EVERY reload failed with
   # "permission denied" because the running daemon could never open its
   # own log again. Asserting ownership AFTER the package install closes
   # that race (the user only exists once the package is in).

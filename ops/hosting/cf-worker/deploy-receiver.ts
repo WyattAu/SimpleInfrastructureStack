@@ -1,4 +1,4 @@
-// deploy.wyattau.com — Cloudflare Worker: GitHub webhook edge filter.
+// deploy.wyattau.com - Cloudflare Worker: GitHub webhook edge filter.
 //
 // Validates the GitHub HMAC-SHA256 signature at the edge and forwards the
 // RAW body plus the original signature headers to the services01 deploy
@@ -6,13 +6,13 @@
 // Worker holds no authority of its own: it cannot forge a deploy, only
 // relay (or drop) one.
 //
-// The deploy agent works with or without this Worker — pointing the GitHub
+// The deploy agent works with or without this Worker - pointing the GitHub
 // webhook straight at the agent's tunnel hostname gives the same security
 // (HMAC is the only credential either side accepts).
 //
 // Secrets (set via `wrangler secret put`):
-//   WEBHOOK_SECRET   — GitHub webhook HMAC secret (same one the agent holds)
-//   DEPLOY_ENDPOINT  — agent URL, e.g. https://deploy-signal.wyattau.com/deploy
+//   WEBHOOK_SECRET   - GitHub webhook HMAC secret (same one the agent holds)
+//   DEPLOY_ENDPOINT  - agent URL, e.g. https://deploy-signal.wyattau.com/deploy
 
 export interface Env {
   WEBHOOK_SECRET: string;

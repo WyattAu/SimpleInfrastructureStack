@@ -1,16 +1,16 @@
 #!/bin/bash
-# r730-power — remote power control for hosting01 (R730) via iDRAC Redfish.
+# r730-power - remote power control for hosting01 (R730) via iDRAC Redfish.
 # Redfish (curl + basic auth) is the handoff-documented path
 # (~/downloads/r730-management.md §3); IPMI-over-LAN is NOT required.
 # Credentials live in ~/.config/opencode/keys/idrac-hosting01.env (0600).
 # NEVER prints or logs credentials; paths only.
 #
 # Usage: r730-power [status|on|off|cycle|forceoff]
-#   status   — chassis power state (default, read-only)
-#   on       — power on
-#   off      — graceful ACPI shutdown (OS shuts down cleanly)
-#   forceoff — hard power cut (RECOVERY ONLY — loses VM state)
-#   cycle    — force restart (RECOVERY ONLY)
+#   status   - chassis power state (default, read-only)
+#   on       - power on
+#   off      - graceful ACPI shutdown (OS shuts down cleanly)
+#   forceoff - hard power cut (RECOVERY ONLY - loses VM state)
+#   cycle    - force restart (RECOVERY ONLY)
 #
 # Redfish actions return HTTP 204 on success; queries may take 8-30s
 # (the iDRAC webserver warms up slowly).
@@ -19,7 +19,7 @@ set -euo pipefail
 ENV_FILE="$HOME/.config/opencode/keys/idrac-hosting01.env"
 
 if [ ! -r "$ENV_FILE" ]; then
-    echo "missing $ENV_FILE — create it (0600) with:" >&2
+    echo "missing $ENV_FILE - create it (0600) with:" >&2
     echo "  IDRAC_HOST=192.168.0.50" >&2
     echo "  IDRAC_USER=<idrac-user>" >&2
     echo "  IDRAC_PASSWORD=<idrac-password>" >&2

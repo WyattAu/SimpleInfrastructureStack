@@ -1,13 +1,13 @@
 # ===================================================================
-# CrowdSec — Collaborative Intrusion Detection & Prevention
+# CrowdSec - Collaborative Intrusion Detection & Prevention
 # ===================================================================
 # Container-native security agent that reads Docker container logs,
 # detects malicious behavior (brute force, port scanning, exploits),
 # and shares threat intelligence with the CrowdSec CTI network.
 #
 # Architecture:
-#   Docker logs → CrowdSec agent (parse + detect) → CTI community
-#   CrowdSec agent → LAPI → Workers Bouncer → Edge blocking
+#   Docker logs -> CrowdSec agent (parse + detect) -> CTI community
+#   CrowdSec agent -> LAPI -> Workers Bouncer -> Edge blocking
 #
 # Current mode: DETECTION + ACTIVE BLOCKING
 #   - CrowdSec analyzes all container logs for attack patterns
@@ -35,9 +35,9 @@ services:
     - NET_RAW
     - SYS_PTRACE
     # CrowdSec needs:
-    #   NET_RAW — ping-based liveness checks for scenario validation
-    #   NET_ADMIN — network configuration for some parsers
-    #   SYS_PTRACE — process inspection for container acquis
+    #   NET_RAW - ping-based liveness checks for scenario validation
+    #   NET_ADMIN - network configuration for some parsers
+    #   SYS_PTRACE - process inspection for container acquis
     # Most capabilities are dropped (ALL).
     volumes:
       # Docker socket via proxy (read-only, same as Traefik)
@@ -56,7 +56,7 @@ services:
       #   - linux: system-level parsers (ssh, auth, kernel)
       #   - sshd: SSH brute force detection
       #   - crowdsecurity/traefik: Traefik access log parser (requires access logs enabled)
-      # NOTE: crowdsecurity/docker collection removed — it was a meta-collection that
+      # NOTE: crowdsecurity/docker collection removed - it was a meta-collection that
       # installed docker-logs + cri-logs parsers, which the CrowdSec entrypoint already
       # installs automatically. The collection was removed from the hub index.
     - COLLECTIONS=crowdsecurity/linux crowdsecurity/sshd crowdsecurity/traefik
@@ -83,7 +83,7 @@ services:
         max-file: "3"
 
   crowdsec-cf-workers-bouncer:
-    # CrowdSec Cloudflare Workers Bouncer — blocks IPs at the edge via
+    # CrowdSec Cloudflare Workers Bouncer - blocks IPs at the edge via
     # a Cloudflare Worker backed by KV. Replaces the deprecated Cloudflare
     # bouncer (which used Firewall Rules API).
     #

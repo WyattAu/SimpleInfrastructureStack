@@ -166,7 +166,7 @@ hosts:
     kind: tunnel-direct
     origin: http://192.168.0.136:9443
     note: same agent, hostname reserved for the CF Worker forward target
-      (DNS record pending — token lacks DNS write)
+      (DNS record pending - token lacks DNS write)
   ferro:
     fqdn: ferro.wyattau.com
     host: services01

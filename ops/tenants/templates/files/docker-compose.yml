@@ -1,5 +1,5 @@
 # ==============================================================================
-# TENANT TEMPLATE: files (Ferro — in-house Rust file storage platform)
+# TENANT TEMPLATE: files (Ferro - in-house Rust file storage platform)
 #
 # This is our own product, not resold upstream software: WebDAV, S3, OIDC,
 # full-text search and Cedar authorisation, single Rust binary.
@@ -41,7 +41,7 @@ services:
       retries: 5
       start_period: 30s
     cpu_shares: 512
-    # Containment (iteration 29/30): ONE deploy block, one style —
+    # Containment (iteration 29/30): ONE deploy block, one style -
     # compose REJECTS duplicate deploy keys and mixed limit styles
     # (mem_limit/pids_limit + deploy.resources.*); the cosign gate
     # consumes config output, so this must stay a valid compose project.
@@ -94,7 +94,7 @@ services:
     - sis.tenant=${TENANT}
     - sis.service=files
     # NO healthcheck (iteration 29): the previous probe ran wget inside a
-    # DISTROLESS image — no shell, no wget — so the container could never
+    # DISTROLESS image - no shell, no wget - so the container could never
     # report healthy (exit 127 every probe) while serving perfectly.
     # Liveness is covered by the EvergreenShim's own supervisor + the
     # monitoring stack; add an image-side health binary before

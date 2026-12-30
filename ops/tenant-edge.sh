@@ -1,5 +1,5 @@
 #!/bin/bash
-# tenant-edge.sh — wire a provisioned tenant into the public edge.
+# tenant-edge.sh - wire a provisioned tenant into the public edge.
 #
 # Usage (from the workstation, which holds the NAS ssh key + the CF dns token):
 #   ./ops/tenant-edge.sh <tenant> <fqdn> [port]
@@ -19,7 +19,7 @@
 # Prereqs: ssh keys (NAS truenas_admin + hosting01 root), the CF
 # dns-token at ~/.config/opencode/keys/cloudflare-dns-token, the tenant
 # provisioned on docker01 with its OIDC issuer configured (the customer
-# supplies their identity provider — BYO-OIDC by design).
+# supplies their identity provider - BYO-OIDC by design).
 set -euo pipefail
 
 TENANT="${1:?usage: tenant-edge.sh <tenant> <fqdn> [port]}"
@@ -40,7 +40,7 @@ OIDC=$(ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o IdentitiesOnly=yes \
   -i "$HOST01_KEY" "root@192.168.0.120" \
   "qm guest exec 110 --timeout 30 -- /bin/bash -c 'cd /srv/tenants/$TENANT && ./compose.sh config 2>/dev/null | grep -E \"FERRO_OIDC_ISSUER\" | head -1' 2>/dev/null | python3 -c \"import json,sys; d=json.load(sys.stdin); out=d.get('out-data',''); print(out.split(':')[-1].strip() if out else '')\"" | tr -d '"')
 if [ -z "$OIDC" ]; then
-  echo "REFUSED: tenant '$TENANT' has no FERRO_OIDC_ISSUER — wire the customer's"
+  echo "REFUSED: tenant '$TENANT' has no FERRO_OIDC_ISSUER - wire the customer's"
   echo "identity provider first (their OIDC issuer + client id/secret into"
   echo "/srv/tenants/$TENANT/.env, then ./compose.sh up -d). An auth-less"
   echo "tenant never gets a public route."
@@ -108,9 +108,9 @@ fi
 echo "== 5. End-to-end verify"
 sleep 20
 CODE=$(curl -sk -m 20 -o /dev/null -w '%{http_code}' "https://$FQDN/healthz" || echo 000)
-echo "   https://$FQDN/healthz -> $CODE (200 = ferro healthy; 401 = ferro auth — both prove the route)"
+echo "   https://$FQDN/healthz -> $CODE (200 = ferro healthy; 401 = ferro auth - both prove the route)"
 CODE=$(curl -sk -m 20 -o /dev/null -w '%{http_code}' "https://$FQDN/" || echo 000)
-echo "   https://$FQDN/ -> $CODE (401 = OIDC gate active — correct for an authed tenant)"
+echo "   https://$FQDN/ -> $CODE (401 = OIDC gate active - correct for an authed tenant)"
 curl -s -m 10 -H 'Title: tenant edge wired' \
   -d "Tenant $TENANT wired to https://$FQDN (port $PORT). OIDC issuer verified present before wiring." \
   "$NTFY_TOPIC" >/dev/null

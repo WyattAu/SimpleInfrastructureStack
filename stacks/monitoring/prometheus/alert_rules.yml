@@ -1,11 +1,11 @@
 ---
 groups:
   # Filters applied to container alerts:
-  #   image != "" — excludes host system cgroups (systemd, ssh, cron etc.)
+  #   image != "" - excludes host system cgroups (systemd, ssh, cron etc.)
   #     which lack the image label. These cgroups have
   #     container_spec_memory_limit_bytes=0 and container_spec_cpu_quota=0,
   #     causing division-by-zero that produces +Inf.
-  #   container_spec_*_bytes/quota > 0 — excludes Docker containers that
+  #   container_spec_*_bytes/quota > 0 - excludes Docker containers that
   #     have no memory or CPU limit set in docker-compose. Without a limit,
   #     cAdvisor reports 0, which also produces +Inf on division.
   - name: container_health
@@ -40,7 +40,7 @@ groups:
           description: "Container {{ $labels.name }} is using {{ $value | humanizePercentage }} of its CPU limit."
 
       - alert: ContainerRestartLoop
-        # cadvisor does not export container_restarts_total (0 series — the
+        # cadvisor does not export container_restarts_total (0 series - the
         # old rule could never fire, which is how the Dec 8 ledger-api
         # crash-loop went unnoticed). container_start_time_seconds changes
         # on every daemon restart (same series: restart != recreate, same
@@ -366,7 +366,7 @@ groups:
           summary: "Paperless-ngx is down"
           description: "Paperless-ngx metrics endpoint is not responding. Document management is unavailable."
 
-      # Non-metric services — monitored via blackbox probes
+      # Non-metric services - monitored via blackbox probes
       - alert: FreshRSSDown
         expr: probe_success{instance=~"rss-freshrss"} == 0
         for: 5m
@@ -450,7 +450,7 @@ groups:
       # If ALL critical infrastructure targets are down simultaneously,
       # the server itself is likely unreachable or Docker has crashed.
       # This is a composite alert that fires when Prometheus can't reach
-      # Traefik, Keycloak, AND Forgejo — the three most essential services.
+      # Traefik, Keycloak, AND Forgejo - the three most essential services.
       - alert: ServerWidespreadOutage
         expr: |
           (up{job="traefik"} == 0) +
@@ -478,8 +478,8 @@ groups:
   #   Both must exceed threshold to reduce false positives
   #
   # SLO targets and error budgets:
-  #   Critical services (traefik, keycloak): 99.9% → 0.1% error budget
-  #   Important services (forgejo, grafana, victorialogs, synapse): 99.5% → 0.5% error budget
+  #   Critical services (traefik, keycloak): 99.9% -> 0.1% error budget
+  #   Important services (forgejo, grafana, victorialogs, synapse): 99.5% -> 0.5% error budget
   # =========================================================================
 
   - name: slo_availability_critical
@@ -604,7 +604,7 @@ groups:
 
   - name: slo_30d_compliance
     rules:
-      # Monthly SLO compliance check — fires if 30d availability drops below target
+      # Monthly SLO compliance check - fires if 30d availability drops below target
       - alert: SLOMonthlyCriticalAtRisk
         expr: slo:availability_ratio:30d{job=~"traefik|keycloak"} < 0.999
         for: 1h
@@ -633,7 +633,7 @@ groups:
 
   - name: synthetic_monitoring
     rules:
-      # Internal HTTP probes failing — service not responding from inside network
+      # Internal HTTP probes failing - service not responding from inside network
       - alert: SyntheticDNSFailure
         expr: probe_success{job="blackbox-dns"} == 0
         for: 2m
@@ -645,7 +645,7 @@ groups:
             DNS resolution for {{ $labels.target }} failed. Docker internal DNS
             may be broken or the container is not running.
 
-      # HTTP probe latency warning — service responding but slowly
+      # HTTP probe latency warning - service responding but slowly
       - alert: SyntheticHTTPLatency
         expr: probe_http_duration_seconds{job=~"blackbox-http-.*"} > 5
         for: 5m
@@ -659,7 +659,7 @@ groups:
 
   - name: security
     rules:
-      # CrowdSec agent is down — no intrusion detection active
+      # CrowdSec agent is down - no intrusion detection active
       - alert: CrowdSecAgentDown
         expr: probe_success{job="blackbox-tcp",instance="security-crowdsec"} == 0
         for: 5m
@@ -671,7 +671,7 @@ groups:
             CrowdSec agent API port is not responding to TCP probe.
             Intrusion detection and Cloudflare bouncer may not be operational.
 
-      # CrowdSec agent down — no intrusion detection active
+      # CrowdSec agent down - no intrusion detection active
       - alert: CrowdSecAgentDown
         expr: up{job="crowdsec"} == 0
         for: 5m
@@ -714,7 +714,7 @@ groups:
   - name: zfs_health
     interval: 60s
     rules:
-      # Pool health degradation — ZFS array has a faulted or degraded vdev
+      # Pool health degradation - ZFS array has a faulted or degraded vdev
       - alert: ZFSPoolDegraded
         expr: sis_zfs_pool_health == 0
         for: 1m

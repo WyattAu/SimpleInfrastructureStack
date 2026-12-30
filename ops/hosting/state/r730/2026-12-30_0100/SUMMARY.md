@@ -1,9 +1,9 @@
 # R730 configuration snapshot
 
-- Host power: On | health: Critical | BIOS: 2.10.5
+- Host power: None | health: None | BIOS: None
 - iDRAC firmware: 2.86.86.86
-- Boot override: Once / None
-- Boot order: ['Unknown.Unknown.1-1', 'Optical.iDRACVirtual.1-1', 'Unknown.Unknown.2-1', 'Floppy.iDRACVirtual.1-1', 'Optical.SATAEmbedded.J-1', 'Optical.iDRACVirtual.1-1', 'NIC.Integrated.1-1-1', 'HardDisk.List.1-1']
+- Boot override: None / None
+- Boot order: None
 - NVRAM boot entries:
   - Floppy.iDRACVirtual.1-1: Virtual Floppy Drive | BBS(Floppy,Virtual Floppy)
   - HardDisk.List.1-1: Hard drive C: | VenHw(D6C0639F-C705-4EB9-AA4F-5802D8823DE6)

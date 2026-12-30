@@ -28,7 +28,7 @@ fi
 [ -z "$missing_disk$orphan_disk" ] && echo "== CONSISTENT"
 
 # --- third source: the operator's local clones (catches repos that
-# vanished from BOTH db and disk — invisible to the comparison above;
+# vanished from BOTH db and disk - invisible to the comparison above;
 # estate-security lesson, 2026-12-28) ---
 CLONES_DIR=${CLONES_DIR:-$HOME/dev/src/git.wyattau.com}
 if [ -d "$CLONES_DIR" ]; then

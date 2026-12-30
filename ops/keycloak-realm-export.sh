@@ -1,5 +1,5 @@
 #!/bin/bash
-# keycloak-realm-export.sh — capture the live Keycloak realm into git.
+# keycloak-realm-export.sh - capture the live Keycloak realm into git.
 # Research loop iter 42. Runs on TrueNAS (docker access to iam-keycloak).
 #
 # The realm configuration has historically lived ONLY in Keycloak's
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 REALM="${1:-company-realm}"
-# Default home: the sis appdata tree — covered by the nightly restic
+# Default home: the sis appdata tree - covered by the nightly restic
 # sweep, and deliberately NOT the deploy checkout (an uncommitted file
 # there would trip the iter-22 drift check; the mirror lives where
 # backups live, not where force-sync lives).

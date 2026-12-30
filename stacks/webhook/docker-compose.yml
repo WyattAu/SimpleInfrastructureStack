@@ -14,7 +14,7 @@ services:
     # network_mode: bridge for working DNS (Docker embedded DNS broken on TrueNAS)
     # Post-start: docker network connect traefik_net infra-webhook (for Traefik routing)
     # Cloudflared tunnel routes deploy.wyattau.com directly to 127.0.0.1:9001
-    # so Traefik routing is not needed — tunnel connects directly.
+    # so Traefik routing is not needed - tunnel connects directly.
     network_mode: bridge
     ports:
     - 127.0.0.1:9001:9000

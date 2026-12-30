@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# tenant-backup.sh — snapshot one tenant's data directory into the restic repo.
+# tenant-backup.sh - snapshot one tenant's data directory into the restic repo.
 #
 #   ./ops/tenant-backup.sh <tenant> [--offsite]
 #
@@ -13,10 +13,10 @@
 #
 # Rationale: a tagged shared repo is far simpler to operate for the pilot.
 # If a customer demands a dedicated repo/key for contractual reasons, create
-# one with `restic init` and pass it via TENANT_RESTIC_REPO — see README.
+# one with `restic init` and pass it via TENANT_RESTIC_REPO - see README.
 # ==============================================================================
 set -euo pipefail
-# sweep observability: the daemon swallows our stdout — keep our own log
+# sweep observability: the daemon swallows our stdout - keep our own log
 LOGDIR=/var/log/sis-hosting
 mkdir -p "$LOGDIR" 2>/dev/null || true
 [ -f "$LOGDIR/tenant-backup.log" ] && [ "$(stat -c %s "$LOGDIR/tenant-backup.log" 2>/dev/null || echo 0)" -gt 5000000 ] && : > "$LOGDIR/tenant-backup.log"
@@ -69,7 +69,7 @@ command -v restic >/dev/null || die "restic not found (run inside the backup-res
 # the offsite-credentials check silently used the legacy path and failed
 # confusingly on guest hosts).
 # Platform env (iteration 30): the hosting-api nightly sweep spawns this
-# script WITHOUT the runner's `source /etc/sis-hosting/env` — so platform
+# script WITHOUT the runner's `source /etc/sis-hosting/env` - so platform
 # paths must resolve here. Source when present (loopback NAS-era default
 # stays the last fallback for local runs).
 [ -r /etc/sis-hosting/env ] && . /etc/sis-hosting/env
@@ -84,7 +84,7 @@ export RESTIC_REPOSITORY
 # --- repo init-on-first-use (iteration 29) ----------------------------------
 # The script assumed a pre-initialized repo; nothing on the platform ever
 # initializes it, so the FIRST nightly backup died with "unable to open
-# config file" — and (before the restart trap below) left the tenant
+# config file" - and (before the restart trap below) left the tenant
 # stopped. restic cat config succeeds iff the repo exists AND the
 # password is right; init only when neither holds.
 if ! restic cat config >/dev/null 2>&1; then
@@ -120,7 +120,7 @@ if [ -n "$RESTORE" ]; then
     # stay root-owned as provisioned
     chown -R 65532:65532 "$TENANT_DIR/data" 2>/dev/null || warn "could not chown restored data to 65532"
 
-    info "done — start the stack when satisfied: $COMPOSE up -d"
+    info "done - start the stack when satisfied: $COMPOSE up -d"
     exit 0
 fi
 
@@ -139,14 +139,14 @@ if [ "${TENANT_NO_STOP:-0}" != "1" ]; then
     # trap brings the stack back no matter how we exit; disarmed after the
     # explicit successful restart below.
     STACK_DOWN=1
-    trap 'if [ "${STACK_DOWN:-0}" = 1 ]; then "$COMPOSE" up -d >/dev/null 2>&1 || echo "!! STACK DID NOT RESTART — bring $TENANT up manually" >&2; fi' EXIT
+    trap 'if [ "${STACK_DOWN:-0}" = 1 ]; then "$COMPOSE" up -d >/dev/null 2>&1 || echo "!! STACK DID NOT RESTART - bring $TENANT up manually" >&2; fi' EXIT
 fi
 
-info "creating snapshot (tag tenant:${TENANT}) — full tenant tree"
+info "creating snapshot (tag tenant:${TENANT}) - full tenant tree"
 # Iteration 29: back up the WHOLE tenant directory, not just data/.
 # The stack definition (compose.yml, versions.env, compose.sh) plus
 # .env (generated DB/admin secrets) are NOT reproducible after node
-# loss — a data-only snapshot restores an unbootable tenant (the
+# loss - a data-only snapshot restores an unbootable tenant (the
 # monthly drill's own compose check would have caught this on its
 # first run). Repo is encrypted local + encrypted B2, so shipping
 # .env inside is within the trust model.
@@ -172,7 +172,7 @@ for line in sys.stdin:
 ')"
 
 if [ -z "$SNAP_ID" ]; then
-    die "restic did not report a snapshot id — treat this run as FAILED"
+    die "restic did not report a snapshot id - treat this run as FAILED"
 fi
 
 info "snapshot ${SNAP_ID} created"
@@ -180,7 +180,7 @@ info "snapshot ${SNAP_ID} created"
 # Restart unless the caller opted out (e.g. a maintenance window).
 if [ "${TENANT_NO_STOP:-0}" != "1" ]; then
     info "restarting stack"
-    "$COMPOSE" up -d || warn "stack did not come back up cleanly — CHECK IT"
+    "$COMPOSE" up -d || warn "stack did not come back up cleanly - CHECK IT"
     STACK_DOWN=0
     trap - EXIT
 fi

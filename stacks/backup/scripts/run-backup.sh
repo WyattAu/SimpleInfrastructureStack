@@ -125,7 +125,7 @@ if [ -n "${OFFSITE_REPO:-}" ] && [ -n "${OFFSITE_AWS_KEY:-}" ] && [ -n "${OFFSIT
     echo "[$(date -Iseconds)] Offsite sync completed."
     sed -i "s/sis_backup_offsite_last_success .*/sis_backup_offsite_last_success ${SIS_BACKUP_OFFSITE_LAST_SUCCESS}/" "${TEXTFILE_DIR}/backup.prom"
 elif [ -n "${OFFSITE_REPO:-}" ]; then
-    echo "[$(date -Iseconds)] WARNING: OFFSITE_REPO set but OFFSITE_AWS_KEY or OFFSITE_AWS_SECRET missing — skipping offsite sync."
+    echo "[$(date -Iseconds)] WARNING: OFFSITE_REPO set but OFFSITE_AWS_KEY or OFFSITE_AWS_SECRET missing - skipping offsite sync."
 else
     echo "[$(date -Iseconds)] No offsite repository configured (set OFFSITE_REPO to enable)."
 fi

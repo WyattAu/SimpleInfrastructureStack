@@ -1,6 +1,6 @@
 #!/bin/bash
 # ===================================================================
-# watchdog.sh — hosting-platform meta-watchdog.
+# watchdog.sh - hosting-platform meta-watchdog.
 # Managed by Ansible (hosting_docker_host). Edits are overwritten.
 #
 # Checks, from the tenant host itself (independent of any monitoring
@@ -43,10 +43,10 @@ for compose in "$TENANT_ROOT"/*/compose.sh; do
 done
 [ "$BAD" -gt 0 ] && failures="$failures\n- TENANTS DEGRADED: $BAD container(s) unhealthy/restarting"
 
-# 2. Edge proxy alive — via its loopback admin API (iteration 29 fix).
+# 2. Edge proxy alive - via its loopback admin API (iteration 29 fix).
 #    The old probe curled 127.0.0.1:80 and fell back to an SNI-localhost
 #    TLS handshake, which fails whenever Caddy serves only internal-cert
-#    tenant sites (no :80 listener, no cert for "localhost") — the healthy
+#    tenant sites (no :80 listener, no cert for "localhost") - the healthy
 #    staging canary tripped it nightly. The admin API answers iff the
 #    daemon is up and its config loaded; serving-correctness for actual
 #    tenants is what the fleet healthz probes and container healthchecks
@@ -65,7 +65,7 @@ fi
 AGE=$((NOW - $(cat "$OFFSITE_LOG" 2>/dev/null || echo 0)))
 [ "$AGE" -gt 90000 ] && failures="$failures\n- OFFSITE BACKUP STALE: $((AGE / 3600))h since last success"
 
-# 4. Local resource pressure (kernel PSI — research loop iter 16). The
+# 4. Local resource pressure (kernel PSI - research loop iter 16). The
 #    TrueNAS node_pressure alerts stay the tuned watch; this is the
 #    coarse local guard that still fires if the scrape path is dead.
 #    Thresholds sit above the nightly backup window's normal footprint
@@ -89,7 +89,7 @@ DRIFT_STAMP="{{ hosting_env_dir }}/.kernel-drift-since"
 if [ -n "$NEWEST" ] && [ "$RUNNING" != "$NEWEST" ]; then
     [ -f "$DRIFT_STAMP" ] || date +%s > "$DRIFT_STAMP"
     DRIFT=$(( NOW - $(cat "$DRIFT_STAMP") ))
-    [ "$DRIFT" -gt 604800 ] && failures="$failures\n- KERNEL DRIFT: running $(uname -r), installed $NEWEST for $((DRIFT / 86400))d — schedule a reboot window (tenants resume from backups)"
+    [ "$DRIFT" -gt 604800 ] && failures="$failures\n- KERNEL DRIFT: running $(uname -r), installed $NEWEST for $((DRIFT / 86400))d - schedule a reboot window (tenants resume from backups)"
 else
     rm -f "$DRIFT_STAMP"
 fi
@@ -108,7 +108,7 @@ if [ -n "$failures" ]; then
     # Alert dedup (iteration 29): an UNCHANGED failure set re-pages at most
     # once per repeat window (default 60 min). Rationale: until B2 is
     # provisioned the offsite check pages every 15 min for a known-missing
-    # dependency — fatigue that trains the operator to ignore pages.
+    # dependency - fatigue that trains the operator to ignore pages.
     # systemd still records exit 1 each run, so `systemctl --failed` stays
     # the live marker between pages; a CHANGED failure set always pages
     # immediately (new alerts are never held back).

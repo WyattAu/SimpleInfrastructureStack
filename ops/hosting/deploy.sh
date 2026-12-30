@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# deploy.sh — one command from zero to serving (iteration 29, 2026-11-23).
+# deploy.sh - one command from zero to serving (iteration 29, 2026-11-23).
 #
 #   ops/hosting/deploy.sh [--replace docker01|docker02] [--skip-build]
 #
@@ -41,7 +41,7 @@ echo "== 1/5 dashboard artifact"
 if [ "$SKIP_BUILD" = 0 ]; then
     # /var/tmp (30-day tmpfiles age): the fleet default
     # ~/.cache/cargo-target is CACHEDIR.TAG-marked and gets purged by the
-    # hourly systemd-tmpfiles run — a mid-build wipe corrupted the ferro
+    # hourly systemd-tmpfiles run - a mid-build wipe corrupted the ferro
     # workspace build on 2026-11-24 (iteration 30, fleet hazard logged).
     BUILD_TARGET="/var/tmp/cargo-target"
     ( cd "$ROOT/../hosting-api" && CARGO_TARGET_DIR="$BUILD_TARGET" \
@@ -133,7 +133,7 @@ for VM in 110 120; do
 done
 
 if [ "$VERIFY_OK" != 1 ]; then
-    echo "DEPLOY VERIFY FAILED — services/endpoints unhealthy; do not onboard tenants" >&2
+    echo "DEPLOY VERIFY FAILED - services/endpoints unhealthy; do not onboard tenants" >&2
     exit 1
 fi
 

@@ -2,7 +2,7 @@
 # ================================================
 # This file is templated at deploy time by Ansible Jinja2.
 # Secrets are sourced from SOPS-encrypted security.env.encrypted.
-# Zone/account IDs are NOT secrets — hardcoded to avoid variable collision
+# Zone/account IDs are NOT secrets - hardcoded to avoid variable collision
 # with other stacks that use CF_ZONE_ID for the obfuscated Cloudflare
 # zone identifier (domXX4I6n...) which is incompatible with the Workers API.
 

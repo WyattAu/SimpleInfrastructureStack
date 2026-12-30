@@ -1,7 +1,7 @@
 #!/bin/bash
 # SIS meta-watchdog v5 - CachyOS-resident, independent of TrueNAS monitoring stack.
 #
-# Secrets (round 8 iter 77 — closes backlog #13): the eventbus bearer
+# Secrets (round 8 iter 77 - closes backlog #13): the eventbus bearer
 # token is read from a provisioned file, NOT this script. Provision with:
 #   install -m 600 <(sops -d secrets/watchdog-token.txt) /etc/sis-watchdog/eventbus-token
 # The file must contain only the token. A missing file degrades event
@@ -14,7 +14,7 @@ EVENTBUS_TOKEN=""
 if [ -r "$TOKEN_FILE" ]; then
     EVENTBUS_TOKEN=$(tr -d '[:space:]' < "$TOKEN_FILE")
 else
-    echo "WATCHDOG DEGRADED: $TOKEN_FILE missing — eventbus events disabled" >&2
+    echo "WATCHDOG DEGRADED: $TOKEN_FILE missing - eventbus events disabled" >&2
     failures="MISSING TOKEN FILE: $TOKEN_FILE"
 fi
 failures=""
@@ -38,7 +38,7 @@ echo "SCRAPE_DOWN=${SD:-unknown}"
 # `git reset --hard origin/main`, so uncommitted edits or local commits
 # on the TrueNAS checkout are wiped silently at the next push. The Oct-11
 # incident class. Any drift here must be upstreamed or deliberately
-# discarded — silence is NOT health for a force-synced checkout.
+# discarded - silence is NOT health for a force-synced checkout.
 REPO=/mnt/pool_HDD_x2/infra/stacks
 DIRTY=$(git -C "$REPO" status --porcelain 2>/dev/null | wc -l)
 AHEAD=$(git -C "$REPO" rev-list origin/main..HEAD --count 2>/dev/null || echo 0)
@@ -46,7 +46,7 @@ echo "DRIFT_DIRTY=${DIRTY:-unknown}"
 echo "DRIFT_AHEAD=${AHEAD:-0}"
 
 # Realm-config mirror (research loop round 8 iter 68): the Keycloak
-# realm export is run HERE — stamp-gated to daily — so the cadence
+# realm export is run HERE - stamp-gated to daily - so the cadence
 # lives in code the loop owns, not in a TrueNAS cron nobody reviews.
 # Freshness is then checked like every other artifact: stale >26h pages.
 EXPORT_OUT=/mnt/pool_HDD_x2/tank/datasources/sis/appdata/iam/realm-export
@@ -78,8 +78,8 @@ eval "$REMOTE_REPORT"
 [ "${HEADSCALE:-ok}" != "ok" ] && failures="$failures\n- HEADSCALE CONTROL PLANE DOWN"
 [ "${SCRAPE_DOWN:-unknown}" = "unknown" ] && failures="$failures\n- MONITORING BLIND: VictoriaMetrics query failed"
 [ "${SCRAPE_DOWN:-0}" -gt 2 ] && failures="$failures\n- SCRAPES FAILING: ${SCRAPE_DOWN} targets down"
-[ "${DRIFT_DIRTY:-0}" -gt 0 ] && failures="$failures\n- CHECKOUT DRIFT: ${DRIFT_DIRTY} uncommitted file(s) on the TrueNAS checkout — deploy will WIPE them (upstream first)"
-[ "${DRIFT_AHEAD:-0}" -gt 0 ] && failures="$failures\n- CHECKOUT DRIFT: ${DRIFT_AHEAD} local commit(s) ahead of origin — deploy will reset them away (push or rebase)"
+[ "${DRIFT_DIRTY:-0}" -gt 0 ] && failures="$failures\n- CHECKOUT DRIFT: ${DRIFT_DIRTY} uncommitted file(s) on the TrueNAS checkout - deploy will WIPE them (upstream first)"
+[ "${DRIFT_AHEAD:-0}" -gt 0 ] && failures="$failures\n- CHECKOUT DRIFT: ${DRIFT_AHEAD} local commit(s) ahead of origin - deploy will reset them away (push or rebase)"
 [ "${REALM_EXPORT:-fresh}" = "failed" ] && failures="$failures\n- REALM EXPORT FAILED: keycloak-realm-export.sh errored (see /tmp/sis-realm-export.log on CachyOS)"
 [ "${REALM_EXPORT_AGE:-0}" -gt 93600 ] && failures="$failures\n- REALM EXPORT STALE: ${REALM_EXPORT_AGE}h since last successful export (identity config mirror decaying)"
 
@@ -121,7 +121,7 @@ case "$HB_AGE" in
   ""|unreadable|none) ;;
   *)
     if [ "$HB_AGE" -gt 2700 ] 2>/dev/null; then
-      failures="$failures\n- DOCKER01 WATCHDOG SILENT: last heartbeat $((HB_AGE / 60))min ago — host down or watchdog timer dead"
+      failures="$failures\n- DOCKER01 WATCHDOG SILENT: last heartbeat $((HB_AGE / 60))min ago - host down or watchdog timer dead"
     fi
     ;;
 esac

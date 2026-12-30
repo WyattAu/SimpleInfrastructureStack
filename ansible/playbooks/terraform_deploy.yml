@@ -36,7 +36,7 @@
 - name: Terraform deployment block
   ignore_errors: true
   block:
-    # --- Init (idempotent — fast if nothing changed) ---
+    # --- Init (idempotent - fast if nothing changed) ---
     - name: Initialize Terraform providers
       ansible.builtin.shell: >
         {{ terraform_bin_path }} init -input=false -no-color

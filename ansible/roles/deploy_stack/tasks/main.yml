@@ -85,9 +85,9 @@
   ignore_errors: true
   # Cloudflared 2026.3.0 runs as non-root (UID 65532).
   # The credentials.json bind-mount must match or the tunnel fails to start.
-  # ZFS may reject mode changes (EPERM) — ownership is what matters.
+  # ZFS may reject mode changes (EPERM) - ownership is what matters.
 
-# Homepage traefik_net reconnect no longer needed — homepage now uses
+# Homepage traefik_net reconnect no longer needed - homepage now uses
 # `networks: [traefik_net]` with explicit `dns: [1.1.1.1, 8.8.8.8]` in
 # docker-compose.yml, replacing the old network_mode: bridge workaround.
 

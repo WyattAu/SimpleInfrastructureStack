@@ -20,41 +20,41 @@ hosting_secret_env_dest: "{{ hosting_env_dir }}/hosting.env"
 hosting_docker_log_max_size: 10m
 # STRING on purpose: dockerd rejects a JSON number here (iteration 29:
 # the unquoted 3 rendered as "max-file": 3 and the daemon refused to
-# start — the first play wrote the file and its handlers never ran, so
+# start - the first play wrote the file and its handlers never ran, so
 # the landmine sat through two more runs).
 hosting_docker_log_max_files: "3"
 
 # Daemon-level user namespace remapping: container root becomes an
 # unprivileged high UID on the host (dockremap, 231072:65536). This is the
-# systemic containment for tenant containers — including upstream images
+# systemic containment for tenant containers - including upstream images
 # that legitimately start as root and drop privileges at runtime (see
 # .docs/eir-non-root-audit.md). Enable BEFORE first boot of any tenant:
 # existing image/volume layers are masked once enabled.
 # NOTE: containers needing host networking or the docker socket
 # (node-exporter, cadvisor, docker-socket-proxy-class) must set
-# `userns_mode: host` explicitly — compose templates get this for free
+# `userns_mode: host` explicitly - compose templates get this for free
 # when they declare it.
 hosting_docker_userns_remap: true
 
 # Control-plane unit sandboxing (research loop iter 15): Landlock-based
 # fs-type deny lists on the estate's host units (RestrictFileSystems=,
 # systemd 253+; kernel Landlock is default-enabled on Ubuntu 24.04+).
-# Denies remote/FUSE filesystem classes the units never touch — an escape
+# Denies remote/FUSE filesystem classes the units never touch - an escape
 # that mounts or reaches an NFS/CIFS/FUSE mount finds it blocked by the
 # kernel LSM, not by trust. Flip off if a unit ever legitimately needs a
 # networked filesystem.
 hosting_unit_landlock_hardening: true
 
 # Daemon-wide container hardening (research loop iter 31):
-#   no-new-privileges — setuid/setgid escalation blocked by default in
+#   no-new-privileges - setuid/setgid escalation blocked by default in
 #   every container (per-service compose settings still win).
-#   live-restore — dockerd restarts/upgrades leave containers running
+#   live-restore - dockerd restarts/upgrades leave containers running
 #   (patch releases only per Docker docs; major YY.MM upgrades and
 #   daemon-option changes can still require a manual container stop).
 #   First enable still costs one daemon restart.
 hosting_docker_live_restore: true
 
-# The internal tenant bridge is 10.10.10.0/24 — keep Docker's own pools
+# The internal tenant bridge is 10.10.10.0/24 - keep Docker's own pools
 # well clear of it and of the data_net ranges used on TrueNAS.
 hosting_docker_address_pools:
   - base: 172.20.0.0/14
@@ -65,7 +65,7 @@ hosting_docker_address_pools:
 # IPv6 tenant pools (research loop iter 18): the fence's v6 source set.
 # fd00::/8 covers every ULA Docker auto-assigns when IPv6 networking is
 # enabled; the fence drops tenant ULA -> ULA/link-local. No v6 networks
-# exist today, so the rule is inert until then — this default exists so
+# exist today, so the rule is inert until then - this default exists so
 # that enabling v6 can never silently bypass the fence.
 hosting_docker_address_pools_v6:
   - base: fd00::/8

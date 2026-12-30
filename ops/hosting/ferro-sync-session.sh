@@ -1,5 +1,5 @@
 #!/bin/bash
-# ferro-sync-session — mint a fresh token and mirror a local tree into ferro
+# ferro-sync-session - mint a fresh token and mirror a local tree into ferro
 # via WebDAV. The interim sync tool until ferro gains OIDC-mode API keys
 # (rclone cannot refresh OIDC tokens; Basic auth is rejected in OIDC mode).
 # Usage: ferro-sync-session.sh <local-dir> <remote-subdir>

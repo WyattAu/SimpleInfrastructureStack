@@ -3,7 +3,7 @@
 #
 # Self-contained per-tenant stack: own Postgres, own Redis, own data dirs.
 # No shared state with other tenants and no coupling to the internal
-# traefik/keycloak mesh — customers get their own auth and their own origin.
+# traefik/keycloak mesh - customers get their own auth and their own origin.
 #
 # Published on 127.0.0.1 only. TLS is terminated by the shared edge proxy;
 # ops/tenant-provision.sh prints the proxy snippet to add.
@@ -168,7 +168,7 @@ services:
     image: ghcr.io/wyattau/evergreenimageregistry/paperless-ngx:${PAPERLESS_VERSION}
     container_name: ${TENANT}-documents-webserver
     restart: unless-stopped
-    # init:true intentionally omitted — paperless uses s6-overlay which must be PID 1
+    # init:true intentionally omitted - paperless uses s6-overlay which must be PID 1
     depends_on:
       postgres:
         condition: service_healthy

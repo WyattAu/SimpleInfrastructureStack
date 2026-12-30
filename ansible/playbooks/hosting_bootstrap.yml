@@ -1,6 +1,6 @@
 ---
 # ===================================================================
-# hosting_bootstrap.yml — configure docker01 as the tenant platform host
+# hosting_bootstrap.yml - configure docker01 as the tenant platform host
 # ===================================================================
 # Run AFTER terraform/hosting has created the VM:
 #
@@ -41,7 +41,7 @@
       ansible.builtin.assert:
         that: hosting_secrets_file.stat.exists
         fail_msg: >-
-          Missing secrets/hosting.env.encrypted — create it with
+          Missing secrets/hosting.env.encrypted - create it with
           `sops -e secrets/hosting.env.example > secrets/hosting.env.encrypted`
           (keys live in .sops.yaml).
 
@@ -58,4 +58,4 @@
           {{ ansible_hostname }} ready. Tenants routed by the edge:
           {{ hosting_tenants | map(attribute='domain') | list | join(', ')
              if hosting_tenants | length > 0 else
-             '(none yet — provision with ops/tenant-provision.sh, then re-run)' }}
+             '(none yet - provision with ops/tenant-provision.sh, then re-run)' }}

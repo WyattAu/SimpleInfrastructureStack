@@ -5,7 +5,7 @@
 # Ownership is handled by the taiga-back-init container instead.
 set -euo pipefail
 
-# Skip chown — handled by taiga-back-init container
+# Skip chown - handled by taiga-back-init container
 echo "Skipping chown (handled by init container)"
 
 # Start Celery processes

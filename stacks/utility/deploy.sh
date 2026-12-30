@@ -1,6 +1,6 @@
 #!/bin/bash
 # Deploy script for utility stack
-# Handles the network_mode: bridge → traefik_net connect workaround
+# Handles the network_mode: bridge -> traefik_net connect workaround
 # Required because Docker embedded DNS is broken on TrueNAS user-defined networks
 
 set -euo pipefail

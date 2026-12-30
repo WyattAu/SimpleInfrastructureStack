@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""deploy-agent — GitHub webhook receiver on services01.
+"""deploy-agent - GitHub webhook receiver on services01.
 
 Replaces the NAS-hosted infra-webhook container. Runs as a host-native
 systemd service (no container, no docker.sock mount): it receives GitHub
 push webhooks via the Cloudflare tunnel, validates the HMAC-SHA256
 signature, extracts which stacks/ changed, and applies them with
-`docker compose up -d` — one stack per changed directory.
+`docker compose up -d` - one stack per changed directory.
 
 Security model:
   - The ONLY credential is the GitHub webhook HMAC secret (0600 file).
@@ -80,7 +80,7 @@ def deploy_stacks(lock_fd: int, stacks: list[str]) -> None:
     flock survives the parent's exit and releases only when we finish."""
     try:
         # Refresh the pull-only reference checkout. NEVER copied over the
-        # live stacks (they carry local-only state: .env, mounts, pins) —
+        # live stacks (they carry local-only state: .env, mounts, pins) -
         # this is a current reference for humans/agents, not a sync.
         try:
             if not os.path.isdir(os.path.join(REPO_CHECKOUT, ".git")):
@@ -94,7 +94,7 @@ def deploy_stacks(lock_fd: int, stacks: list[str]) -> None:
                     capture_output=True, timeout=300, check=True,
                 )
             log(f"repo checkout refreshed at {REPO_CHECKOUT}")
-        except Exception as e:  # noqa: BLE001 — reference only, never fatal
+        except Exception as e:  # noqa: BLE001 - reference only, never fatal
             log(f"repo checkout refresh failed (non-fatal): {e}")
 
         for stack in stacks:
@@ -110,7 +110,7 @@ def deploy_stacks(lock_fd: int, stacks: list[str]) -> None:
                 )
                 tail = (r.stdout + r.stderr).strip().splitlines()
                 log(f"deploy {stack}: rc={r.returncode} :: {tail[-1] if tail else '(no output)'}")
-            except Exception as e:  # noqa: BLE001 — log and continue with other stacks
+            except Exception as e:  # noqa: BLE001 - log and continue with other stacks
                 log(f"deploy {stack}: ERROR {e}")
         log("deploy run complete")
     finally:
@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # route stdlib logging to our file
         log("http: " + (fmt % args))
 
-    def do_POST(self):  # noqa: N802 — stdlib naming
+    def do_POST(self):  # noqa: N802 - stdlib naming
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(413, {"error": "payload too large"})
         body = self.rfile.read(length) if length else b""
 
-        # 1. HMAC — nothing is trusted before this passes.
+        # 1. HMAC - nothing is trusted before this passes.
         try:
             secret = read_secret()
         except OSError as e:
@@ -164,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         if not stacks:
             return self._json(200, {"message": "no stacks/ changes; nothing to deploy"})
 
-        # 2. Deploy lock — try non-blocking; drop the signal if busy.
+        # 2. Deploy lock - try non-blocking; drop the signal if busy.
         lock_fd = os.open(LOCK_FILE, os.O_CREAT | os.O_RDWR, 0o600)
         try:
             fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)

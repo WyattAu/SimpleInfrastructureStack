@@ -1,6 +1,6 @@
 ---
 # ===================================================================
-# Services — grouped by category, with status monitoring
+# Services - grouped by category, with status monitoring
 # ===================================================================
 # Homepage auto-detects container status via Docker socket.
 # siteMonitor: optional URL to check for HTTP status.

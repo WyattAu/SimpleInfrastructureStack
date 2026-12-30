@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# SIS TrueNAS WireGuard client — connects to VPS relay
+# SIS TrueNAS WireGuard client - connects to VPS relay
 # Run on TrueNAS as root AFTER the VPS is provisioned
 # Requires: /root/wg-client-keys.txt copied from the VPS
 # ============================================================================

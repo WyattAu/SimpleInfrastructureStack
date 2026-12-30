@@ -1,5 +1,5 @@
 ---
-# 2. SOPS decryption — decrypt all .env.encrypted files to plaintext.
+# 2. SOPS decryption - decrypt all .env.encrypted files to plaintext.
 # Files are written to infra_secrets_path (inside repo bind-mount).
 # They are cleaned up in the post_tasks of site.yml.
 #

@@ -1,10 +1,10 @@
 ---
-# 3. Template expansion — expand all .tmpl files using Jinja2.
+# 3. Template expansion - expand all .tmpl files using Jinja2.
 # This replaces the fragile envsubst approach that hardcoded NTFY_ prefix matching.
 # All decrypted .env values are available as Ansible variables because they were
 # loaded via include_vars in site.yml BEFORE this task file is included.
 #
-# NOTE: hooks.yaml.tmpl is intentionally skipped — it uses shell-style
+# NOTE: hooks.yaml.tmpl is intentionally skipped - it uses shell-style
 # ${VAR} syntax (not Jinja2 {{ VAR }}) and is expanded by the webhook
 # container's entrypoint.sh at startup, not at deploy time.
 
@@ -16,7 +16,7 @@
     depth: 6
   register: template_files
 
-- name: Expand template files (skip hooks.yaml.tmpl — handled by container entrypoint)
+- name: Expand template files (skip hooks.yaml.tmpl - handled by container entrypoint)
   ansible.builtin.template:
     src: "{{ item.path }}"
     dest: "{{ item.path | regex_replace('\\.tmpl$', '') }}"

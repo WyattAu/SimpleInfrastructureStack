@@ -1,16 +1,16 @@
 ---
 # ===================================================================
-# Group vars — client hosting platform (docker01)
+# Group vars - client hosting platform (docker01)
 # ===================================================================
 # Placeholders marked (override) must be set before first run: either
 # edit here, put the value in host_vars/docker01.yml, or pass -e on the
-# command line. Never put secrets in this file — they live in
+# command line. Never put secrets in this file - they live in
 # secrets/hosting.env.encrypted (SOPS).
 
 # --- Reachability ---------------------------------------------------------
 # The Proxmox node's management address. docker01 sits on the internal
 # tenant bridge and is only reachable through it (inventory ProxyJump).
-hosting_pve_jump_host: "192.168.0.120"  # hosting01 vmbr0 (NOT .50 — that is iDRAC)
+hosting_pve_jump_host: "192.168.0.120"  # hosting01 vmbr0 (NOT .50 - that is iDRAC)
 
 # --- Identity / TLS ---------------------------------------------------------
 hosting_acme_email: "wyatt@wyattau.com"  # (override) Let's Encrypt contact

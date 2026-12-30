@@ -1,4 +1,4 @@
-# SIS CI runner image — Rust toolchain + Node 20 (Forgejo actions need node).
+# SIS CI runner image - Rust toolchain + Node 20 (Forgejo actions need node).
 #
 # The stock `rust:*` images have no node, so `actions/checkout` dies with
 # `exec: "node": executable file not found`. This image keeps the Rust

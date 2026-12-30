@@ -40,7 +40,7 @@ docker exec "${KC_CONTAINER}" /opt/keycloak/bin/kcadm.sh export \
 
 # Copy exported file from container to backup-accessible location
 docker cp "${KC_CONTAINER}:/opt/keycloak/data/export/company-realm-export.json" "${EXPORT_FILE}.tmp" 2>/dev/null || {
-  echo "[$(date -Iseconds)] WARNING: Keycloak export failed — container may not be ready"
+  echo "[$(date -Iseconds)] WARNING: Keycloak export failed - container may not be ready"
   # Create a marker file so we know the export failed
   echo "{\"export_error\": \"kcadm export failed at ${TIMESTAMP}\", \"realm\": \"${REALM}\"}" > "${EXPORT_FILE}"
   exit 0
