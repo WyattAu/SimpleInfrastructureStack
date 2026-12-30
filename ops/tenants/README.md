@@ -74,7 +74,7 @@ Add a router per tenant to the proxy configuration, then reload. Traefik
 (static file provider) example:
 
 ```text
-http://127.0.0.1:<PORT> →
+http://127.0.0.1:<PORT> ->
   host: docs.acme.example
   tls: { certResolver: cloudflare }
 ```

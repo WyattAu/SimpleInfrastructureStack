@@ -1,13 +1,13 @@
-# Edge cutover runbook: NAS → services01
+# Edge cutover runbook: NAS -> services01
 
 Companion to `docs/plans/nas-services-migration.md`. Moves, in dependency
-order: **tunnel → traefik (proxy) → keycloak (iam)**. Every step is
+order: **tunnel -> traefik (proxy) -> keycloak (iam)**. Every step is
 reversible; do one step per window, verify, then proceed.
 
 Target: services01 = 192.168.0.136 (`/opt/stacks/<name>`). Source: NAS
 192.168.0.110 (`/mnt/pool_HDD_x2/infra/stacks/stacks/<name>`).
 
-## Step 1 — tunnel (cloudflared)
+## Step 1 - tunnel (cloudflared)
 
 Same tunnel ID: zero DNS changes. config.yml still points at the NAS
 traefik (`https://192.168.0.110:443`) until step 2, so routing semantics
@@ -26,7 +26,7 @@ for h in forgejo auth grafana; do curl -sk -o /dev/null -w "$h %{http_code}\n" h
 
 Rollback: `docker start infra-tunnel` on the NAS, stop the services01 copy.
 
-## Step 2 — traefik (proxy stack)
+## Step 2 - traefik (proxy stack)
 
 Backends still on the NAS must be reached over the LAN: in
 `/opt/stacks/proxy/dynamic.yml` rewrite every `http://<container>:<port>`
@@ -34,12 +34,12 @@ server URL to `http://192.168.0.110:<published-port>` (or the container IP
 via `docker network` on the NAS) until that backend moves. Keep the
 `keycloak-auth@file` middleware; oauth2-proxy moves with this stack.
 
-Then: stop NAS proxy stack → start services01 proxy stack → diff every
+Then: stop NAS proxy stack -> start services01 proxy stack -> diff every
 public hostname against the baseline table (inventory.sh output).
 
 Rollback: start the NAS proxy stack again; stop services01's.
 
-## Step 3 — keycloak (iam stack)
+## Step 3 - keycloak (iam stack)
 
 Postgres data moves in a **stopped window**:
 1. `docker compose stop` on the NAS iam stack.
@@ -52,8 +52,8 @@ Rollback: restart the NAS stack (data unchanged until step 2 completes).
 
 ## Baseline (2026-12-17, via NAS traefik)
 
-forgejo/git/registry/matrix/vault/headscale → 200 · auth/grafana → 302 ·
-prometheus → 403 (keycloak gate) · kuma/homepage → 403 (oauth2 gate).
+forgejo/git/registry/matrix/vault/headscale -> 200 · auth/grafana -> 302 ·
+prometheus -> 403 (keycloak gate) · kuma/homepage -> 403 (oauth2 gate).
 
 ## Verification kit
 

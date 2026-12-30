@@ -15,10 +15,10 @@ authority for identity, data, backups or deployments.
 | Asset | Where it lives now | Edge fit | Decision |
 |---|---|---|---|
 | Stateless HTTP surface (redirects, well-knowns, security headers) | CF Worker routes on wyattau.com | Native | Workers (already the pattern) |
-| Webhook receiver | `deploy-agent` systemd service on services01 + dormant CF Worker `deploy-receiver` | **Live** — agent validates GitHub HMAC itself (no docker.sock/SOPS anywhere); Worker is an optional edge filter | Leave until redesigned deliberately |
+| Webhook receiver | `deploy-agent` systemd service on services01 + dormant CF Worker `deploy-receiver` | **Live** - agent validates GitHub HMAC itself (no docker.sock/SOPS anywhere); Worker is an optional edge filter | Leave until redesigned deliberately |
 | WASM modules (ferro workers, wasm-lane crates) | ferro + wasm32 CI builds | **Best fit** - WASM is first-class on Workers | Edge-deploy when stateless |
 | In-memory DBs (redis/valkey, SQLite WAL) | docker01 sccache-redis, erpnext/taiga redis, embedded SQLite (ferro, memory-kit) | No Supabase equivalent; edge needs are KV/Durable Objects | Keep in the estate |
-| Postgres (all instances) | services01 (forgejo, keycloak, taiga, ERPNext mariadb…) | Hyperdrive only if a managed DB is accepted | Keep self-hosted |
+| Postgres (all instances) | services01 (forgejo, keycloak, taiga, ERPNext mariadb...) | Hyperdrive only if a managed DB is accepted | Keep self-hosted |
 | `pgrust` / `pgrust-fork` (Rust Postgres) | estate crates | Contradicts Supabase's premise | Strategic dogfood bet; no Supabase while it is |
 | Identity/secrets (keycloak, vaultwarden) | services01 | Never | Never |
 | Storage (ferro/ocis) | services01 | No (stateful) | Never for Primary; edge for public assets only |
@@ -36,15 +36,15 @@ authority for identity, data, backups or deployments.
 
 ## Why not Hyperdrive (yet)
 
-Hyperdrive pools and caches Workers→Postgres connections. It does not
-remove the edge→tunnel→estate round trip, and its TTL read cache is wrong
+Hyperdrive pools and caches Workers->Postgres connections. It does not
+remove the edge->tunnel->estate round trip, and its TTL read cache is wrong
 for auth/ERP/repo metadata. Use it only for a read-only replica API or if
 Supabase is ever adopted.
 
 `~/.config/opencode/keys/cloudflare-hyperdrive-token` stays unused until
 then.
 
-## Preferred edge→estate shape
+## Preferred edge->estate shape
 
 ```
 Worker (public, stateless)

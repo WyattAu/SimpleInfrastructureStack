@@ -1,4 +1,4 @@
-# deploy-agent + CF Worker — webhook-triggered deploys
+# deploy-agent + CF Worker - webhook-triggered deploys
 
 Replaces the NAS-hosted `infra-webhook` container. GitHub pushes to
 `WyattAu/SimpleInfrastructureStack` (branch `main`) that touch
@@ -7,10 +7,10 @@ Replaces the NAS-hosted `infra-webhook` container. GitHub pushes to
 
 ```
 GitHub push
-  → deploy.wyattau.com        CF Worker (optional): HMAC check at the edge
-  → deploy-signal.wyattau.com tunnel → services01:9443 deploy-agent
-      HMAC check → flock → refresh /opt/infra-src (pull-only reference)
-      → docker compose up -d per changed stack (detached, logged)
+  -> deploy.wyattau.com        CF Worker (optional): HMAC check at the edge
+  -> deploy-signal.wyattau.com tunnel -> services01:9443 deploy-agent
+      HMAC check -> flock -> refresh /opt/infra-src (pull-only reference)
+      -> docker compose up -d per changed stack (detached, logged)
 ```
 
 ## Deploy agent (required)
@@ -52,9 +52,9 @@ npx wrangler deploy
 
 ## Tunnel
 
-`deploy-signal.wyattau.com` → `http://192.168.0.136:9443` on tunnel
-4efe9873 (services01). DNS: CNAME `<record>` →
-`4efe9873-….cfargotunnel.com`.
+`deploy-signal.wyattau.com` -> `http://192.168.0.136:9443` on tunnel
+4efe9873 (services01). DNS: CNAME `<record>` ->
+`4efe9873-....cfargotunnel.com`.
 
 ## Rotation note
 

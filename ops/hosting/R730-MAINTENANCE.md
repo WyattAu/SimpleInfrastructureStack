@@ -1,6 +1,6 @@
 # R730 (hosting01) hardware maintenance runbook
 
-The R730's PCIe slots are **not hot-plug** — any card pull/insert is a full
+The R730's PCIe slots are **not hot-plug** - any card pull/insert is a full
 power-down window. This runbook makes it mechanical. Prereq:
 `~/.config/opencode/keys/idrac-hosting01.env` (0600) carries the iDRAC
 credentials (see `ops/hosting/r730-power`).
@@ -16,20 +16,20 @@ credentials (see `ops/hosting/r730-power`).
 | runner01 (145) | forgejo CI runner | CI paused |
 | gpu-lab (150) | stopped (GPUs removed Dec 9) | none |
 
-Nightly gates to avoid: vzdump 03:21 (PVE), tenant sweep 03:39–04:31
+Nightly gates to avoid: vzdump 03:21 (PVE), tenant sweep 03:39-04:31
 (docker01), backup.sh 03:00 (NAS). Windows should end before ~03:00 or
 start after ~05:00.
 
 ## Procedure
 
 1. **Preflight** (no downtime yet):
-   - `r730-power status` → must answer (credentials work)
+   - `r730-power status` -> must answer (credentials work)
    - `for id in 110 120 130 140 145; do grep -H onboot /etc/pve/qemu-server/$id.conf; done`
-     — every VM that must return needs `onboot: 1`
-   - Config edits for the change (e.g. remove hostpci lines) — do these
+     - every VM that must return needs `onboot: 1`
+   - Config edits for the change (e.g. remove hostpci lines) - do these
      BEFORE the shutdown; back up: `cp /etc/pve/qemu-server/<id>.conf{,.pre-<change>}`
 
-2. **Graceful shutdown** — least critical first, tenant prod last:
+2. **Graceful shutdown** - least critical first, tenant prod last:
    ```
    qm shutdown 140 --timeout 60   # calib-vm
    qm shutdown 130 --timeout 60   # tradebot
@@ -38,7 +38,7 @@ start after ~05:00.
    qm shutdown 110 --timeout 60   # docker01 LAST
    qm list                        # wait until 0 running
    ```
-   If a VM refuses ACPI twice: `qm stop <id>` (hard) — note it for the
+   If a VM refuses ACPI twice: `qm stop <id>` (hard) - note it for the
    post-boot check (fsck risk).
 
 3. **Power off + pull**:
@@ -46,7 +46,7 @@ start after ~05:00.
    systemctl poweroff   # from hosting01
    r730-power status    # from workstation: confirm "Chassis Power is off"
    ```
-   → physical work (ESD care, retention latches, card order).
+   -> physical work (ESD care, retention latches, card order).
    The iDRAC stays reachable the whole time (standby power).
 
 4. **Power on**:
@@ -55,7 +55,7 @@ start after ~05:00.
    # boot reaches SSH in ~3-5 min; then poll:
    ssh root@192.168.0.120 uptime
    ```
-   If boot hangs at POST: a hardware-change F1 prompt may be waiting —
+   If boot hangs at POST: a hardware-change F1 prompt may be waiting -
    iDRAC virtual console (`https://192.168.0.50`) to dismiss it.
 
 5. **Verify**:
@@ -73,7 +73,7 @@ start after ~05:00.
 
 - Third-party PCIe cards (anything iDRAC doesn't recognize) force
   ~11,000 RPM fan baselines. Dec 9 pulled two GRID K2s; a C-Media Xonar
-  DGX audio card REMAINS (operator testing it) — the fan-temp-ctl
+  DGX audio card REMAINS (operator testing it) - the fan-temp-ctl
   controller masks its effect while it sits in a slot.
 - The fan controller (`fan-temp-ctl.timer`) does not survive reboot;
   systemd re-arms it 2 min post-boot. Two loud minutes per boot is the
@@ -81,9 +81,9 @@ start after ~05:00.
 - Front-panel power works fine; remote power needs the iDRAC env file
   staged. Do not open windows without it.
 
-## Incident lessons 2026-12-10/11 (BIOS flash → PERC fault → recovery)
+## Incident lessons 2026-12-10/11 (BIOS flash -> PERC fault -> recovery)
 
-**What happened**: the approved BIOS 2.7.1→2.10.5 flash reset the boot
+**What happened**: the approved BIOS 2.7.1->2.10.5 flash reset the boot
 configuration. Chasing it with repeated reboots and BIOS/UEFI mode
 flips wedged the PERC H730 (`MFI Register State 0xF0FF0302`): all 8
 disks vanished from every boot path (UEFI list, legacy list, Boot From

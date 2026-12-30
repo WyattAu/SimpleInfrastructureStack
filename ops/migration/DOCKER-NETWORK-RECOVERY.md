@@ -25,7 +25,7 @@ containers.
 
 1. Recreate external networks declared in composes:
    `grep -rh -B1 'external: true' /opt/stacks/*/docker-compose.yml`
-   → currently: backend_net data_net erpnext_default traefik_net
+   -> currently: backend_net data_net erpnext_default traefik_net
    `docker network create <name>` (plain bridge; static IP pins are banned)
 2. Restore stacks: run `restore-stacks.sh` (below), then
 3. Bring up remaining services per stack and verify the public surface:
