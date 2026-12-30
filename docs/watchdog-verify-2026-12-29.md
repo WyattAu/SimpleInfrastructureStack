@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# estate-watchdog verify log — 2026-12-29, services01
+# estate-watchdog verify log - 2026-12-29, services01
 #
 # Deployed: /usr/local/bin/observability-watchdog.sh + estate-watchdog.timer
 # (5 min cadence, debounce 3 consecutive failures, notify via ntfy topic).

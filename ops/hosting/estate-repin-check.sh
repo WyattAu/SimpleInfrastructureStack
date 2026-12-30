@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# estate-repin-check.sh — verify extra_hosts pins match live container IPs.
+# estate-repin-check.sh - verify extra_hosts pins match live container IPs.
 # Fails (exit 1) when a pin is stale, so the watchdog stack can page.
 #
 # Deployed on services01 at /usr/local/bin/estate-repin-check.sh with
