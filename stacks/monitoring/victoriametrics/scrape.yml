@@ -34,6 +34,10 @@ scrape_configs:
       - targets: ['proxy-traefik:8080']
   - job_name: 'forgejo'
     metrics_path: /metrics
+    # 2026-12-30: /metrics takes 50s+ under runner load (545% CPU on forgejo;
+    # body only arrives after ~51s), so the default timeout makes `up` flap.
+    scrape_timeout: 60s
+    scrape_interval: 60s
     static_configs:
       - targets: ['operations-forgejo:3000']
   # Keycloak 26.x serves metrics on the management port (9000), not the
