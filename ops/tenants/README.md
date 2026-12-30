@@ -74,7 +74,7 @@ Add a router per tenant to the proxy configuration, then reload. Traefik
 (static file provider) example:
 
 ```text
-http://127.0.0.1:<PORT> ->
+<http://127.0.0.1:<PORT>> ->
   host: docs.acme.example
   tls: { certResolver: cloudflare }
 ```
@@ -150,10 +150,12 @@ Indicative headroom for a 16-core / 128GB EPYC host:
 1. Create `templates/<service>/` with the three files.
 2. Pin versions in `versions.env` and verify every tag exists in GHCR.
 3. Placeholders must come from `env.template` and be substituted by
+
    `ops/tenant-provision.sh` (`__TENANT__`, `__DOMAIN__`, `__TZ__`,
    `__TENANT_DATA_DIR__`, `__APP_PORT__`, `__POSTGRES_PASSWORD__`,
    `__REDIS_PASSWORD__`, `__PAPERLESS_SECRET_KEY__`, `__ADMIN_USER__`,
    `__ADMIN_PASSWORD__`).
+
 4. Label every service `sis.tenant=${TENANT}` and `sis.service=<service>`.
 5. Validate before use: `docker compose --env-file .env --env-file versions.env config`.
 6. Add it to the pilot-readiness table above with an honest status.

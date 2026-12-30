@@ -12,10 +12,13 @@ hosting01 + CachyOS - NAS rejected as build server (HDD pool, 98%
 full; build IO worsens the exact ingest problem that filled the pool).
 
 Evidence driving the decision (2026-12-16/17 incident chain):
+
 - TrueNAS docker network DB corrupted twice in one day (kv wipes).
 - VM container ran 17h with zero network attach; alerting dark.
 - Pool-full killed all 64 services at once (backup ingest vs services
+
   share one pool; ix-apps/docker data-root on the same pool).
+
 - Runners already left the NAS (git exhaustion -> CachyOS).
 
 ## State
@@ -38,11 +41,14 @@ Evidence driving the decision (2026-12-16/17 incident chain):
 ## Open items (not blocking)
 
 - NAS docker shutdown DONE (2026-12-26): headscale-server stopped after
+
   the operator repointed the workstation's tailscale to services01
   (workstation node re-registered, new tailnet IP 100.64.0.2 - no estate
   config referenced the old 100.64.0.1, verified by repo+stacks grep).
   docker.service stopped + disabled; NAS is storage-only.
+
 - ocis->ferro cutover DECIDED (2026-12-26, operator): per-user sync
+
   (option b) - ocis stays source. INVENTORY SURPRISE: the API-visible
   ocis data is ~zero (3 users, all drives used=0) while the DISK holds
   16.6G of blobs in storage/users/spaces/22/2dad5a-0d33-41ab-b903-
@@ -58,7 +64,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   paths from nodes/ metadata and copy blobs directly. DO NOT delete the
   16.6G - it is the only copy (B2 holds an appdata backup from the
   docker era which may include ocis-data: verify before any surgery).
+
 - ocis 16.6G RECOVERED (2026-12-27): the full node tree was reconstructed
+
   from the .mpk metadata (key insight: node id = the hash-dir hex prefix
   bd/6c/bf/a1 + filename; containers omit user.ocis.id). Tree: 2,010
   containers + 12,348 files = 14,082 MiB referenced, 9,632 unique blobs =
@@ -74,7 +82,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   importer handles it). Lands in ferro-test's home /ocis-migrated/
   (dav canonicalization puts every non-admin write in the caller's own
   tree - final placement into wyatt's account is a UI move).
+
 - ocis API access UNBLOCKED (2026-12-26): ocis v8 + keycloak needs (1)
+
   token scope with openid (else userinfo 403), (2) `name` claim (user
   first/last name set, else proxy 500 "missing claim 'name'"), (3) roles
   claim mapping - PROXY_ROLE_ASSIGNMENT_DRIVER=oidc + default mapping
@@ -85,7 +95,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   via mapper) + ocis-owner-restored (original admin id, no role) -
   passwords in /tmp files on services01 + this workstation (TEMP; move
   to keycloak-managed values or rotate after migration).
+
 - ocis ORPHANED SPACE ARCHAEOLOGY (2026-12-27): the 16.6G space's true
+
   owner id is 3f29d34c-95e9-4533-b184-e5a56a140bcb (from node .mpk
   metadata - decomposedfs stores xattrs messagepack-encoded, not as fs
   xattrs); mtimes date to 2020. A keycloak user imported with that exact
@@ -96,7 +108,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   nightly services01 backup. Recovery = dedicated session: decode
   nodes/**/*.mpk trees, reconstruct paths, stream blobs. Surgery before
   the services01 backup snapshot lands is FORBIDDEN.
+
 - services01 BACKUP BUILT (2026-12-27): /usr/local/sbin/services01-backup.sh
+
   -> restic sftp repo on NAS (services01-repo), nightly 02:00 (before NAS
   local 03:00 + B2 04:30). First full run IN FLIGHT (throttled: cgroup
   MemoryMax=2G CPUQuota=50% Nice=19 idle - the unthrottled first attempt
@@ -105,14 +119,18 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   green while the backup runs). Excludes ferro search-index (derived).
   Follow-up: ferro.db live-copy race - nightly job should quiesce or use
   sqlite .backup for a consistent db snapshot.
+
 - NAS LOCAL REPO: HEALTHY (2026-12-27 re-check - `restic check` on
+
   restic-repo-new: no errors, 286 snapshots verify). The earlier B2
   copy failure ("StreamPack: ciphertext verification failed") was a
   TRANSIENT on the B2 upload side during the load-40 window, NOT repo
   corruption - the re-init/re-backup repair plan is RETRACTED. B2 copy
   re-triggered 2026-12-27; it resumes incrementally (copy skips
   already-copied snapshots). Offsite freshness restored on completion.
+
 - FORGEJO CRAWLER STORM (2026-12-27) IDENTIFIED: `clawdius maintain
+
   --interval 3600` running ON THE WORKSTATION (cwd wyatt_admin/
   estate-security) crawls all wyatt_admin repos hourly INCLUDING
   .github/workflows.zip archives - drove gitea to 167% CPU, forgejo
@@ -122,7 +140,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   was unwired). OPERATOR DECISION: stop/retune the clawdius maintain
   job (its archive fetches now 403) - do not leave both the block and
   the job fighting.
+
 - FORGEJO PUSH OUTAGE RESOLVED (2026-12-28): the user's push failures had a
+
   THREE-layer cause. (1) My global-rate-limit (60/90) starved the aggregate
   estate traffic (mirror syncs + CI + scrapes share one tunnel-IP bucket) -
   raised to 300/600 then REMOVED from forgejo-web entirely (the abuse
@@ -138,7 +158,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   'wyatt' user (key wyatt@cachyos) while the 'forgejo' alias resolves
   wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
   repos need collaborator access or the alias remote.
+
 - FORGEJO CRAWLER ESCALATION (2026-12-29): the crawler EVOLVED - after the
+
   archive WAF block it switched UA (evading the no-UA rule) and walked
   commit trees at 65/s (200s - real content reads), driving 251 concurrent
   git cat-file processes + load 37. Contained: traefik global-rate-limit
@@ -148,7 +170,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   its failing 8-hourly syncs (empty error, full object scans) were a
   second storm source; the GitHub source is unaffected. Residual: the
   mirror needs its GitHub credential renewed before re-enabling.
+
 - R6 SOAK / VM REBOOT PATTERN (2026-12-30): services01 (the guest) has
+
   rebooted SIX times in 3.5 days (Dec 27 05:24, Dec 28 09:21, Dec 29
   02:15/13:57, Dec 30 00:51/05:53) - EVERY guest boot matches a HOST
   boot (the R730 rebooted at the same times per `last reboot`), except
@@ -157,7 +181,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   initiated reboots). The hosting01 iDRAC SEL is FULL (1024 entries,
   nothing recorded after Dec 11 - the hardware-event visibility is
   LOST); its last recorded faults: the PERC battery #0x68 FAILED Dec 11
-  + the cable config errors. NO UPS (declined). OPERATOR ACTIONS NOW
+
+  - the cable config errors. NO UPS (declined). OPERATOR ACTIONS NOW
+
   CRITICAL: (1) the iDRAC console session - clear the SEL, review the
   Lifecycle Log for the reboot cause, replace the PERC battery;
   (2) decide on the UPS. Until the reboots stop, the ferro R6 24h-
@@ -167,7 +193,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   WALs survived so far). The accounting-mariadb healthcheck reads
   unhealthy while mariadbd itself answers - the healthcheck-definition
   or the app-level probe, follow-up.
+
 - FORGEJO PUSH PATH VERIFIED (2026-12-29): end-to-end push proven -
+
   7c5859c pushed through the tunnel (ssh.wyattau.com:2222 -> forgejo) and
   the remote HEAD matches. The user-reported push failure root cause was
   the vanished estate-security repo (recovered) + the rate-limit/429
@@ -177,7 +205,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   (archives + no-UA), traefik archive-guard (2/s), global cap 10/20.
   Residual 404/502 noise on the edge = the dead homebite route + the
   capped crawler; the estate serves humans normally.
+
 - FERRO BRANCH DIVERGENCE (2026-12-28): the ferro checkout silently flipped
+
   k3-arc-swap -> main mid-session (dev-tree flakiness class) - the session's
   work split across both branches (security fix + LAN-vantage docs on main;
   mobile fixes + 13/13 scoreboard on the remote k3-arc-swap). Detected when
@@ -185,7 +215,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   origin/k3-arc-swap into main (READY.md add/add conflict - kept the local
   superset), pushed main:k3-arc-swap (3f907de7). LESSON: verify
   `git branch --show-current` before every commit/push in the dev tree.
+
 - ACCOUNT_LOCKED LAN bug (2026-12-28, ferro bc39e6d9): extract_client_ip
+
   returned 'unknown' without X-Forwarded-For and 'unknown' fails
   is_private_ip - the trusted-network bypass never applied to LAN callers,
   and ALL direct callers shared one collectively-lockable brute-force
@@ -193,7 +225,9 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   client). Fixed: ConnectInfo socket-IP fallback (XFF still wins for
   proxied callers). LAN-XFF-spoofing bypass accepted under VLAN trust;
   trusted-proxy allowlist tracked for later.
+
 - Ferro READY probe v1 (2026-12-27): 13/13 gates PASS live (F8 evidenced:
+
   sqlite integrity ok w/ WAL; ocis data IMPORTED 9,404 files / 4,571 MiB
   sha1-verified 0 failures; B2 services01 repo initialized on NAS side) (F1-F7,
   P1/P2/P4/P5, S1/S3) - F8 PASS with evidence (graceful restart, file
@@ -202,9 +236,13 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   23rd = forgejo 429 during clawdius contention); R3 built (services01
   B2 copy pending first snapshot). Two product bugs fixed by the gate:
   group-context drop (0bd4de6f), plain-user DAV lockout (0dcd6959).
+
 - UPS: DECLINED by operator (2026-12-26) - risk accepted, removed from
+
   backlog.
+
 - Backblaze B2 offsite leg RESTORED (2026-12-26): repo verified (251
+
   snapshots, stale at Dec 17 - the sync died with the docker demotion;
   operator's memory was right). New host-native /root/nas-b2-sync.sh
   (restic copy local->B2, distinct repo keys via RESTIC_FROM_PASSWORD,
@@ -214,16 +252,22 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   0.07) - timer enable waits for systemd recovery; manual sync unaffected.
   Note: TrueNAS blocks direct execve of /root scripts from SSH (ENOSYS) -
   run via `sudo bash <script>`.
+
 - NAS-local monitoring gap: services01's stack does not scrape NAS
+
   exporters (they ran in NAS docker, now stopped). NAS signals visible
   only via TrueNAS-native reporting + estate-watch/backup-age alerts
   until host-native exporters or the gap is accepted.
+
 - deploy-agent + CF Worker worker redesign DONE (2026-26): agent on
+
   services01 :9443 validates GitHub HMAC itself; secret ROTATED (old one
   was cleartext in stacks/webhook/hooks.yaml history); deploy-signal DNS
   created via cloudflare-dns-token; Worker uploaded + secrets set, dormant
   (deploy.wyattau.com stays tunnel-direct to the agent).
+
 - ferro Cedar bug fixed + DEPLOYED (2026-12-26): image cedar-groups-fix
+
   (commit 0bd4de6f) built on hosting01, pinned in compose; wget healthcheck
   replaced with bash /dev/tcp probe (image has no wget - health stayed
   "starting" forever); authenticated validation green - files list 200,
@@ -231,16 +275,22 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   Remaining 403s are correct policy (writes outside own-home need space
   membership). Parity items 1-4 of OCIS-TO-FERRO.md pass; WOPI (5) and
   ocis usage comparison (7) remain operator-gated.
+
 - registry.wyattau.com 502: RESOLVED (2026-12-26) - both registry hosts
+
   answer 401 auth challenge on /v2/ (correct); healed with the forgejo
   v17 reconfiguration. No action needed.
+
 - CI runners: NAS pair Exited (legacy); CachyOS fleet not reachable from here (no key).
-  Re-point when access exists: config address -> http://192.168.0.136:3000.
+
+  Re-point when access exists: config address -> <http://192.168.0.136:3000>.
+
 - runner01 VM holds .135 via DHCP (services01 moved to .136).
 
 ## Lessons (migration)
 
 - 2026-12-26 estate-wide 530 incident (self-inflicted, ~10 min):
+
   `docker stop $(docker ps -qf name=headscale)` on services01 matched BOTH
   headscale-server AND headscale-postgres; only the server was restarted,
   its crash-loop churned traefik/tunnel into "unable to reach origin" and
@@ -248,43 +298,65 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   containers by EXACT name list, never by `name=<prefix>` substring
   filters. Fleet had TWO headscales (NAS + services01) after the cutover -
   reconcile control-server wiring before shutting down the old one.
+
 - 2026-12-26 CHRONIC 530 flapping root-caused: VM 165 ballooned 12G->8G
+
   under host memory pressure -> guest at 0 available, kernel OOM-killer
   firing every few minutes; the EvergreenShim-supervised traefik child
   (PID 8) was a recurring SIGKILL victim - each death window = CF 530
   burst, docker `unless-stopped` restarts it, flapping looks random.
   (Shim log line `Main child process 8 killed by signal SIGKILL` is the
   diagnostic signature.) FIX: 8G swapfile at /swapfile (fstab-persisted)
-  + `qm set 165 --balloon 12288`. FOLLOW-UPS: host is 30/39G - before
+
+  - `qm set 165 --balloon 12288`. FOLLOW-UPS: host is 30/39G - before
+
   adding more estate load, rebalance VM memory across hosting01 guests;
   ERPNext java and traefik are the biggest OOM victims so far.
 
 ## Migration contract (reproducibility rules)
 
 1. Per stack: compose + `.env.example` committed to repo; real `.env`
+
    rsync'd to guest at 0600; secrets never enter the repo.
+
 2. Data: zfs send dataset-per-stack (NAS -> guest local) or rsync during
+
    a stopped window; checksum after copy.
+
 3. Bring-up from scratch = compose up -d + healthcheck per stack; must
+
    be documented per stack in the migration doc.
+
 4. Tunnel: same tunnel ID (4efe9873), `config.yml` + `credentials.json`
+
    move with the edge stack; zero DNS changes.
+
 5. Rollback: NAS stacks are stopped, NOT removed, until each stack has
+
    48h green on the R730.
+
 6. Dependency edges to respect (cut in this order):
+
    tunnel -> traefik -> iam-keycloak/authbox -> everything else (OIDC
    depends on keycloak; public routes depend on traefik+tunnel).
+
 7. Tenant isolation preserved: services-vm is NOT docker01/tenant; no
+
    shared compose stacks or bridges with tenant-prod (estate rule 1).
 
 ## Sizing decision (2026-12-17 survey)
 
 - services-vm: **8 vCPU, 20G RAM, 400G disk on rpool** (HDD-zfs, 3.1T
+
   free; no SSD tier exists - DBs get no regression vs today's NAS HDD
   pool, and services IO splits from backup ingest IO).
+
 - Precondition: shrink build-vm allocation 32G -> 8G (it consumes 2.4G
+
   actual) so PVE allocation accounting has headroom.
+
 - Post-move actual RAM forecast: ~12.5G (existing guests) + ~12-15G
+
   (services) ≈ 28G of 39G physical - fits without overcommit risk.
 
 ## Next action
@@ -298,70 +370,106 @@ auth/grafana 302; prometheus 403; kuma/homepage 403).
 ## Blocked
 
 - Full NAS fleet verification: 13/64 containers back after the reboot
+
   replay; waiting for count to settle before the publishes diff.
 
 ## Lessons (2026-12-17)
 
 - vzdump snapshot @auto-* pin archives across prune runs: after any prune,
+
   destroy stale vzdump snapshots or deletions free nothing (68G Dec 16,
   28.7G Dec 17). Nightly task now excludes pool_HDD_x2/vzdump.
+
 - The NAS rebooted under a 64-container replay on a 95% HDD pool: starts
+
   must run `--no-block` and be verified from outside (curl), not by
   holding SSH sessions.
+
 - Router filters external port-53 from new VMs; gateway resolver works.
+
   Set DNS=192.168.0.1 in new guests.
+
 - An empty apt keyring from a failed curl makes apt report a misleading
+
   InRelease error: always `curl -f`.
+
 - **EIR mirror is missing image tags that live compose files reference**
+
   (manifest unknown): EIR postgres has only 17.10/latest but stacks pin
   17.1/17-alpine; also missing grafana 12.2.x, vmalert v1.143.0, authbox
   0.2.0, taiga-*, immich-server, docker-socket-proxy:latest. A running
   container survives (image is local) but RECREATING it is impossible ->
   a pool-full image GC would brick stacks permanently.
+
 - Compose v2 aborts a whole stack when ONE image pull fails; per-service
+
   `up -d --no-deps` isolates it.
+
 - `docker image prune -a` reclaims NOTHING while stopped containers
+
   reference the images: remove re-pullable containers first (46 done),
   protect private-registry ones. Only 5/33 EIR refs were truly missing
   after the churn settled (manifest inspect is the arbiter, not pull
   errors).
+
 - NAS root filesystem filled separately from the data pool (syslog +
+
   daemon.log ~700M): truncate logs + journal vacuum before blaming the pool.
+
 - ZFS \"avail 0B\" at 96% is slop space: reclamation must go below ~93%
+
   before any write (even sed temp files) succeeds.
+
 - keycloak crash-loops while REBUILDING its optimized image on a full
+
   pool (\"Updating the server image\" every restart) - a full pool breaks
   containers that write at boot, not just new pulls. Moving it to
   services01 (fresh space) repaired it.
+
 - Traefik dynamic config: `serversTransports` lives UNDER `http:` (verified
+
   via context7 docs v3.7), not top-level; reference as `name@file`.
   HostRegexp needs an anchored regex (`^.+$`).
+
 - The tunnel can be moved first and safely: same tunnel ID + origin still
+
   pointing at the old traefik = zero routing change (HA replicas overlap).
+
 - The NAS's recurring failure mode is containers that are \"Up\" with a dead
+
   veth (healthy on localhost, unreachable on their network): recreate
   fixes one at a time; migration is the only durable cure.
+
 - **Duplicate tunnel**: after a cutover, any stack-restore on the old host
+
   restarts its cloudflared (same credentials = HA replicas), so requests
   alternate between old and new traefik -> flapping 200/404. Stop the old
   tunnel AND set its compose restart to \"no\" so a reboot can't revive it.
   **2026-12-21: the real flapper was a SYSTEMD cloudflared-ha on docker02**
   (same tunnel ID, origin = NAS) - not a container. When flapping persists
   after container checks, `pgrep -af cloudflared` on EVERY host.
+
 - A docker provider can miss container events; restarting traefik re-lists
+
   everything (headscale reappeared).
+
 - **The R730 host can OOM-kill guest VMs** when host-side workloads compete
+
   (2026-12-21: lean-audit.service with MemoryMax=20G + 39G physical killed
   services01's qemu). Mitigations: oom_score_adj=-500 on the qemu process
   (set, but transient across VM restarts), lower lean-audit cap, or host
   swap/zram.
+
 - **A kv-wipe daemon cycle also deletes custom docker networks**: recreate
+
   `backend_net data_net erpnext_default traefik_net` (plain bridges) from
   compose `external: true` declarations BEFORE restoring stacks, then run
   the per-stack restore. 44/64 containers and the full public surface
   recovered that way (registry 502 from earlier vanished with the clean
   state).
+
 - services01's qemu was OOM-killed twice by the hypervisor: guest
+
   allocations (92G) far exceed the R730's 39G RAM. Allocation is not
   usage: build-vm reserves 32G while using 2.4G. services01 now 12G;
   build-vm drops to 8G at its next reboot. Watch `dmesg | grep oom` when
@@ -398,25 +506,28 @@ detection and all other security services are unaffected.
 - - 165 archive off-host replication: BLOCKED on NAS capacity (183G archive > free) - needs the capacity decision.
 - UPS: hardware, operator.
 
-## Next action
+## Next action (2026-12-30)
 
 Operator decision on the remaining open items (see table): demotion after soak; collaboration pg18 recreate; registry 502; runners re-point; webhook token rotation.
 
-## Blocked
+## Blocked (2026-12-30 update)
 
 - Fleet restore (#2): EIR-missing tags listed above.
 - Edge cutover (#7+): waits for a green NAS baseline so the before/after
+
   hostname diff is meaningful.
 
 ## Log
 
 - 2026-12-26 webhook worker redesign DONE: deploy-agent (systemd, python3) live on
+
   services01 :9443 - validates GitHub HMAC itself, deploys changed stacks/* via
   detached `docker compose up -d` under flock; tunnel ingress deploy.wyattau.com
   repointed 127.0.0.1:9001 (dead NAS port) -> 192.168.0.136:9443; deploy2 ->
   deploy-signal (Worker forward target); GitHub hooks deduped 3->1, ping 200
   verified through GitHub; CF Worker deploy-receiver uploaded + secrets set,
   dormant pending DNS write perm (activation: ops/hosting/cf-worker/README.md)
+
 - 2026-12-16 Forgejo v17 upgrade done; repo reconciled (`20da1fa`)
 - 2026-12-16 traefik extra_hosts pin cleared; OIDC fixed; monitoring public paths restored (`44dd5d8`)
 - 2026-12-17 07:05 docker died: ix-apps/docker 100% (pool ingest > capacity)

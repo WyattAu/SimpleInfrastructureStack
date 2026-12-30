@@ -17,11 +17,16 @@
 ## Cadence
 
 - **Weekly (automatic)**: split-detector findings (Mon 05:00), deps-health
+
   sweep, hakari verification in gated repos. Operator: triage findings;
   base64 0.22 first, then aes/argon2/askama.
+
 - **Monthly**: `cargo build --timings` spot-check on a daily-driver repo;
+
   sccache hit-rate read; janitor disk trend.
+
 - **Quarterly**: nightly watchlist re-eval (-Zthreads, share-generics,
+
   wild, cranelift); copy-inventory review; toolchain pin drift check.
 
 ## Open decisions
@@ -36,11 +41,16 @@
 ## Frontiers (ranked)
 
 1. **CI cache unification**: sccache GHA backend wired into
+
    `rust-kit.yml` (landed with this roadmap's cycle); self-hosted
    runners join the redis when provisioned.
+
 2. **Machine packaging fix**: deletes the vendored-build workaround
+
    class across three victim repos.
+
 3. **os-core Phase B**: kernel-native compilation over the distccd
+
    protocol; cap-token auth; proof-carrying artifacts; a53 tranche;
    PTP as estate time authority.
 

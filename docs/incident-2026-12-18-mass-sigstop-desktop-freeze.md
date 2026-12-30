@@ -14,8 +14,13 @@ terminals, apps, portals - not batch compute. The desktop froze, twice.
 Never freeze processes by nice value.
 
 - Identify batch work by its worker binary (rustc, miri, lake, ...), never by
+
   priority class.
+
 - For low-impact background work use an idle IO class
+
   (`ionice -c3`), which needs no process to be stopped.
+
 - A stopped process cannot log, cannot finish, and cannot tell you what it
+
   was: prefer every reversible lever over SIGSTOP.

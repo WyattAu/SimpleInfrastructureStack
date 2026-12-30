@@ -4,7 +4,7 @@
 
 ## Architecture Overview
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  CachyOS Host (192.168.1.191)                                   │
 │                                                                 │
@@ -48,7 +48,7 @@ Each runner follows the **daemon + work containers** pattern:
 
 ### File Layout
 
-```
+```text
 /opt/forgejo-runners/
 ├── general/
 │   ├── daemon.yml          # Daemon config (labels -> images)
@@ -66,7 +66,7 @@ Each runner follows the **daemon + work containers** pattern:
 
 ### Systemd
 
-```
+```text
 /etc/systemd/system/forgejo-runner@.service   # Template unit
 forgejo-runner@general.service                # Instance for "general"
 forgejo-runner@peptide-web.service            # Instance for "peptide-web"
@@ -116,7 +116,9 @@ Edit `ansible/roles/manage_runners/defaults/main.yml` and add to `forgejo_runner
 
 ```yaml
 forgejo_runner_runners:
+
   - name: my-new-runner
+
     labels:
       ubuntu-latest: docker://ghcr.io/wyattau/runner-images/ubuntu:24.04
       node: docker://ghcr.io/wyattau/runner-images/node:1.0.0
@@ -147,7 +149,7 @@ docker run --rm -it \
   ghcr.io/wyattau/runner-images/runner-daemon:2.0.0 \
   register \
     --name my-new-runner \
-    --instance http://192.168.0.110:3000 \
+    --instance <http://192.168.0.110:3000> \
     --labels ubuntu-latest,node \
     --token <RUNNER_TOKEN_FROM_FORGEJO_UI>
 ```
@@ -160,7 +162,7 @@ systemctl enable --now forgejo-runner@my-new-runner
 
 ### 4. Verify
 
-Check the Forgejo admin panel at `http://192.168.0.110:3000` -> Site Administration -> Actions -> Runners.
+Check the Forgejo admin panel at `<http://192.168.0.110:3000>` -> Site Administration -> Actions -> Runners.
 
 ## Updating the Daemon Image
 
@@ -172,7 +174,7 @@ The daemon image (`runner-daemon:2.0.0`) is what runs the forgejo-runner binary 
 forgejo_runner_daemon_image: ghcr.io/wyattau/runner-images/runner-daemon:2.1.0
 ```
 
-2. Deploy:
+**Deploy:**
 
 ```bash
 ansible-playbook ansible/playbooks/site.yml --limit cachyos --tags manage_runners
@@ -188,12 +190,14 @@ Work images are defined per-label in `forgejo_runner_runners[].labels`. To updat
 
 ```yaml
 forgejo_runner_runners:
+
   - name: general
+
     labels:
       node: docker://ghcr.io/wyattau/runner-images/node:1.1.0  # bumped
 ```
 
-2. Deploy; the daemon.yml will be re-templated. Existing running jobs finish with the old image; new jobs use the updated image.
+**Deploy:** the daemon.yml will be re-templated. Existing running jobs finish with the old image; new jobs use the updated image.
 
 No runner restart is strictly required since the daemon reads daemon.yml per-job, but the handler will restart anyway.
 
@@ -298,7 +302,7 @@ Or via the Forgejo admin API:
 # Cancel a stuck run
 curl -X POST \
   -H "Authorization: token <FORGEJO_ADMIN_TOKEN>" \
-  http://192.168.0.110:3000/api/v1/admin/runners/<RUNNER_ID>/tasks/<TASK_ID>/cancel
+  <http://192.168.0.110:3000/api/v1/admin/runners/<RUNNER_ID>>/tasks/<TASK_ID>/cancel
 ```
 
 ## Ansible Variables Reference
@@ -310,7 +314,7 @@ curl -X POST \
 | `forgejo_runner_work_image` | `ghcr.io/wyattau/runner-images/node:1.0.0` | Default work container image |
 | `forgejo_runner_user_uid` | `65532` | UID for the daemon process inside container |
 | `forgejo_runner_docker_gid` | `956` | Docker group GID on CachyOS host |
-| `forgejo_runner_forgejo_url` | `http://192.168.0.110:3000` | Forgejo instance URL |
+| `forgejo_runner_forgejo_url` | `<http://192.168.0.110:3000>` | Forgejo instance URL |
 | `forgejo_runner_capacity` | `4` | Default concurrent job capacity |
 | `forgejo_runner_timeout` | `3h0m0s` | Job execution timeout |
 | `forgejo_runner_update_timeout` | `1h0m0s` | Job update timeout |

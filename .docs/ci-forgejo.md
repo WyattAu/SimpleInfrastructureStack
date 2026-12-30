@@ -11,8 +11,8 @@ weeks. Self-hosted runners are free and unlimited for private repos.
 | --- | --- | --- |
 | Forgejo | NAS, `http://192.168.0.110:3000` (`https://git.wyattau.com`) | 15.0.4, Actions enabled |
 | Runner | **docker02** (192.168.0.129), container `forgejo-runner` |
-| Runner 2 | **runner01 VM** (145 on hosting01, 6c/6G/32G), same container layout — provisioned by cloning template **9004** (see terraform/hosting/runner01.tf); docker02 runner kept as second worker |
-| (old) | NAS runners retired 2026-11-30 — forgejo OOM root cause;
+| Runner 2 | **runner01 VM** (145 on hosting01, 6c/6G/32G), same container layout - provisioned by cloning template **9004** (see terraform/hosting/runner01.tf); docker02 runner kept as second worker |
+| (old) | NAS runners retired 2026-11-30 - forgejo OOM root cause;
 | Runner name / label | `nas-sis-rust` / `sis-rust` | **unique label** so it never picks up other repos' jobs |
 | Job image | `sis-ci-rust:1` | Rust 1 + Node 20 + rustfmt + clippy (see `ops/ci/runner-image/Dockerfile`) |
 | Cargo cache | `/home/wyatt/runner-cache` (docker02) → `/cache` | `CARGO_HOME=/cache/cargo`, `CARGO_TARGET_DIR=/cache/target` |
@@ -64,7 +64,7 @@ container:
 ```
 
 Jobs set `CARGO_HOME=/cache/cargo` and `CARGO_TARGET_DIR=/cache/target`.
-Measured on the 4-core NAS: a cold flagsd gate takes ~2.5–4 min; a warm
+Measured on the 4-core NAS: a cold flagsd gate takes ~2.5-4 min; a warm
 gate (registry + deps cached) runs in ~35 s.
 
 Run it:
@@ -121,11 +121,11 @@ admin runner list (`DELETE /api/v1/admin/actions/runners/{id}`).
 The forgejo container is compose-owned at
 `/mnt/pool_HDD_x2/infra/stacks/stacks/forgejo/` (docker-compose.yml +
 .env, 0600). Rebuild: `cd .../forgejo && sudo docker compose up -d`.
-The spec carries BOTH networks — `backend_net` (edge/tunnel path, with
+The spec carries BOTH networks - `backend_net` (edge/tunnel path, with
 the `forgejo` alias traefik resolves: `http://forgejo:3000` in the
 proxy dynamic.yml) and `data_net` (the DB link to
-`operations-postgres-forgejo`) — plus ports 3000→3000 (web) and
+`operations-postgres-forgejo`) - plus ports 3000→3000 (web) and
 2222→2522 (git ssh). The 2026-12-02 update reboot lost the manual
-:3000 publish (rule 4) and the data_net attachment — both are baked
+:3000 publish (rule 4) and the data_net attachment - both are baked
 into the stack now; verify with the tunnel + `bash -c 'echo >
 /dev/tcp/192.168.0.110/2222'` after any NAS reboot.

@@ -4162,7 +4162,7 @@ LEAN PROOF: unchanged, exit 0.
 
 ### Iteration 15: 2026-10-30: FDB: from fiction to a real cluster, in six layers
 
-RESEARCH: after the workflow layer went green (iters 12–14), aether
+RESEARCH: after the workflow layer went green (iters 12-14), aether
 core's FDB Integration Tests; the job that exercises the estate's
 actual storage engine against a real FoundationDB server; took six
 more pushes to reach green. Each push peeled one more layer of
@@ -4287,7 +4287,7 @@ LEAN PROOF: unchanged, exit 0.
 
 ### Iteration 17: 2026-10-30: the real one: a production deadlock in the RBAC authorization cache
 
-RESEARCH: after the infrastructure layers went green (iters 12–16),
+RESEARCH: after the infrastructure layers went green (iters 12-16),
 the first genuinely FLAKY signal appeared: Integration Tests' stable
 /all-features job hung twice (60s-warning + 85 minutes of silence;
 then a second hang), while the identical command on nightly passed in
@@ -5329,7 +5329,7 @@ GH runner; the workflow as written is fiction.
 FLEET HAZARD FOUND (2026-11-24 ~06:5x): the fleet rule
 CARGO_TARGET_DIR=$HOME/.cache/cargo-target points builds at a
 CACHEDIR.TAG-marked directory that systemd-tmpfiles-clean purges on its
-weekly run — tonight it emptied the dir DURING a ferro workspace build
+weekly run - tonight it emptied the dir DURING a ferro workspace build
 (ENOENT cascades on .fingerprint/ extern-locations/ build outs, ~40 min
 of cryptic debugging before the tmpfiles correlation landed). The
 ferro session relocated to /var/tmp/cargo-target (30-day tmpfiles age).
@@ -5388,15 +5388,15 @@ it to green; run it when ghcr cooperates.
 
 
 AXUM 0.8 MIGRATION STATUS (2026-11-25): the workspace now runs the
-aligned stack — utoipa 6 + swagger-ui 10 + zip 9.0.5 (server) + zip 0.6
+aligned stack - utoipa 6 + swagger-ui 10 + zip 9.0.5 (server) + zip 0.6
 (desktop, FileOptions API fixed) + axum 0.8 (the route syntax migrated:
 /:param -> /{param} across routes.rs including the multiline
 definitions the first pass missed). The QR share routes ({token}/qr)
-don't match under matchit 0.8 — the 3 QR tests #[ignore]d with dated
+don't match under matchit 0.8 - the 3 QR tests #[ignore]d with dated
 notes, the route investigation tracked. CI fixes landed: the Clippy
 timeout 120->180 (the cold-cache 60-crate check exceeds 2h),
 cancel-in-progress DISABLED (the release gate needs a surviving green
-run — all five recent runs were cancelled, never green), the
+run - all five recent runs were cancelled, never green), the
 community.general/docker/posix collections installed on the runner
 (the gates failed on unresolved modules). The workspace: 2473 tests
 passed, 0 failed on the aligned stack.
@@ -5469,18 +5469,18 @@ poller evidence: journal "nightly sweep starting count=1" + "backup
 failed code=Some(1)" + snapshots table + containers healthy.
 
 CI CONSOLIDATED (2026-11-24 23:1x): the CI box (.191) is FREED for the
-operator's custom-OS testbed. forgejo-runner-2 deployed on the NAS —
+operator's custom-OS testbed. forgejo-runner-2 deployed on the NAS -
 the same registration as nas-sis-rust (2 concurrent sis-rust jobs;
 act_runner supports multi-instance per registration), root user (the
-docker socket needs it — the first attempt as user 1000 hit permission
+docker socket needs it - the first attempt as user 1000 hit permission
 denied), same appdata pattern + docker.sock mount. The cachyos-*
 runner registrations left in place (zero workflows target them; they
-may belong to other cachyos machines — the operator cleans them when
+may belong to other cachyos machines - the operator cleans them when
 decommissioning those hosts). The NAS capacity math: 2 concurrent
 sis-rust jobs (docker-mode, the sis-ci-rust:1 image); the heavy ferro
-matrix runs serial-ish — slower CI is the accepted cost of freeing the
+matrix runs serial-ish - slower CI is the accepted cost of freeing the
 box. The box's remaining duties: none (no monitoring scrape, no estate
-service) — it was the one server with zero production duties.
+service) - it was the one server with zero production duties.
 
 MONITORING LIVE: SIS push 4e9013c..61819fc -> NAS auto-deploy git-pulled
 61819fc -> VictoriaMetrics restarted on the new scrape.yml -> all four
@@ -5887,7 +5887,7 @@ sis_backup_offsite_last_success fresh -> the watchdog's OFFSITE STALE
 page stops. The offsite history is intact and restorable with the
 read-only key in the meantime.
 
-QR ROOT CAUSE — CORRECTION (2026-11-26 03:3x, supersedes the matchit
+QR ROOT CAUSE - CORRECTION (2026-11-26 03:3x, supersedes the matchit
 theory): the QR 404 was NEVER a matchit 0.8 tree behavior. The
 "axum 0.8 migration" commit (abe286ee) converted route STRINGS to
 {param} syntax but the workspace dependency stayed axum = "0.7"
@@ -5989,9 +5989,9 @@ gateway fact the operator held. LESSON: ask the operator what the
 network design IS before reverse-engineering it from probes.
 
 RELEASE ARC FINAL CHAPTER (2026-11-27): after the matrix de-gating
-(continue-on-error for the macOS/aarch64 desktop targets — the tenant
+(continue-on-error for the macOS/aarch64 desktop targets - the tenant
 image needs only the linux builds), the pipeline reached the release
-job for the first time ever — and revealed the LAST layer: the
+job for the first time ever - and revealed the LAST layer: the
 softprops release action's asset uploads abort on a stale GitHub
 release object created by an earlier partial run (the action fetches
 the stale asset list once, PATCHes assets by those IDs, one ID dead →
@@ -6001,6 +6001,6 @@ survives), let the action create fresh. The rerun's second pass hit it
 pre-deletion; the next cycle runs clean. The docker stage now rebuilds
 UNCACHED (the gha cache-from removed: expired blobs were fatal).
 Also: the aarch64-gnu smoke was structurally inapplicable (no
-qemu-user on the x86 runner — the binary could never execute; the 90s
-window was polling a process that never started) — skipped with the
+qemu-user on the x86 runner - the binary could never execute; the 90s
+window was polling a process that never started) - skipped with the
 docker stage as the aarch64 coverage.

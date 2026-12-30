@@ -22,12 +22,19 @@ out of connections under load, one had a version mismatch with its data.
 ## Options
 
 1. **Keep per-stack instances** (status quo): isolation, one failure
+
    domain each, but ~6x idle overhead.
+
 2. **One shared cluster, per-app databases + roles**: one postgres
+
    container, schema-per-app; big RAM saving; single point of failure.
+
 3. **One shared cluster on `pgrust`** (the estate Postgres): dogfood the
+
    product at home; risk: pgrust maturity vs production data.
+
 4. **Hybrid**: shared cluster for the small apps (keycloak, taiga, rss),
+
    dedicated for forgejo (largest) and immich (extensions).
 
 ## Recommendation

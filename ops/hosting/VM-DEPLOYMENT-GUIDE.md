@@ -102,7 +102,7 @@ baked in via cloud-init instead (the `packages:` + `runcmd:` sections).
 | Gotcha | Detail |
 |---|---|
 | `qm create` arg errors on PVE 9.2 | Some flags (`--tags`, multi-part `--startup`) reject in one call - use stepwise `qm set` after create, verify with `qm config <vmid>` |
-| OVMF boot menu hang | Fresh efidisk0 = no BootOrder -> the VM sits at the UEFI menu forever. Either use SeaBIOS (default, boots fine) or send Enter via the QEMU monitor: `echo 'sendkey ret' | qm monitor <vmid>` |
+| OVMF boot menu hang | Fresh efidisk0 = no BootOrder -> the VM sits at the UEFI menu forever. Either use SeaBIOS (default, boots fine) or send Enter via the QEMU monitor: `echo 'sendkey ret' \| qm monitor <vmid>` |
 | jammy+ cloud images are UEFI-only | SeaBIOS says "not a bootable disk" - use OVMF for 22.04/24.04 images, SeaBIOS is fine for 18.04/16.04 |
 | `--efidisk0 local-zfs:1,efitype=4m` | Required when using OVMF; creates the 1M vars disk |
 | iothread warning | `iothread=1` needs `virtio-scsi-single` controller - the warning is cosmetic |
@@ -142,7 +142,7 @@ Free VMIDs: **140+** (100-139 are used or reserved; 9000-9003 are templates).
 ```bash
 cd ~/dev/src/github.com/WyattAu/SimpleInfrastructureStack/terraform/hosting
 eval "$(ssh-agent -s)"; ssh-add ~/.config/opencode/keys/hosting01-deploy-ed25519
-export TF_VAR_pve_endpoint="https://192.168.0.120:8006/"
+export TF_VAR_pve_endpoint="<https://192.168.0.120:8006/">
 export TF_VAR_pve_api_token="$(cat ~/.config/opencode/keys/pve-hosting01-terraform)"
 export TF_VAR_datastore_id="local-zfs"
 export TF_VAR_docker01_memory_mib=20480
@@ -191,11 +191,16 @@ direction, add the interface pair to the same zone first.
 ## 6. Storage notes
 
 - `local-zfs` = rpool on the R730 (3.2 TB, ONLINE, 1% used) - fast, local,
+
   snapshot-capable. `qm resize <vmid> scsi0 <size>` grows the zvol; the
   guest's growpart expands the fs at next boot.
+
 - The zfs-snap.timer on hosting01 snapshots hourly (48 hourly + 14 daily
+
   retained) - VM disks are covered automatically.
+
 - TrueNAS (`pool_HDD_x2` 3.2 TB mirror, DEGRADED->cleared) is a separate
+
   box - its docker data-root is `/mnt/.ix-apps/docker` and its daemon
   restart needs one clean restart to rebind publishes (see AUDIT §F1).
 
@@ -238,13 +243,19 @@ certainly NOT built by Path A from template 9001 as claimed in §3, and the
 (9000/9001 carry no OVMF config at all).
 
 Errata found:
+
 1. §1 "Free VMIDs: 140+" is stale - VM 140 is now `calib-vm` (static
+
    192.168.0.180). Free from **141+** as of 2026-11-28.
+
 2. §3 Path A does not produce a booting VM with template 9001. Template
+
    9001 needs a rebuild (re-import a fresh jammy cloud image and boot-test
    the template before re-templating) - or point Path A at 9000 (untested
    at audit time).
+
 3. §3d's UEFI row and the OVMF remedy do not repair template 9001; do not
+
    burn time on firmware permutations before screenshotting the console
    (`echo 'screendump /tmp/x.ppm' | qm monitor <vmid>` did not work via the
    HMP pipe - use the noVNC console in the web UI).
@@ -263,9 +274,12 @@ by hand and is the one to clone:
 - Ubuntu 24.04 cloudimg (Oct 2026 build), virtio-scsi root on local-zfs
 - qemu-guest-agent installed, enabled
 - grub: `net.ifnames=0 biosdevname=0` + serial console -> NIC is `eth0`,
+
   matching PVE's generated network-configs
+
 - wyatt + the estate deploy key, sudo NOPASSWD, docker group
 - clones: `qm clone 9004 <vmid> --full 1` - then resize the disk
+
   (`qm resize <vmid> scsi0 32G`) - the template inherits the cloudimg's
   3.5G disk. First netplan inside clones uses a glob match (`e*`),
   so any interface naming works.

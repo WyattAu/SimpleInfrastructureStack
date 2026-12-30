@@ -122,7 +122,7 @@ Database containers require initialization logic (initdb, user creation, locale 
 #### node-exporter
 
 - **Base:** scratch | **Ports:** 9100 | **USER:** 65532
-- **Changes:** Convert healthcheck from `CMD-SHELL wget ...` to `CMD ["wget", "-qO-", "http://127.0.0.1:9100/metrics"]` or remove.
+- **Changes:** Convert healthcheck from `CMD-SHELL wget ...` to `CMD ["wget", "-qO-", "<http://127.0.0.1:9100/metrics">]` or remove.
 - **Risk:** Low. Binary is identical.
 
 #### oauth2-proxy
@@ -348,18 +348,18 @@ The newer build workflows (`build-on-push.yml`, `build-nightly.yml`, `build-on-d
 
 ### Medium Term (fixable BLOCKED images)
 
-4. **alertmanager** -- rewrite entrypoint.sh as a binary or use env-based config (no templating needed if config is static).
-5. **redis** -- replace with valkey (Evergreen valkey image works).
-6. **blackbox-exporter** -- fix config mount path.
-7. **cloudflare-warrior** -- verify download URL and version.
+1. **alertmanager** -- rewrite entrypoint.sh as a binary or use env-based config (no templating needed if config is static).
+2. **redis** -- replace with valkey (Evergreen valkey image works).
+3. **blackbox-exporter** -- fix config mount path.
+4. **cloudflare-warrior** -- verify download URL and version.
 
 ### Long Term (require Evergreen contributions)
 
-8. **postgres** -- contribute init scripts (initdb, user creation, locale) to the Evergreen postgres Dockerfile.
-9. **keycloak** -- add JRE to the wolfi base.
-10. **Python apps** (synapse, paperless-ngx, taiga-backend) -- build C extensions in wolfi stage or switch to Debian final stage.
-11. **Skeleton images** (uptime-kuma, freshrss, mariadb, collabora, rabbitmq, akaunting, calibre-web) -- contribute full application packaging.
-12. **homepage** -- copy full upstream filesystem, not just `/app`.
+1. **postgres** -- contribute init scripts (initdb, user creation, locale) to the Evergreen postgres Dockerfile.
+2. **keycloak** -- add JRE to the wolfi base.
+3. **Python apps** (synapse, paperless-ngx, taiga-backend) -- build C extensions in wolfi stage or switch to Debian final stage.
+4. **Skeleton images** (uptime-kuma, freshrss, mariadb, collabora, rabbitmq, akaunting, calibre-web) -- contribute full application packaging.
+5. **homepage** -- copy full upstream filesystem, not just `/app`.
 
 ### Not Recommended for Migration
 

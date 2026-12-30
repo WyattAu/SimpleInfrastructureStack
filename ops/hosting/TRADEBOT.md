@@ -50,43 +50,58 @@ Check versions live: `ssh wyatt@192.168.0.113 "docker --version; docker compose 
 ## Setup checklist (in order)
 
 1. **Keys** - create one API key per venue on the guest, in the key slot:
-   ```
+
+   ```bash
    ssh wyatt@192.168.0.113
    nano ~/keys/<venue>.env      # mode 0600; COMPOSE can env_file: it
+
    ```
+
    Key hygiene (non-negotiable):
+
    - **Trade-only scopes.** Withdrawals disabled at the venue.
    - **IP-lock** the key to your egress IP if the venue supports it.
    - One key per venue, one per purpose - no shared god-keys.
    - Nothing key-shaped goes into SIS, compose files, logs, or chat.
 
 2. **Dry-run first** - run the bot in paper mode for at least a few days.
+
    Verify entries/exits/sizing against what you expect before real orders.
 
 3. **Limits before live** - hard spend cap per order, max daily loss (kill
+
    switch), and a way to flatten positions manually without the bot.
 
 4. **Stack layout** - keep the bot self-contained on the guest:
-   ```
+
+   ```text
    ~/bot/
    ├── docker-compose.yml     # image, restart: unless-stopped
    ├── .env                   # non-secret config
    └── (volumes under ~/bot/data/)
+
    ```
+
    Do **not** commit this stack to SIS (public). Private repo or
    guest-local only.
 
 5. **Watch it** - `docker compose logs -f` on the guest; optionally expose
+
    metrics later (a read-only metrics port bound to the LAN).
 
 ## What's deliberately NOT done (your calls)
 
 - **DHCP reservation** for `192.168.0.113` - router-side, when convenient.
 - **Venue + strategy** - bring your own; provision stopped at a clean,
+
   docker-ready, firewalled guest.
+
 - **Live execution** - the risk review requires dry-run + human review of
+
   the first cycle before real orders. That's the sequence this doc assumes.
+
 - **Backups** - the tenant backup sweep does NOT cover this VM. If you want
+
   the bot's state snapshotted, say so and it gets added deliberately.
 
 ## Provisioning reference (how this VM was built)
@@ -97,10 +112,11 @@ bash ops/hosting/deploy-cloudinit.sh 192.168.0.120
 
 # terraform (from SIS root)
 cd terraform/hosting
-export TF_VAR_pve_endpoint="https://192.168.0.120:8006/"
+export TF_VAR_pve_endpoint="<https://192.168.0.120:8006/">
 export TF_VAR_pve_api_token="$(cat ~/.config/opencode/keys/pve-hosting01-terraform)"
 export TF_VAR_datastore_id="local-zfs"
 terraform apply -input=false -auto-approve   # plan showed 1 to add, 0 touched
+
 ```
 
 Rebuild from scratch: `terraform apply -replace=proxmox_virtual_environment_vm.tradebot`.

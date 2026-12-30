@@ -88,7 +88,7 @@ Cloudflare Tunnel ──► deploy.wyattau.com ──► infra-webhook:9001
 ```bash
 # Empty body deploy (triggers latest main)
 curl -s -o /dev/null -w "%{http_code}" -X POST \
-  "https://deploy.wyattau.com/hooks/deploy" \
+  "<https://deploy.wyattau.com/hooks/deploy"> \
   -H "X-Hub-Signature-256: sha256=$(echo -n '' | openssl dgst -sha256 -hmac '<WEBHOOK_SECRET>' | awk '{print $2}')"
 ```
 
@@ -109,7 +109,7 @@ ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 "sudo docker ps --format 't
 ```bash
 # From inside any backend_net container (e.g., operations-forgejo)
 sudo docker exec operations-forgejo curl -s \
-  'http://monitoring-victoriametrics:8428/api/v1/query?query=ALERTS%7Balertstate%3D%22firing%22%7D'
+  '<http://monitoring-victoriametrics:8428/api/v1/query?query=ALERTS%7Balertstate%3D%22firing%22%7D'>
 ```
 
 ### Decrypt Secrets Locally
@@ -359,7 +359,7 @@ ssh -i ~/.ssh/id_ed25519 truenas_admin@192.168.0.110 \
   "cd /mnt/pool_HDD_x2/infra/stacks && git reset --hard <SHA>"
 
 # Trigger deploy
-curl -s -o /dev/null -w "%{http_code}" -X POST "https://deploy.wyattau.com/hooks/deploy" \
+curl -s -o /dev/null -w "%{http_code}" -X POST "<https://deploy.wyattau.com/hooks/deploy"> \
   -H "X-Hub-Signature-256: sha256=$(echo -n '' | openssl dgst -sha256 -hmac '<WEBHOOK_SECRET>' | awk '{print $2}')"
 ```
 
@@ -412,14 +412,14 @@ sudo docker exec infra-webhook bash /opt/webhook/deploy.sh
 
 ```bash
 # Check health
-sudo docker exec monitoring-victoriametrics wget -qO- http://127.0.0.1:8428/health
+sudo docker exec monitoring-victoriametrics wget -qO- <http://127.0.0.1:8428/health>
 
 # Check scrape targets
-sudo docker exec monitoring-victoriametrics wget -qO- 'http://127.0.0.1:8428/api/v1/targets' | python3 -m json.tool
+sudo docker exec monitoring-victoriametrics wget -qO- '<http://127.0.0.1:8428/api/v1/targets'> | python3 -m json.tool
 
 # Query metrics
 sudo docker exec operations-forgejo curl -s \
-  'http://monitoring-victoriametrics:8428/api/v1/query?query=up'
+  '<http://monitoring-victoriametrics:8428/api/v1/query?query=up'>
 
 # Restart
 sudo docker restart monitoring-victoriametrics
@@ -429,11 +429,11 @@ sudo docker restart monitoring-victoriametrics
 
 ```bash
 # Check health
-sudo docker exec monitoring-victorialogs wget -qO- http://127.0.0.1:9428/health
+sudo docker exec monitoring-victorialogs wget -qO- <http://127.0.0.1:9428/health>
 
 # Check log ingestion (recent logs)
 sudo docker exec operations-forgejo curl -s \
-  'http://monitoring-victorialogs:9428/select/logsql/query' \
+  '<http://monitoring-victorialogs:9428/select/logsql/query'> \
   -d 'query=_time:5m'
 
 # Restart
@@ -444,10 +444,10 @@ sudo docker restart monitoring-victorialogs
 
 ```bash
 # Check health
-sudo docker exec monitoring-vmalert wget -qO- http://127.0.0.1:8880/health
+sudo docker exec monitoring-vmalert wget -qO- <http://127.0.0.1:8880/health>
 
 # Check loaded alert rules
-sudo docker exec monitoring-vmalert wget -qO- 'http://127.0.0.1:8880/api/v1/rules'
+sudo docker exec monitoring-vmalert wget -qO- '<http://127.0.0.1:8880/api/v1/rules'>
 
 # Restart
 sudo docker restart monitoring-vmalert

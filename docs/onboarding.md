@@ -42,11 +42,11 @@ ssh truenas_admin@192.168.0.110 "sudo docker ps --format 'table {{.Names}}\t{{.S
 
 # Alert status
 docker exec operations-forgejo curl -s \
-  'http://monitoring-victoriametrics:8428/api/v1/query?query=ALERTS%7Balertstate%3D%22firing%22%7D'
+  '<http://monitoring-victoriametrics:8428/api/v1/query?query=ALERTS%7Balertstate%3D%22firing%22%7D'>
 
 # Logs
 docker exec operations-forgejo curl -s \
-  'http://monitoring-victorialogs:9428/select/logsql/query' \
+  '<http://monitoring-victorialogs:9428/select/logsql/query'> \
   -d 'query=_time:30m'
 ```
 

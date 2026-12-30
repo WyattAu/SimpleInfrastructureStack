@@ -116,17 +116,23 @@ initial, 2026-05-14 follow-up). The audits covered: 20 Docker Compose stacks,
 ### Follow-Up Audit (2026-05-14)
 
 - [x] Fix pids_limit placement in all 20 compose files (deploy.resources.limits.pids
+
   per Compose Specification; old placement rejected by Docker Compose v5)
+
 - [x] Fix shellcheck SC2155 in tf.sh (declare and assign separately)
 - [x] Fix shellcheck SC3040 in backup scripts (pipefail requires bash, not POSIX sh)
 - [x] Fix shellcheck SC2034/SC2046 in run-restore-test.sh (unused var, word splitting)
 - [x] Fix terraform fmt in cloudflare.tf and keycloak.tf
 - [x] Update OPA policy to check deploy.resources.limits.pids
 - [x] Fix documentation: stack counts (20), container counts (74), network architecture
+
   (3-tier), CrowdSec mode (detection + active blocking), DR runbook tunnel name,
   DR runbook recovery loops (all 20 stacks), DR runbook systemctl reference
+
 - [x] Add 4 missing stacks to service inventory (security, webhook, books,
+
   project-management)
+
 - [x] Expand CI pipeline documentation in README
 
 ---
@@ -275,24 +281,31 @@ Procedure in `docs/disaster-recovery-runbook.md` Scenario 4.
 
 ```text
 2026-Q2 (Done)   All roadmap phases implemented
+
                   - Production hardening, observability, security, CI,
+
                     scalability, crash-loop fixes, server reconciliation
+
                   - 65 containers compose-managed, zero drift
                   - ~3 GiB available memory for new services
 
 2026-Q3           Operational maintenance
+
                    - Quarterly DR drill (6.1)
                   - Terraform backend migration (operator choice) (2.1)
                   - Container image signing re-evaluation (3.2)
 
 2026-Q4           Infrastructure assessment
+
                   - Multi-node evaluation if scaling needed (5.1)
                   - Keycloak healthcheck optimization
 
 2027+             Continuous improvement
+
                   - Annual secret rotation (6.2)
                   - Annual age key rotation test (6.3)
                   - Evaluate Kubernetes if needed
+
 ```
 
 ---
@@ -335,9 +348,14 @@ These issues existed before the audit and are tracked for future resolution:
 - [x] Add cloudflared tunnel metrics scrape job (host.docker.internal:4788)
 - [x] Add `CloudflaredTunnelDegraded` alert rule
 - [x] Investigated Immich, Immich-ML, OAuth2-Proxy metrics: none support
+
   Prometheus format in current versions (removed non-functional scrape jobs)
+
 - [x] Fix Evergreen pre-push gate: cargo audit `--manifest-path` flag
+
   not supported in v0.22.1, replaced with `cd evergreenctl && cargo audit`
+
 - [x] Fix 12 pre-existing MD031 markdownlint errors in Evergreen `.specs/`
 - [x] Add Evergreen docs: dockerfile-bugs-found.md, sis-deployment-lessons.md,
+
   metrics endpoint standard (Section 16)

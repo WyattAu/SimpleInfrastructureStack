@@ -14,9 +14,13 @@ Pattern: the `content-hash-cache-pattern` skill (SHA-256 of the inputs,
 path-independent cache key).
 
 - Key = hash(git tree of the crate + lockfile + toolchain version + gate
+
   command). Value = verdict + log pointer.
+
 - Store: `.ecc/gate-cache/<key>.json` in the repo (or the Forgejo runner
+
   cache volume `runner-cache` on the NAS).
+
 - Hit = skip execution, attach the cached log to the job.
 - Invalidation is automatic: any input change changes the key.
 
@@ -52,5 +56,7 @@ the default in rust-kit's workflow.
 ## Success criteria
 
 - Median CI wall-clock down 40%+ with identical pass/fail verdicts on a
+
   replay of the last 50 runs.
+
 - Cache hit rate visible in job summaries.

@@ -23,20 +23,20 @@ the node's first two purchases, ahead of any second production node.
 
 ### Full capability inventory (Redfish + OS sweep, 2026-12-09)
 
-Deep sweep after the surprise C-Media audio card discovery — every
+Deep sweep after the surprise C-Media audio card discovery - every
 component enumerated, upgrade levers measured.
 
 | Component | Measured 2026-12-09 |
 | --- | --- |
 | Chassis | R730 8×2.5" SAS3 backplane, SKU `8Q00JP2`, serial `CNWS30081V00RS` |
-| Firmware | BIOS **2.7.1 (stale — latest line 2.20.x, ~8 yr of fixes)** · iDRAC8 fw 2.86.86.86 (current-ish) · PERC H730 Mini fw 25.5.9 (current) |
+| Firmware | BIOS **2.7.1 (stale - latest line 2.20.x, ~8 yr of fixes)** · iDRAC8 fw 2.86.86.86 (current-ish) · PERC H730 Mini fw 25.5.9 (current) |
 | CPU | 2× Xeon E5-2620 v4 (Broadwell-EP, 8c/2.1 GHz, 16c/32t total, 2 NUMA). VT-x/VT-d **proven** (GPU passthrough ran for months) |
-| RAM | 40 GiB DDR4-2133 across 4 DIMMs — **20 of 24 slots empty**. Ceiling 768 GB RDIMM (1.5 TB LRDIMM) |
-| Disks | 8 bays: **6× 1.2 TB SAS HDD + 1× 1 TB SAS** in single-drive RAID-0 VDs (`sda`-`sdg`, ZFS owns redundancy — H730 cannot do true passthrough) + **1× 1.2 TB unconfigured spare**. NO SSD, NO NVMe anywhere |
+| RAM | 40 GiB DDR4-2133 across 4 DIMMs - **20 of 24 slots empty**. Ceiling 768 GB RDIMM (1.5 TB LRDIMM) |
+| Disks | 8 bays: **6× 1.2 TB SAS HDD + 1× 1 TB SAS** in single-drive RAID-0 VDs (`sda`-`sdg`, ZFS owns redundancy - H730 cannot do true passthrough) + **1× 1.2 TB unconfigured spare**. NO SSD, NO NVMe anywhere |
 | Volumes | rpool (PVE root+data) = ZFS mirrors over the 6× 1.2 TB |
-| Network | **4× 1 GbE** Broadcom BCM5720 LOM only — no 10 G anywhere |
+| Network | **4× 1 GbE** Broadcom BCM5720 LOM only - no 10 G anywhere |
 | Slots | K2 GPU pull (Dec 9) freed **2 full-height slots**. Occupied: PERC Mini (board-level), C-Media Xonar DGX audio (kept, operator decision) behind a Renesas SH7758 PCIe-switch card, Matrox G200eR2 (onboard iVGA). Exact free-slot count confirmed visually at next lid-open |
-| Power | 2× 750 W redundant Delta; **draw 145 W** (was ~200 W with the K2s), cap 1792 W — ~600 W free headroom |
+| Power | 2× 750 W redundant Delta; **draw 145 W** (was ~200 W with the K2s), cap 1792 W - ~600 W free headroom |
 | Noise/cooling | ~4,900 RPM all fans (quiet) via `fan-temp-ctl` controller + thermal fail-safes; iDRAC automatic now viable (no third-party cards except the audio card) |
 
 **Capability levers, priced with live listings (2026-12-09):**
@@ -47,10 +47,10 @@ component enumerated, upgrade levers measured.
 2. **SSD tier** (Micron 5300 PRO, works on the SAS3 backplane): 960 GB
    $130-180 used, 1.92 TB $285, 3.84 TB $489, 7.68 TB $1,110. A 2× 960 GB
    tier ≈ $260-360.
-3. **10 GbE** (Intel X520-DA2, dual SFP+): **€21-46 used** — effectively
+3. **10 GbE** (Intel X520-DA2, dual SFP+): **€21-46 used** - effectively
    disposable; fits a freed slot.
 4. **BIOS update**: free (time only); needs a runbook window.
-5. **GPU — operator direction: 4× V100 with NVLink.** PHYSICS VERDICT: not
+5. **GPU - operator direction: 4× V100 with NVLink.** PHYSICS VERDICT: not
    possible in the R730. V100 NVLink exists only on **SXM2 baseboards**
    (PCIe V100 cards have no NVLink connector); the R730 has no SXM2
    socket, no aux GPU power for more than ~2 cards, and cannot cool
@@ -59,15 +59,15 @@ component enumerated, upgrade levers measured.
    complete-system prices: 4× V100 **16 GB** (64 GB VRAM) **$4,190-7,400**;
    4× V100 **32 GB** (128 GB VRAM) **$16,350-19,029**; DIY = C4140 SXM2
    barebone ~$3,600 + 4× 32 GB modules ~$700-850 ea + 128 GB RAM ~$720
-   ≈ **$8-9k**. The C4140 complements the R730 (2 storage bays only —
+   ≈ **$8-9k**. The C4140 complements the R730 (2 storage bays only -
    the R730 stays the storage/tenant node). Note: Volta is dropped from
-   CUDA 13 — stack freezes at CUDA 12 (vLLM/llama.cpp/1Cat-vLLM forks
+   CUDA 13 - stack freezes at CUDA 12 (vLLM/llama.cpp/1Cat-vLLM forks
    still support it; Qwen-27B-FP8 ≈ 65 tok/s on 4× 16 GB).
 
 Legacy/quirks: the audio card hangs behind a Renesas SH7758 PCIe switch
-(secondary PCI domain 0x83) — cosmetic, works fine. The iDRAC8's Redfish
+(secondary PCI domain 0x83) - cosmetic, works fine. The iDRAC8's Redfish
 account-mutation endpoint is broken on this firmware (password changes
-are UI-only — see AUDIT 2026-12-05); SSH auth to the iDRAC also rejects
+are UI-only - see AUDIT 2026-12-05); SSH auth to the iDRAC also rejects
 valid credentials (web path works). Boot mode UEFI, rpool on the
 mirrors.
 
@@ -77,7 +77,7 @@ mirrors.
 | --- | --- | --- |
 | **NAS** `truenas-1` (TrueNAS, 4c/15 GiB) | storage, control plane, monitoring, backup target | Forgejo + EIR registry, Keycloak, VictoriaMetrics stack, Traefik estate edge, personal apps, ZFS datasets, `zfs send` replication target |
 | **hosting01** (R730 `8Q00JP2`, 16c/32t, 40 GiB) | revenue compute + staging | PVE 9.x → docker01 VM (12 vCPU / 20 GiB: tenants + Caddy edge + cloudflared), docker02 VM (4 vCPU / 6 GiB: staging); storage 3× ZFS mirrors over 6× 1.2 TB SAS + spare |
-| **CI box** (CachyOS, `192.168.1.191`) | **freed 2026-11-24 — custom-OS testbed** | runners consolidated onto the NAS: `forgejo-runner-2` clones the `nas-sis-rust` registration (2 concurrent sis-rust jobs, root user for the docker socket). The box is now the operator's custom-OS testbed (QEMU/bare metal). The cachyos-* runner registrations (2 idle) were left in Forgejo — they hosted no workflow files; clean them if their hosts are decommissioned |
+| **CI box** (CachyOS, `192.168.1.191`) | **freed 2026-11-24 - custom-OS testbed** | runners consolidated onto the NAS: `forgejo-runner-2` clones the `nas-sis-rust` registration (2 concurrent sis-rust jobs, root user for the docker socket). The box is now the operator's custom-OS testbed (QEMU/bare metal). The cachyos-* runner registrations (2 idle) were left in Forgejo - they hosted no workflow files; clean them if their hosts are decommissioned |
 | Cloudflare | split DNS | `wyattau.com` → NAS tunnel; tenant domains → hosting01 tunnel |
 
 Monitoring moved NAS-side permanently: docker01's platform overhead
@@ -903,7 +903,7 @@ diff on next deploy instead of silently diverging.
 
 - Install PVE 9.x onto the intended root SSD pair as **ZFS RAID1**
   (R730: SATA SSDs  -  no NVMe on this chassis)
-  (installer: "ZFS (RAID1)", 4–8GB ARC max will be tuned later)
+  (installer: "ZFS (RAID1)", 4-8GB ARC max will be tuned later)
 - Hostname: `hosting01` (matches `pve_node` default in Terraform)
 - Static IP on the business LAN, e.g. `192.168.0.120/24`, gateway = router
 - Post-install:

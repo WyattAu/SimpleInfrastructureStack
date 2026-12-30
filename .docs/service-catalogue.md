@@ -75,8 +75,8 @@ Also: Amex/international 3.1% + 25p, Klarna 4.99% + 30p, POS Pro £69/mo per
 location.
 
 **Why this matters:** Shopify's per-transaction fee is the reason a £5,000/month
-business pays roughly £100–125/month in Basic before card interchange, rising
-with every sale. On Advanced, the platform fee alone is £259–344/month. That is
+business pays roughly £100-125/month in Basic before card interchange, rising
+with every sale. On Advanced, the platform fee alone is £259-344/month. That is
 the wedge for a self-hosted storefront: **a flat £20/month instead of a
 percentage that grows with success.**
 
@@ -84,7 +84,7 @@ percentage that grows with success.**
 pilot. Cart, payments, tax and PCI compliance are a different problem from
 hosting, and the card fees you pay your payment provider remain either way. The
 defensible version of this pitch is *"your application server costs £20/month
-instead of 2–6% of turnover"*; not *"we process your card payments for free."*
+instead of 2-6% of turnover"*; not *"we process your card payments for free."*
 
 ### Storage and documents (the per-seat story)
 
@@ -145,8 +145,8 @@ colo/power/bandwidth, 25 paying tenants at an average £12/month.
 realistic levers:
 
 - **Price.** £12/month is priced for a hobby market. A business replacing
-  £118/month of Dropbox will accept £40–60/month. Pilot at £12 to win three
-  logos, then re-price at £30–40 once there are reference customers.
+  £118/month of Dropbox will accept £40-60/month. Pilot at £12 to win three
+  logos, then re-price at £30-40 once there are reference customers.
 - **Density.** The `documents` template caps at 2GB RAM per tenant. Measured
   headroom supports more tenants per host than the pessimistic table in
   `ops/tenants/README.md` suggests.
@@ -188,8 +188,8 @@ the provider. Two real options exist:
    enterprise-tier (~£1k+/yr for the tiers covering our five variants).
    Selling implication: FIPS becomes a **premium add-on** only if a
    customer segment requires it (UK healthcare/finance/public-sector
-   procurement asks for CSTA-certified crypto). At pilot pricing (£10–25)
-   the subscription cannot be absorbed; it would need ~40–80 extra
+   procurement asks for CSTA-certified crypto). At pilot pricing (£10-25)
+   the subscription cannot be absorbed; it would need ~40-80 extra
    tenants per host or a dedicated FIPS tier at £60+/mo.
 2. **openssl-hardened relabel** (free): Wolfi ships `openssl-hardened-*`
    (hardening flags, no certification). Honest and free, but it is NOT

@@ -66,7 +66,7 @@ sudo docker compose -f stacks/monitoring/docker-compose.yml up -d
 # ... repeat for affected stacks
 
 # Or trigger a full redeploy via webhook
-curl -X POST https://deploy.wyattau.com/hooks/deploy \
+curl -X POST <https://deploy.wyattau.com/hooks/deploy> \
   -H "X-Hub-Signature-256: <hmac>" \
   -d '{}'
 ```
@@ -137,21 +137,21 @@ restic -r b2:<bucket-name>:repo restore latest --target /tmp/restore
 # Install Docker Compose v2
 sudo mkdir -p /mnt/pool_HDD_x2/infra/bin
 curl -sLo /tmp/docker-compose \
-  https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64
+  <https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64>
 sudo chmod +x /tmp/docker-compose
 sudo mv /tmp/docker-compose /mnt/pool_HDD_x2/infra/bin/docker-compose
 
 # Install Terraform
 curl -sLo /tmp/terraform.zip \
-  https://releases.hashicorp.com/terraform/1.10.5/terraform_1.10.5_linux_amd64.zip
+  <https://releases.hashicorp.com/terraform/1.10.5/terraform_1.10.5_linux_amd64.zip>
 sudo unzip -o /tmp/terraform.zip -d /mnt/pool_HDD_x2/infra/bin/
 
 # Install Ansible
 sudo apt-get update && sudo apt-get install -y ansible
 
 # Install SOPS + age
-curl -sLo /usr/local/bin/sops https://github.com/getsops/sops/releases/download/v3.9.0/sops-v3.9.0.linux.amd64
-curl -sLo /usr/local/bin/age-keygen https://dl.filippo.io/age/latest?for=linux/amd64
+curl -sLo /usr/local/bin/sops <https://github.com/getsops/sops/releases/download/v3.9.0/sops-v3.9.0.linux.amd64>
+curl -sLo /usr/local/bin/age-keygen <https://dl.filippo.io/age/latest?for=linux/amd64>
 sudo chmod +x /usr/local/bin/sops /usr/local/bin/age-keygen
 ```
 
@@ -252,9 +252,9 @@ rm -rf .secrets.tmp/*
 docker ps --format "table {{.Names}}\t{{.Status}}"
 
 # Check critical services
-curl -sf https://auth.wyattau.com/realms/company-realm && echo "Keycloak: OK"
-curl -sf https://forgejo.wyattau.com/ && echo "Forgejo: OK"
-curl -sf https://grafana.wyattau.com/api/health && echo "Grafana: OK"
+curl -sf <https://auth.wyattau.com/realms/company-realm> && echo "Keycloak: OK"
+curl -sf <https://forgejo.wyattau.com/> && echo "Forgejo: OK"
+curl -sf <https://grafana.wyattau.com/api/health> && echo "Grafana: OK"
 ```
 
 ### Phase 9: Restore Terraform State (5 min)
@@ -363,7 +363,9 @@ To verify the recovery key works before an actual emergency:
 
 1. Ensure the current `.sops.yaml` has both `*admin_age` and `*recovery_age` recipients
 2. Verify decryption works with the admin key:
+
    `sops -d secrets/proxy.env.encrypted > /dev/null 2>&1 && echo "Admin key: OK"`
+
 3. Simulate admin key loss by temporarily removing it from `.sops.yaml`:
    - Comment out the `&admin_age` line and its reference in `key_groups`
    - Run `sops -d secrets/proxy.env.encrypted > /dev/null 2>&1` -- this MUST fail

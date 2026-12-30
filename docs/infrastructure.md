@@ -400,13 +400,17 @@ documents -> vpn -> updater -> webhook -> books -> project-management
 ## Secrets Management
 
 - **20 SOPS-encrypted files** in `secrets/` (one per stack + backup):
+
   security, iam, accounting, collaboration, backup, monitoring, proxy, storage, utility,
   operations, documents, photos, rss, updater, vpn, vaultwarden, tunnel, webhook, books, project-management
+
 - **Encryption:** age (single key)
 - **Public key:** `age13kqew6kglat9hlswcstcxpdtvfh8v7pckr0wt3qvqkn7u2cj3e6qnm03uc`
 - **Config:** `.sops.yaml`; matches `^secrets/.*\.env\.encrypted$`
 - **Decryption:** During deploy, decrypted to `.secrets.tmp/*.env`, converted to YAML,
+
   loaded as Ansible variables, then wiped in `post_tasks`
+
 - **`.forgejo_token`:** Committed to git (non-sensitive admin API token for Terraform)
 
 ---
@@ -416,7 +420,7 @@ documents -> vpn -> updater -> webhook -> books -> project-management
 ### Trigger a Deploy
 
 ```bash
-curl -X POST https://deploy.wyattau.com/hooks/deploy \
+curl -X POST <https://deploy.wyattau.com/hooks/deploy> \
   -H "X-Hub-Signature-256: sha256=<hmac>" \
   -H "Content-Type: application/json" \
   -d '{}'
@@ -453,7 +457,7 @@ git push
 
 1. Add rule to `stacks/monitoring/prometheus/alert_rules.yml` under appropriate group
 2. Optionally add recording rule to `stacks/monitoring/prometheus/recording_rules.yml`
-3. Test syntax: `docker exec monitoring-vmalert wget -qO- 'http://localhost:8880/api/v1/rules' | head`
+3. Test syntax: `docker exec monitoring-vmalert wget -qO- '<http://localhost:8880/api/v1/rules'> | head`
 4. Commit and push (vmalert picks up changes on next restart)
 
 ### Restore from Backup

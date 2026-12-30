@@ -172,8 +172,8 @@ Security policies in `policies/docker-compose/security.rego` enforce:
 
 Alerts route to ntfy.sh topics:
 
-- **Warning**: `https://ntfy.sh/<redacted-topic>`
-- **Critical**: `https://ntfy.sh/<redacted-topic>-critical`
+- **Warning**: `<https://ntfy.sh/<redacted-topic>>`
+- **Critical**: `<https://ntfy.sh/<redacted-topic>>-critical`
 
 ## Backups
 

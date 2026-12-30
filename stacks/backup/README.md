@@ -65,7 +65,7 @@ Decrypt, edit, and re-encrypt the backup secrets:
 sops -d --input-type dotenv --output-type dotenv secrets/backup.env.encrypted > /tmp/backup.decrypted
 
 # Edit: add these 3 lines:
-# OFFSITE_REPO=s3:https://s3.us-west-004.backblazeb2.com/sis-infra-backup/repo
+# OFFSITE_REPO=s3:<https://s3.us-west-004.backblazeb2.com/sis-infra-backup/repo>
 # OFFSITE_AWS_KEY=<your-keyId>
 # OFFSITE_AWS_SECRET=<your-applicationKey>
 

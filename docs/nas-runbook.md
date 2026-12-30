@@ -14,7 +14,7 @@ If ping answers but SSH says "Permission denied", the key or the user changed du
 ## Health checks, in order
 
 1. **Host**: ping + SSH (above).
-2. **Forgejo**: `curl -s http://192.168.0.110:3000/ | head -c 200`
+2. **Forgejo**: `curl -s <http://192.168.0.110:3000/> | head -c 200`
    - a normal Forgejo page: the instance is configured;
    - `<title>Installation - Forgejo` means the config/database is NOT in place (a migration in progress). Nothing can be pushed; do not push, do not recreate repos.
 3. **Pool**: on the NAS, `zfs list` and `df -h`. Treat 80% as the alert line, 95% as the danger line (ZFS slop hides the last few percents).
@@ -52,12 +52,17 @@ on the host, mounted as `/data` in the container. The monitoring stack is
 node-exporter, cadvisor).
 
 - `archive_cleanup` is ENABLED in the forgejo app.ini (`@midnight`, 720h
+
   retention), so the repo-archive cache that once filled the pool is bounded.
+
 - node-exporter excludes `/data` by configuration, so the forge data disk is
+
   measured by a textfile metric instead: `ops/monitoring/forge-data-metric.sh`
   (installed at `~/bin` on services01, cron every 10 minutes) writes
   `forge_data_disk_used_ratio` and `forge_data_disk_avail_bytes` into
   `/opt/stacks/monitoring/textfile-collector/forge_data.prom`.
+
 - vmalert rule `ForgeDataDiskUsage` fires above 80% (`alert_rules.yml`).
 - Gotcha: replacing a bind-mounted file (e.g. `install`) leaves the container
+
   on the old inode; write in place (`cat > file`) or restart the container.

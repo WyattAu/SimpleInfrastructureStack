@@ -50,6 +50,7 @@ incus launch win11 --vm \
 
 # Verify network assignment
 incus list win11
+
 ```
 
 Confirm the VM gets IP 10.136.57.35 on the Incus bridge.
@@ -68,6 +69,7 @@ Open PowerShell as Administrator:
 
 ```powershell
 Install-WindowsFeature -Name Containers -Restart
+
 ```
 
 Reboot when prompted.
@@ -76,7 +78,7 @@ Reboot when prompted.
 
 ```powershell
 # Download Docker CE installer
-Invoke-WebRequest -Uri "https://download.docker.com/win/static/stable/x86_64/docker-27.5.1.zip" -OutFile "C:\docker.zip"
+Invoke-WebRequest -Uri "<https://download.docker.com/win/static/stable/x86_64/docker-27.5.1.zip"> -OutFile "C:\docker.zip"
 
 # Extract
 Expand-Archive -Path "C:\docker.zip" -DestinationPath "C:\" -Force
@@ -92,6 +94,7 @@ Start-Service docker
 # Switch to Windows containers mode (critical: this runner uses Windows containers)
 # If Docker installs in Linux containers mode, switch via the system tray or:
 & "C:\Program Files\Docker\Docker\DockerCli.exe" -SwitchWindowsEngine
+
 ```
 
 Verify:
@@ -99,6 +102,7 @@ Verify:
 ```powershell
 docker info
 # Confirm: "OSType: windows"
+
 ```
 
 ### Step 5: Install Forgejo Runner
@@ -112,6 +116,7 @@ New-Item -ItemType Directory -Path "C:\forgejo-runner" -Force
 
 # Copy the binary into C:\forgejo-runner\forgejo-runner.exe
 # (Download from GitHub mirror or transfer from host)
+
 ```
 
 ### Step 6: Register the Runner
@@ -122,9 +127,10 @@ From the Forgejo instance, generate a runner registration token, then:
 cd C:\forgejo-runner
 .\forgejo-runner.exe register --no-interactive \
   --name win11-runner \
-  --instance https://your-forgejo-instance \
+  --instance <https://your-forgejo-instance> \
   --token <REGISTRATION_TOKEN> \
   --labels "windows-latest"
+
 ```
 
 This generates `.runner` and `daemon.yml` files in `C:\forgejo-runner\`.
@@ -146,6 +152,7 @@ nssm set ForgejoRunner AppRotateBytes 10485760
 
 # Start the service
 nssm start ForgejoRunner
+
 ```
 
 ## 3. Configuration
@@ -157,7 +164,7 @@ Located at `C:\forgejo-runner\daemon.yml`. Key settings:
 ```yaml
 app:
   # Forgejo instance URL
-  forgejo_url: https://your-forgejo-instance
+  forgejo_url: <https://your-forgejo-instance>
 
 runner:
   # Docker configuration
@@ -170,10 +177,12 @@ runner:
 
   # Labels this runner can handle
   labels:
+
     - "windows-latest"
 
   # Timeout for jobs (seconds)
   timeout: 3600
+
 ```
 
 ### .runner File
@@ -187,6 +196,7 @@ To verify:
 ```powershell
 Get-Content 'C:\forgejo-runner\.runner' | ConvertFrom-Json | Select-Object -ExpandProperty labels
 # Expected output: ["windows-latest"]
+
 ```
 
 To update labels (PowerShell):
@@ -195,6 +205,7 @@ To update labels (PowerShell):
 $runner = Get-Content 'C:\forgejo-runner\.runner' | ConvertFrom-Json
 $runner.labels = @("windows-latest")
 $runner | ConvertTo-Json -Depth 10 | Set-Content 'C:\forgejo-runner\.runner'
+
 ```
 
 ### NSSM Service
@@ -223,18 +234,21 @@ $runner | ConvertTo-Json -Depth 10 | Set-Content 'C:\forgejo-runner\.runner'
 
 ```powershell
 net stop ForgejoRunner && net start ForgejoRunner
+
 ```
 
 Or via NSSM:
 
 ```powershell
 nssm restart ForgejoRunner
+
 ```
 
 ### Check Runner Status
 
 ```powershell
 nssm status ForgejoRunner
+
 ```
 
 ### Check Service Logs
@@ -243,12 +257,14 @@ nssm status ForgejoRunner
 # Recent logs
 Get-Content "C:\forgejo-runner\logs\service-stdout.log" -Tail 50
 Get-Content "C:\forgejo-runner\logs\service-stderr.log" -Tail 50
+
 ```
 
 ### SSH Access from CachyOS Host
 
 ```bash
 sshpass -p "Yy26689960*" ssh -o StrictHostKeyChecking=no wyatt@10.136.57.35
+
 ```
 
 > **Note**: SSH key authentication does not work on this VM due to Windows admin group override redirecting `AuthorizedKeysFile`. Always use password auth via `sshpass`.
@@ -256,15 +272,19 @@ sshpass -p "Yy26689960*" ssh -o StrictHostKeyChecking=no wyatt@10.136.57.35
 ### Update Runner Binary
 
 1. Stop the service:
+
    ```powershell
    net stop ForgejoRunner
+
    ```
 
 2. Replace `C:\forgejo-runner\forgejo-runner.exe` with the new version.
 
 3. Start the service:
+
    ```powershell
    net start ForgejoRunner
+
    ```
 
 ### Update Runner Labels
@@ -273,24 +293,28 @@ sshpass -p "Yy26689960*" ssh -o StrictHostKeyChecking=no wyatt@10.136.57.35
 $runner = Get-Content 'C:\forgejo-runner\.runner' | ConvertFrom-Json
 $runner.labels = @("windows-latest")
 $runner | ConvertTo-Json -Depth 10 | Set-Content 'C:\forgejo-runner\.runner'
+
 ```
 
 Restart the service after updating labels:
 
 ```powershell
 net stop ForgejoRunner && net start ForgejoRunner
+
 ```
 
 ### View Running Containers
 
 ```powershell
 docker ps -a
+
 ```
 
 ### Clean Up Old Containers
 
 ```powershell
 docker container prune -f
+
 ```
 
 ## 5. Troubleshooting
@@ -305,6 +329,7 @@ docker container prune -f
 
 ```bash
 sshpass -p "Yy26689960*" ssh -o StrictHostKeyChecking=no wyatt@10.136.57.35
+
 ```
 
 ### DNS Not Working / No Internet
@@ -321,6 +346,7 @@ netsh interface ip set dns "Ethernet" static 8.8.8.8
 
 # Set secondary DNS
 netsh interface ip add dns "Ethernet" 1.1.1.1 index=2
+
 ```
 
 Or via GUI: Network Settings > Ethernet > Edit DNS settings > Manual > 8.8.8.8, 1.1.1.1.
@@ -331,6 +357,7 @@ Or via GUI: Network Settings > Ethernet > Edit DNS settings > Manual > 8.8.8.8, 
 
 ```powershell
 Start-Service docker
+
 ```
 
 **Wrong container mode (Linux instead of Windows):**
@@ -340,6 +367,7 @@ Start-Service docker
 docker info | Select-String "OSType"
 # If "linux" instead of "windows":
 & "C:\Program Files\Docker\Docker\DockerCli.exe" -SwitchWindowsEngine
+
 ```
 
 **Docker socket not found:**
@@ -349,25 +377,33 @@ Ensure Docker is running and the Windows containers feature is enabled. The sock
 ### Runner Not Picking Up Tasks
 
 1. Verify the service is running:
+
    ```powershell
    nssm status ForgejoRunner
+
    ```
 
 2. Check that labels in `.runner` match what Forgejo workflows expect:
+
    ```powershell
    Get-Content 'C:\forgejo-runner\.runner' | ConvertFrom-Json | Select-Object -ExpandProperty labels
+
    ```
 
 3. Verify the runner is connected to Forgejo by checking the Forgejo admin panel (Site Administration > Runners).
 
 4. Check service logs for errors:
+
    ```powershell
    Get-Content "C:\forgejo-runner\logs\service-stderr.log" -Tail 50
+
    ```
 
 5. Restart the service:
+
    ```powershell
    net stop ForgejoRunner && net start ForgejoRunner
+
    ```
 
 ### Accidentally Added "docker" Label
@@ -381,6 +417,7 @@ $runner = Get-Content 'C:\forgejo-runner\.runner' | ConvertFrom-Json
 $runner.labels = @("windows-latest")
 $runner | ConvertTo-Json -Depth 10 | Set-Content 'C:\forgejo-runner\.runner'
 net stop ForgejoRunner && net start ForgejoRunner
+
 ```
 
 ### Runner Stops After Windows Update
@@ -389,6 +426,7 @@ Windows updates may restart the machine. The NSSM service is set to `SERVICE_AUT
 
 ```powershell
 nssm start ForgejoRunner
+
 ```
 
 ## 6. Maintenance
@@ -397,17 +435,25 @@ nssm start ForgejoRunner
 
 1. Download the latest release from the [Crown0815 GitHub mirror](https://code.forgejo.org/forgejo/runner/releases)
 2. Stop the service:
+
    ```powershell
    net stop ForgejoRunner
+
    ```
+
 3. Replace `C:\forgejo-runner\forgejo-runner.exe`
 4. Start the service:
+
    ```powershell
    net start ForgejoRunner
+
    ```
+
 5. Verify status:
+
    ```powershell
    nssm status ForgejoRunner
+
    ```
 
 ### Updating Windows
@@ -415,37 +461,56 @@ nssm start ForgejoRunner
 1. Run Windows Update via Settings > Windows Update
 2. Restart when prompted (NSSM service will auto-start after reboot)
 3. After reboot, verify DNS is still set (Windows updates can sometimes reset network settings):
+
    ```powershell
    netsh interface ip show dns "Ethernet"
+
    ```
+
 4. Verify Docker is running:
+
    ```powershell
    docker info
+
    ```
+
 5. Verify runner service is running:
+
    ```powershell
    nssm status ForgejoRunner
+
    ```
 
 ### Updating Docker
 
 1. Download the latest Docker CE zip from [Docker's static binaries](https://download.docker.com/win/static/stable/x86_64/)
 2. Stop Docker:
+
    ```powershell
    Stop-Service docker
+
    ```
+
 3. Replace files in `C:\docker\`
 4. Start Docker:
+
    ```powershell
    Start-Service docker
+
    ```
+
 5. Verify Windows containers mode:
+
    ```powershell
    docker info | Select-String "OSType"
+
    ```
+
 6. Restart the runner service:
+
    ```powershell
    net stop ForgejoRunner && net start ForgejoRunner
+
    ```
 
 ### Regular Maintenance Checklist

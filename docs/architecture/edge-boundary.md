@@ -26,12 +26,19 @@ authority for identity, data, backups or deployments.
 ## Why not Supabase (default)
 
 - Custody: estate data (git repos, identity, ERP, tenant data) would leave
+
   the estate; no policy currently allows that.
+
 - It duplicates what the estate is actively building: `pgrust`,
+
   `memory-kit`, `redis-kit`, `sql-kit`, `ferro`.
+
 - WAN dependence: LAN clients would lose services on an uplink outage,
+
   which the self-hosted platform survives.
+
 - Revisit only per-app, with explicit custody acceptance, and only for
+
   non-sensitive, low-traffic data.
 
 ## Why not Hyperdrive (yet)
@@ -46,9 +53,9 @@ then.
 
 ## Preferred edge->estate shape
 
-```
+```text
 Worker (public, stateless)
-  -> https://api.wyattau.com (authenticated API on services01)
+  -> <https://api.wyattau.com> (authenticated API on services01)
      -> Postgres / redis / ferro
 ```
 
@@ -58,7 +65,10 @@ the Worker.
 ## Consequences for the current platform
 
 - services01 (VM 165) is the services authority; the NAS is storage-only
+
   (see `docs/plans/nas-services-migration.md`).
+
 - The tunnel (4efe9873) runs only on services01. Any second cloudflared
+
   with the same tunnel credentials is an incident (it caused days of
   flapping - `pgrep -af cloudflared` on every host).
