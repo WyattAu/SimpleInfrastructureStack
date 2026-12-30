@@ -148,12 +148,25 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   its failing 8-hourly syncs (empty error, full object scans) were a
   second storm source; the GitHub source is unaffected. Residual: the
   mirror needs its GitHub credential renewed before re-enabling.
-- R6 soak window RESTARTED (2026-12-28 09:24): an unexplained ferro
-  stop/start (no deploy, no crash — RestartCount=0, data intact) reset the
-  window; RSS settled 139-240 MiB (peak 853 under import load = no leak
-  signature), 0 crashes since. Verdict due 2026-12-29 09:24. The stop/start
-  cause is unidentified (no operator, no deploy, no crash) — watch for
-  recurrence; the deploy-agent itself also restarted 35s later.
+- R6 SOAK / VM REBOOT PATTERN (2026-12-30): services01 (the guest) has
+  rebooted SIX times in 3.5 days (Dec 27 05:24, Dec 28 09:21, Dec 29
+  02:15/13:57, Dec 30 00:51/05:53) — EVERY guest boot matches a HOST
+  boot (the R730 rebooted at the same times per `last reboot`), except
+  one guest-only boot (Dec 30 05:53). The previous boot's journal ends
+  mid-activity with NO shutdown sequence = HARD KILLS (not guest-
+  initiated reboots). The hosting01 iDRAC SEL is FULL (1024 entries,
+  nothing recorded after Dec 11 — the hardware-event visibility is
+  LOST); its last recorded faults: the PERC battery #0x68 FAILED Dec 11
+  + the cable config errors. NO UPS (declined). OPERATOR ACTIONS NOW
+  CRITICAL: (1) the iDRAC console session — clear the SEL, review the
+  Lifecycle Log for the reboot cause, replace the PERC battery;
+  (2) decide on the UPS. Until the reboots stop, the ferro R6 24h-
+  continuous soak cannot complete (the RSS evidence passes: 119
+  baseline → 853 peak → 139-240 settled = no leak); each reboot also
+  hard-kills all 66 containers (the data-integrity risk — the sqlite
+  WALs survived so far). The accounting-mariadb healthcheck reads
+  unhealthy while mariadbd itself answers — the healthcheck-definition
+  or the app-level probe, follow-up.
 - FORGEJO PUSH PATH VERIFIED (2026-12-29): end-to-end push proven —
   7c5859c pushed through the tunnel (ssh.wyattau.com:2222 → forgejo) and
   the remote HEAD matches. The user-reported push failure root cause was
