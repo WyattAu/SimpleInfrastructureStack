@@ -23,6 +23,8 @@ services:
     volumes:
     - ./victoriametrics/scrape.yml:/etc/victoriametrics/scrape.yml:ro
     - ${DATA_BASE_PATH}/monitoring/victoriametrics:/victoria-metrics-data
+    ports:
+    - "8428:8428"   # WAN-write target + LAN queries; publishes lost on recreate otherwise
     command:
     - --promscrape.config=/etc/victoriametrics/scrape.yml
     - --promscrape.config.strictParse=false
@@ -94,9 +96,11 @@ services:
     # .200 -> .40 (12-29) -> .32 (12-29) -> .40 (12-30). Each drift silently
     # killed notifiers or self-scrapes until manually re-pinned. THE REAL FIX
     # (daemon-level DNS) is tracked as a P1; re-pin after ANY recreate.
+    # 2026-12-30: VM and AM both given static data_net IPs (.50/.51) and
+    # attached to backend_net for vmalert; pins point at backend_net.
     extra_hosts:
-    - "monitoring-victoriametrics:172.21.0.32"
-    - "monitoring-alertmanager:172.21.0.5"
+    - "monitoring-victoriametrics:172.21.0.40"
+    - "monitoring-alertmanager:172.21.0.40"
     volumes:
     - ./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro
     - ./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro
