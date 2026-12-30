@@ -99,8 +99,8 @@ services:
     # 2026-12-30: VM and AM both given static data_net IPs (.50/.51) and
     # attached to backend_net for vmalert; pins point at backend_net.
     extra_hosts:
-    - "monitoring-victoriametrics:172.21.0.40"
-    - "monitoring-alertmanager:172.21.0.40"
+    - "monitoring-victoriametrics:172.21.0.42"
+    - "monitoring-alertmanager:172.21.0.39"
     volumes:
     - ./prometheus/alert_rules.yml:/etc/vmalert/alert_rules.yml:ro
     - ./prometheus/recording_rules.yml:/etc/vmalert/recording_rules.yml:ro
