@@ -28,6 +28,22 @@ jobs:
         run: |
           find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 -n1 bash -n
 
+      # DOC-STYLE char rule (see estate-registries tools/lint_docs.py):
+      # docs and scripts carry ASCII punctuation only — no em/en dashes,
+      # curly quotes, or arrows. This repo's docs live outside the
+      # estate-registries lint's default paths, so the char check runs here.
+      - name: Docs char lint (ASCII punctuation in docs/*.md)
+        run: |
+          bad=$(grep -rlP '[\x{2013}\x{2014}\x{2018}\x{2019}\x{201C}\x{201D}\x{2192}\x{2026}]' \
+            docs/*.md README.md 2>/dev/null || true)
+          if [ -n "$bad" ]; then
+            echo "DOC-STYLE violations (em/en dash, curly quotes, arrows, ellipsis):"
+            echo "$bad"
+            grep -nP '[\x{2013}\x{2014}\x{2018}\x{2019}\x{201C}\x{201D}\x{2192}\x{2026}]' $bad | head -20
+            exit 1
+          fi
+          echo "docs char lint: ok"
+
       - name: Sanity (the repo tree is present)
         run: |
           test -f README.md && test -d ansible && echo tree-ok

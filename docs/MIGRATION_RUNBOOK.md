@@ -44,21 +44,21 @@ akaunting, forgejo, taiga, books, ocis (cloud), and paperless. Grafana, ocis,
 forgejo, and ferro hold direct OIDC clients on the same realm. Every later
 validation step in this window depends on Keycloak being healthy.
 
-1. **iam-keycloak; 30–45 min.** Nothing may authenticate against Keycloak
+1. **iam-keycloak; 30-45 min.** Nothing may authenticate against Keycloak
    while it migrates; schedule at window start. Postgres 17.10 sidecar is
    untouched.
-2. **storage-collabora; 30–45 min.** Validated by opening a document through
+2. **storage-collabora; 30-45 min.** Validated by opening a document through
    ocis, so it follows Keycloak. Stateless (no volumes); cheapest rollback in
    the window.
-3. **documents-paperless; 60–120 min.** Login is gated by
+3. **documents-paperless; 60-120 min.** Login is gated by
    `keycloak-auth@file` (validated in step 1). The one-way migration
    (Whoosh-to-Tantivy index rebuild) scales with corpus size; the compose
    healthcheck already allows `start_period: 600s`.
-4. **photos-immich; 60–120 min.** Independent of Keycloak (public route). The
+4. **photos-immich; 60-120 min.** Independent of Keycloak (public route). The
    v3 startup migration and ML reindexing scale with library size; do not
    truncate this slot.
 
-Total window: 3–4.5 h plus contingency. EIR image builds happen **before** the
+Total window: 3-4.5 h plus contingency. EIR image builds happen **before** the
 window (they are CI work in the EvergreenImageRegistry repo), not inside it.
 
 ## Pre-flight checklist
@@ -129,7 +129,7 @@ on TrueNAS (where the Docker socket and restic repo live), not from a laptop.
 
 ## iam-keycloak
 
-In-place restart (minor upgrade 26.6.2 → 26.7.3 inside major 26; Keycloak 27
+In-place restart (minor upgrade 26.6.2 -> 26.7.3 inside major 26; Keycloak 27
 does not exist yet; `keycloak.org/docs/latest` release notes still stop at
 26.7.0 as of 2026-09-16).
 
@@ -158,10 +158,10 @@ Grafana, ocis, forgejo, and ferro configs need no changes.
 
 **Edits (one commit):**
 
-1. `stacks/iam/versions.env`; `KEYCLOAK_VERSION=26.6.2` → `26.7.3` (Renovate
+1. `stacks/iam/versions.env`; `KEYCLOAK_VERSION=26.6.2` -> `26.7.3` (Renovate
    comment above it stays).
 2. `stacks/iam/docker-compose.yml`; keycloak service image
-   `ghcr.io/wyattau/evergreenimageregistry/keycloak:26.6.2` → `:26.7.3`.
+   `ghcr.io/wyattau/evergreenimageregistry/keycloak:26.6.2` -> `:26.7.3`.
 3. `stacks/iam/docker-compose.yml`; postgres-iam (`.../postgres:17.10`) is
    NOT touched.
 
@@ -195,7 +195,7 @@ old commit.
 
 ## storage-collabora
 
-In-place restart for the annual major 25.04 → 26.04. `versions.env` already
+In-place restart for the annual major 25.04 -> 26.04. `versions.env` already
 tracks the target (`COLLABORA_VERSION=26.04.1.4.1`); only compose lags.
 
 **Behavior changes** ([CODE 26.04 release notes](https://www.collaboraonline.com/code-26-04-release-notes/),
@@ -217,7 +217,7 @@ tracks the target (`COLLABORA_VERSION=26.04.1.4.1`); only compose lags.
 **Edits (one commit):**
 
 1. `stacks/storage/docker-compose.yml`; collabora service image
-   `ghcr.io/wyattau/evergreenimageregistry/collabora-online:25.04.9.4.1` →
+   `ghcr.io/wyattau/evergreenimageregistry/collabora-online:25.04.9.4.1` ->
    `:26.04.1.4.1`.
 2. `stacks/storage/versions.env`; no value change needed (already
    `26.04.1.4.1`); leave the file untouched.
@@ -260,7 +260,7 @@ GHSA-2jhj-xqrq-rmrq; 3.1.3 contains that security fix.
   If encryption was ever enabled, run `decrypt_documents` **before** upgrading.
   This compose sets no passphrase; confirm in the admin UI that no encrypted
   documents exist before the window.
-- Full-text search moves Whoosh → Tantivy. The index is rebuilt automatically
+- Full-text search moves Whoosh -> Tantivy. The index is rebuilt automatically
   on first startup (this is the long step); saved-view filters using explicit
   `note:`/`custom_field:` prefixes are migrated by data migration, plain-term
   views are not.
@@ -286,9 +286,9 @@ GHSA-2jhj-xqrq-rmrq; 3.1.3 contains that security fix.
 
 **Edits (one commit):**
 
-1. `stacks/documents/versions.env`; `PAPERLESS_VERSION=2.20.15` → `3.1.3`.
+1. `stacks/documents/versions.env`; `PAPERLESS_VERSION=2.20.15` -> `3.1.3`.
 2. `stacks/documents/docker-compose.yml`; paperless-webserver image
-   `ghcr.io/wyattau/evergreenimageregistry/paperless-ngx:2.20.15` → `:3.1.3`.
+   `ghcr.io/wyattau/evergreenimageregistry/paperless-ngx:2.20.15` -> `:3.1.3`.
 3. `stacks/documents/docker-compose.yml`; add to paperless-webserver
    `environment:`:
 
@@ -370,11 +370,11 @@ the same tag.
 
 **Edits (one commit):**
 
-1. `stacks/photos/versions.env`; `IMMICH_VERSION=v2.7.5` → `v3.x` and
-   `IMMICH_ML_VERSION=v2.7.5` → same tag (lines under the Renovate comments).
+1. `stacks/photos/versions.env`; `IMMICH_VERSION=v2.7.5` -> `v3.x` and
+   `IMMICH_ML_VERSION=v2.7.5` -> same tag (lines under the Renovate comments).
 2. `stacks/photos/docker-compose.yml`; immich-server image
-   `ghcr.io/immich-app/immich:v2.7.5` → `:v3.x`; immich-ml image
-   `ghcr.io/immich-app/immich-machine-learning:v2.7.5` → `:v3.x`.
+   `ghcr.io/immich-app/immich:v2.7.5` -> `:v3.x`; immich-ml image
+   `ghcr.io/immich-app/immich-machine-learning:v2.7.5` -> `:v3.x`.
 3. `stacks/photos/docker-compose.yml`; immich-postgres image stays
    `14-vectorchord0.4.3-pgvectors0.2.0`; EIR valkey `9.0.4` stays.
 4. `versions.digests`; refresh `IMMICH_DIGEST`, `IMMICH_ML_DIGEST`,

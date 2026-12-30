@@ -38,17 +38,17 @@ managed entirely from a single Git repository with automated CI/CD.
 **Deployment flow:**
 
 ```text
-GitHub push → validate.yml (CI) → webhook (POST) → deploy.sh
-  → ansible-playbook site.yml
-    → prepare (git sync + SOPS decrypt)
-    → include_vars (load secrets)
-    → terraform (DNS/identity/orgs)
-    → expand (Jinja2 templates)
-    → detect (bind-mount changes)
-    → deploy (docker compose up per stack)
-    → health (poll all containers)
-    → rescue (rollback if failed)
-    → cleanup (rm .secrets.tmp/*)
+GitHub push -> validate.yml (CI) -> webhook (POST) -> deploy.sh
+  -> ansible-playbook site.yml
+    -> prepare (git sync + SOPS decrypt)
+    -> include_vars (load secrets)
+    -> terraform (DNS/identity/orgs)
+    -> expand (Jinja2 templates)
+    -> detect (bind-mount changes)
+    -> deploy (docker compose up per stack)
+    -> health (poll all containers)
+    -> rescue (rollback if failed)
+    -> cleanup (rm .secrets.tmp/*)
 ```
 
 ---
@@ -67,9 +67,9 @@ GitHub push → validate.yml (CI) → webhook (POST) → deploy.sh
 | `grafana` | monitoring-grafana | grafana/grafana | 3000 | monitoring | Dashboards + visualization |
 | `kuma` | monitoring-kuma | louislam/uptime-kuma | 3001 | monitoring | Uptime monitoring |
 | - | monitoring-victorialogs | victoriametrics/victoria-logs | 9428 | monitoring | Log aggregation (Loki-compatible) |
-| - | monitoring-promtail | grafana/promtail | - | monitoring | Log shipper → VictoriaLogs |
+| - | monitoring-promtail | grafana/promtail | - | monitoring | Log shipper -> VictoriaLogs |
 | - | monitoring-vmalert | victoriametrics/vmalert | 8880 | monitoring | Alerting engine (Prometheus-compatible) |
-| - | monitoring-alertmanager | prom/alertmanager | 9093 | monitoring | Alert routing → ntfy |
+| - | monitoring-alertmanager | prom/alertmanager | 9093 | monitoring | Alert routing -> ntfy |
 | - | monitoring-node-exporter | prom/node-exporter | 9100 | monitoring | Host metrics |
 | - | monitoring-cadvisor | ghcr.io/google/cadvisor | 8080 | monitoring | Container metrics |
 | - | monitoring-postgres-exporter | quay.io/prometheuscommunity/postgres-exporter | 9187 | monitoring | 6x PostgreSQL instances |
@@ -133,7 +133,7 @@ Plus init containers: `monitoring-victoriametrics-init`, `monitoring-grafana-ini
 
 | Entrypoint | Port | Usage |
 |---|---|---|
-| `web` | 80 | HTTP → redirects to websecure |
+| `web` | 80 | HTTP -> redirects to websecure |
 | `websecure` | 443 | HTTPS (Cloudflare DNS challenge TLS) |
 | `matrix` | 8448 | Matrix federation (TCP TLS passthrough) |
 | `traefik` | 8080 | VictoriaMetrics/Prometheus metrics (backend_net only) |
@@ -142,13 +142,13 @@ Plus init containers: `monitoring-victoriametrics-init`, `monitoring-grafana-ini
 
 | Middleware | Type | Purpose |
 |---|---|---|
-| `keycloak-auth` | forwardAuth | OAuth2-Proxy → Keycloak SSO |
+| `keycloak-auth` | forwardAuth | OAuth2-Proxy -> Keycloak SSO |
 | `global-rate-limit` | rateLimit | 100 req/s avg, 50 burst |
 
 ### Cloudflare Tunnel
 
 SSH and deploy webhook route through `infra-tunnel` (Cloudflare Tunnel, `host` network mode).
-CNAME records: `ssh.wyattau.com` → `75ad59d3-...cfargotunnel.com`, `deploy.wyattau.com` → same.
+CNAME records: `ssh.wyattau.com` -> `75ad59d3-...cfargotunnel.com`, `deploy.wyattau.com` -> same.
 
 ---
 
@@ -195,7 +195,7 @@ blackbox-http-internal (8 targets), blackbox-http-external (4 targets),
 blackbox-tcp (9 targets), blackbox-dns (4 targets).
 
 **Alerting:** vmalert evaluates Prometheus-compatible alert rules against VictoriaMetrics
-and forwards alerts to Alertmanager → ntfy.sh.
+and forwards alerts to Alertmanager -> ntfy.sh.
 
 **Recording rules (4 groups):**
 
@@ -253,8 +253,8 @@ and forwards alerts to Alertmanager → ntfy.sh.
 | Component | Container | Purpose |
 |---|---|---|
 | VictoriaLogs + Promtail | monitoring-victorialogs, monitoring-promtail | Log aggregation from all containers (Loki-compatible) |
-| vmalert | monitoring-vmalert | Prometheus-compatible alerting engine → Alertmanager |
-| Alertmanager | monitoring-alertmanager | Routes alerts → ntfy.sh |
+| vmalert | monitoring-vmalert | Prometheus-compatible alerting engine -> Alertmanager |
+| Alertmanager | monitoring-alertmanager | Routes alerts -> ntfy.sh |
 | Tempo | monitoring-tempo | Distributed tracing (Traefik OTLP export) |
 | Blackbox Exporter | monitoring-blackbox-exporter | Synthetic HTTP/TCP/DNS probes |
 | CrowdSec | security-crowdsec | Collaborative intrusion detection and blocking (detection + active bouncer) |
@@ -325,9 +325,9 @@ and forwards alerts to Alertmanager → ntfy.sh.
 
 ### Cloudflare DNS (terraform/cloudflare.tf)
 
-- 20 A records (active services → 62.49.93.199)
-- 20 AAAA records (active services → 2a0a:ef40:1175:d801:6e4b:90ff:fe48:c063)
-- 2 CNAME records (ssh, deploy → Cloudflare Tunnel)
+- 20 A records (active services -> 62.49.93.199)
+- 20 AAAA records (active services -> 2a0a:ef40:1175:d801:6e4b:90ff:fe48:c063)
+- 2 CNAME records (ssh, deploy -> Cloudflare Tunnel)
 - 1 TXT record (SPF: `v=spf1 include:_spf.mx.cloudflare.net ~all`)
 - 1 TXT record (DMARC: `v=DMARC1; p=none; rua=mailto:...`)
 - 1 TXT record (Google site verification)
@@ -360,24 +360,24 @@ Runs on push to `main`/`feature/*` and PRs to `main`:
 ### Deploy Pipeline
 
 ```text
-GitHub push → webhook (POST to deploy.wyattau.com)
-  → deploy.sh → ansible-playbook ansible/playbooks/site.yml
-    → prepare:       git sync + SOPS decrypt to .secrets.tmp/
-    → include_vars:  load 17 dotenv files as Ansible variables
-    → terraform:     init + plan + apply (if changes)
-    → expand:        Jinja2 template rendering (hookshot config, etc.)
-    → detect:        identify bind-mount config changes
-    → deploy:        docker compose up -d for each stack (20 stacks)
-    → handlers:      restart containers with changed configs
-    → configure:     Keycloak SMTP via API, Hookshot bridge setup
-    → health:        poll all health-check containers until healthy
-    → rescue:        git reset --hard to previous commit + redeploy
-    → cleanup:       rm -rf .secrets.tmp/*
+GitHub push -> webhook (POST to deploy.wyattau.com)
+  -> deploy.sh -> ansible-playbook ansible/playbooks/site.yml
+    -> prepare:       git sync + SOPS decrypt to .secrets.tmp/
+    -> include_vars:  load 17 dotenv files as Ansible variables
+    -> terraform:     init + plan + apply (if changes)
+    -> expand:        Jinja2 template rendering (hookshot config, etc.)
+    -> detect:        identify bind-mount config changes
+    -> deploy:        docker compose up -d for each stack (20 stacks)
+    -> handlers:      restart containers with changed configs
+    -> configure:     Keycloak SMTP via API, Hookshot bridge setup
+    -> health:        poll all health-check containers until healthy
+    -> rescue:        git reset --hard to previous commit + redeploy
+    -> cleanup:       rm -rf .secrets.tmp/*
 ```
 
-**Stack deployment order:** tunnel → security → proxy → iam → monitoring → operations →
-collaboration → storage → accounting → utility → backup → vaultwarden → rss → photos →
-documents → vpn → updater → webhook → books → project-management
+**Stack deployment order:** tunnel -> security -> proxy -> iam -> monitoring -> operations ->
+collaboration -> storage -> accounting -> utility -> backup -> vaultwarden -> rss -> photos ->
+documents -> vpn -> updater -> webhook -> books -> project-management
 
 **Rollback:** Automatic. On failure, Ansible resets git to the pre-deploy SHA and redeploys.
 

@@ -16,7 +16,7 @@ Webhook (Cloudflare Tunnel) ──▶ TrueNAS SCALE
                                   ▼
                               Ansible (site.yml)
                                   │
-                                  ├── SOPS decrypt → template expansion
+                                  ├── SOPS decrypt -> template expansion
                                    ├── docker compose up (20 stacks)
                                    ├── health check (74 containers (including init containers))
                                   └── SOPS cleanup
@@ -92,7 +92,7 @@ TrueNAS SCALE Host
 2. **CI validates**: yamllint, docker compose config, conftest OPA policies, ansible syntax
 3. **On success**: GitHub Actions POSTs to the webhook URL
 4. **Webhook container** on TrueNAS receives the payload, verifies HMAC
-5. **Ansible pipeline** runs: git pull → SOPS decrypt → template expansion → terraform apply → docker compose up → health checks → SOPS cleanup
+5. **Ansible pipeline** runs: git pull -> SOPS decrypt -> template expansion -> terraform apply -> docker compose up -> health checks -> SOPS cleanup
 6. **Health check** verifies all containers are healthy; deploy reports any unhealthy containers
 
 ### Manual Deploy

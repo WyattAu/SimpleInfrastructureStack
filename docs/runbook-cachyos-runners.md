@@ -51,7 +51,7 @@ Each runner follows the **daemon + work containers** pattern:
 ```
 /opt/forgejo-runners/
 ├── general/
-│   ├── daemon.yml          # Daemon config (labels → images)
+│   ├── daemon.yml          # Daemon config (labels -> images)
 │   ├── .runner             # Registration token (created via forgejo-runner register)
 │   └── cache/              # Persistent job cache
 ├── peptide-web/
@@ -160,7 +160,7 @@ systemctl enable --now forgejo-runner@my-new-runner
 
 ### 4. Verify
 
-Check the Forgejo admin panel at `http://192.168.0.110:3000` → Site Administration → Actions → Runners.
+Check the Forgejo admin panel at `http://192.168.0.110:3000` -> Site Administration -> Actions -> Runners.
 
 ## Updating the Daemon Image
 

@@ -297,7 +297,7 @@ If secrets are leaked or a container is compromised:
 ### 1. Rotate Cloudflare API token
 
 ```bash
-# Cloudflare Dashboard → My Profile → API Tokens → Create new token
+# Cloudflare Dashboard -> My Profile -> API Tokens -> Create new token
 # Update secrets/proxy.env.encrypted
 sops -e --input-type dotenv --output-type dotenv \
   --config .sops.yaml \
@@ -308,7 +308,7 @@ sops -e --input-type dotenv --output-type dotenv \
 ### 2. Rotate Keycloak client secrets
 
 ```bash
-# Keycloak Admin Console → Clients → <client> → Credentials → Regenerate
+# Keycloak Admin Console -> Clients -> <client> -> Credentials -> Regenerate
 # Update the relevant .env.encrypted file
 ```
 
@@ -337,7 +337,7 @@ sudo docker exec -it iam-postgres psql -U keycloak -d keycloak \
 # Generate a new random secret
 openssl rand -hex 32
 # Update WEBHOOK_SECRET in webhook docker-compose environment
-# Update GitHub Actions secret: repository Settings → Secrets → WEBHOOK_SHARED_SECRET
+# Update GitHub Actions secret: repository Settings -> Secrets -> WEBHOOK_SHARED_SECRET
 ```
 
 ### 6. Rotate age key (last resort)

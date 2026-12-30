@@ -176,8 +176,8 @@ All secrets are encrypted with [SOPS](https://github.com/getsops/sops) using [ag
 
 ### Deploy-Time Flow
 
-1. SOPS decrypts all `*.env.encrypted` → `.secrets.tmp/*.env`
-2. Ansible loads them as variables via Python dotenv→YAML converter
+1. SOPS decrypts all `*.env.encrypted` -> `.secrets.tmp/*.env`
+2. Ansible loads them as variables via Python dotenv->YAML converter
 3. Jinja2 templates expanded with secret values
 4. Docker Compose uses `--env-file .secrets.tmp/<stack>.env`
 5. All `.secrets.tmp/` files deleted in `post_tasks`
@@ -193,12 +193,12 @@ All secrets are encrypted with [SOPS](https://github.com/getsops/sops) using [ag
 
 ### What's Backed Up
 
-Local backup (Restic) → `/mnt/pool_HDD_x2/tank/datasources/sis/backups/restic-repo/`
+Local backup (Restic) -> `/mnt/pool_HDD_x2/tank/datasources/sis/backups/restic-repo/`
 
 - All app data: `/mnt/pool_HDD_x2/tank/datasources/sis/appdata/`
 - Retention: 24 hourly, 7 daily, 4 weekly, 6 monthly, 3 yearly
 
-Offsite backup (B2) → `s3:.../SisInfraBackup/repo`
+Offsite backup (B2) -> `s3:.../SisInfraBackup/repo`
 
 - Synced after each local backup
 - Cost: ~$0.12/month for 30GB
@@ -323,20 +323,20 @@ Runs on push to `main`/`feature/*` and on PRs:
 
 ```text
 git push origin main
-  → GitHub Actions validates
-  → merge completes
-  → Cloudflare Tunnel delivers webhook
-  → infra-webhook receives POST
-  → deploy.sh runs
-    → git fetch + reset --hard origin/main
-    → SOPS decrypt all secrets
-    → Ansible site.yml
-      → git sync, decrypt, expand templates
-      → docker compose up -d (20 stacks)
-      → bind-mount container restarts
-      → health checks (60s timeout × 60 retries)
-    → ntfy notification (success/failure)
-  → secrets cleaned up
+  -> GitHub Actions validates
+  -> merge completes
+  -> Cloudflare Tunnel delivers webhook
+  -> infra-webhook receives POST
+  -> deploy.sh runs
+    -> git fetch + reset --hard origin/main
+    -> SOPS decrypt all secrets
+    -> Ansible site.yml
+      -> git sync, decrypt, expand templates
+      -> docker compose up -d (20 stacks)
+      -> bind-mount container restarts
+      -> health checks (60s timeout × 60 retries)
+    -> ntfy notification (success/failure)
+  -> secrets cleaned up
 ```
 
 ## Rollback
@@ -494,6 +494,6 @@ sudo docker restart monitoring-vmalert
 
 | Event | Date | Action |
 |-------|------|--------|
-| TLS cert renewal | ~May 24 – Jun 12, 2026 | Automatic (Traefik) |
+| TLS cert renewal | ~May 24 - Jun 12, 2026 | Automatic (Traefik) |
 | TLS cert expiry (earliest) | Jun 23, 2026 | ci.wyattau.com (stale, can ignore) |
 | TLS cert expiry (latest) | Jul 12, 2026 | matrix.wyattau.com |
