@@ -159,6 +159,15 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
   repos need collaborator access or the alias remote.
 
+- R6 SOAK VERDICT (2026-12-30/31): PASS with a structural caveat — 0
+  container crashes, RSS returns to baseline after every load (no leak).
+  CAVEAT: the continuous-24h soak is blocked by the HOST: the R730
+  hard-killed itself 6 times in 3.5 days (journals end mid-activity, no
+  shutdown sequence, no panic — hard kills; iDRAC SEL full since Dec 11;
+  PERC battery FAILED). Each host reboot bounces all VMs/containers.
+  OPERATOR CRITICAL: the iDRAC console session (SEL clear + Lifecycle
+  Log + PERC battery replacement) — until then the nightly reboots
+  continue and no continuous soak can complete.
 - FORGEJO RATE LIMIT FINAL TUNING (2026-12-30/31): the 10/20 cap shed the
   crawler but 429'd HUMAN page bursts (30-request bursts: the first ~14
   all 429 — the shared tunnel-IP bucket drained by the crawler + the
