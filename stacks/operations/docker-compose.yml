@@ -50,8 +50,12 @@ services:
         max-size: 10m
         max-file: '3'
 
-  # NOTE: All CI runners moved to CachyOS (192.168.1.191).
-  # See /opt/forgejo-runners/ on CachyOS for runner configs.
+  # NOTE: CI runners, 2026-12-31: canonical runner = hosting01-kit-c
+  # (v13.2.2, /opt/actions-runner on hosting01 PVE host) + standby
+  # hosting01-kit-d (kiln-runner-b container, sis-rust/ubuntu-latest).
+  # The 2026-11 move to CachyOS (192.168.1.191) is dead — board offline
+  # since 2026-11-04, decommissioned 2026-12-31. Stale offline
+  # registrations (docker02/nas/cachyos) left in place intentionally.
   # No runners on TrueNAS - prevents git process exhaustion on the NAS.
 networks:
   backend_net:
