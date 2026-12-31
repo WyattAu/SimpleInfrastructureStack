@@ -189,6 +189,13 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   second storm source; the GitHub source is unaffected. Residual: the
   mirror needs its GitHub credential renewed before re-enabling.
 
+- FERRO FRESCO CLIENT: PHASE A+B SHIPPED (2026-12-30): the ferro-client
+  crate (the device-flow auth per RFC 8628 + the files API) and the
+  FerroScreen wired to the real data — the Connect press mints the device
+  flow (approved on ANY browser, no desktop browser needed), the Browser
+  lists the real files, the demo entries stay the offline fallback.
+  Both compiles green (ferro-client + fresco-android). The web GUI stays
+  as the minimal fallback. Commit 937b149 on the fresco main.
 - R6 SOAK / VM REBOOT PATTERN (2026-12-30): services01 (the guest) has
 
   rebooted SIX times in 3.5 days (Dec 27 05:24, Dec 28 09:21, Dec 29
