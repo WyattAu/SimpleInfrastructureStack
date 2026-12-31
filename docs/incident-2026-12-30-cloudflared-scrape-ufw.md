@@ -38,10 +38,16 @@ loop). Two real bugs fixed this round, one remaining operator task:
    `zones[].actions[]`; upstream requires it at the account level (sibling
    of `id`). Moved and re-indented (verified parse via the standalone binary
    locally: "Using API key auth").
-3. BLOCKED (operator) - Cloudflare KV provisioning fails with
-   `namespace not found (10013)`. The CF API token authenticates but lacks
-   Workers KV write permission on the account. Operator must either grant
-   the token Account > Workers KV > Edit, or pre-create the KV namespace
-   named by the bouncer. Container remains crash-looping (restart policy
-   restored to unless-stopped) until that is done; it is not in the serving
-   path for anything else, so it is safe to leave crashing.
+3. FIXED (2026-12-31) - after the mount+schema fixes the bouncer reached
+   CrowdSec but still crashed twice more:
+   a. `stream decision is nil`: the crowdsec volume rebuild lost the
+      bouncer registration. `cscli bouncers add cf-workers-bouncer` and
+      pasted the fresh key into `lapi_key:` in config.yaml.
+   b. `the account "" is missing token`: the docker.io image entrypoint
+      reads `/etc/crowdsec/bouncers/crowdsec-cloudflare-worker-bouncer.yaml`
+      (not /config), AND the token must sit at the ACCOUNT level (sibling of
+      `id`, 10-space indent inside `accounts:`), not nested under zones.
+   Final state: `cscli bouncers list` shows cf-workers-bouncer v0.0.18
+   pulling via api-key; container Up, 0 fatals. KV write worked with the
+   existing CF token (the 10013 error in round 1 was from the empty
+   account'' the parser saw before the token fix).
