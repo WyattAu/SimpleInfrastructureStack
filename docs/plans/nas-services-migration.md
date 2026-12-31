@@ -159,6 +159,15 @@ Evidence driving the decision (2026-12-16/17 incident chain):
   wyatt_admin (key cachyos-wyatt-admin); IP-form pushes to wyatt_admin
   repos need collaborator access or the alias remote.
 
+- FORGEJO RATE LIMIT FINAL TUNING (2026-12-30/31): the 10/20 cap shed the
+  crawler but 429'd HUMAN page bursts (30-request bursts: the first ~14
+  all 429 — the shared tunnel-IP bucket drained by the crawler + the
+  human bursts combined). Final: 100/200 burst-test → the crawler 404-farm
+  still saturated the bucket → 30/60 settled (the humans ~4/s fine; the
+  crawler throttled). The ipStrategy per-IP keying attempted (depth 0
+  invalid — traefik depth must be >0) and removed. The tradeoff: during
+  crawler storms the humans may see occasional 429s on forgejo assets;
+  the CF WAF blocks remain the primary containment.
 - FORGEJO CRAWLER ESCALATION (2026-12-29): the crawler EVOLVED - after the
 
   archive WAF block it switched UA (evading the no-UA rule) and walked
