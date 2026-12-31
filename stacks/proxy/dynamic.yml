@@ -7,10 +7,25 @@ http:
         authResponseHeaders:
         - X-Auth-Request-Email
         - X-Auth-Request-User
+    archive-guard-limit:
+      rateLimit:
+        average: 2
+        burst: 5
+    # The forgejo web router: ~45 req/s crawler hammering blame/commits pages
+    # drowned the git backend (2026-12-29). Humans/tools sit well under 5/s;
+    # excess gets an instant 429 instead of a git-backend worker.
+    forgejo-web-limit:
+      rateLimit:
+        average: 5
+        burst: 15
+        # Through the tunnel every request arrives from a CF edge IP - the
+        # default source bucket would lump all humans with the crawler.
+        sourceCriterion:
+          requestHeaderName: CF-Connecting-IP
     global-rate-limit:
       rateLimit:
-        average: 100
-        burst: 50
+        average: 30
+        burst: 60
     security-headers:
       headers:
         stsSeconds: 31536000
@@ -19,7 +34,7 @@ http:
     ferro-csp:
       headers:
         customResponseHeaders:
-          Content-Security-Policy: 'default-src ''self''; script-src ''self''; style-src
+          Content-Security-Policy: 'default-src ''self''; script-src ''self'' ''unsafe-inline'' ''wasm-unsafe-eval''; style-src
             ''self'' ''unsafe-inline'' https://fonts.googleapis.com; img-src ''self''
             data: blob:; font-src ''self'' https://fonts.gstatic.com; media-src ''self''
             blob:; connect-src ''self'' https://auth.wyattau.com https://api.github.com
@@ -45,12 +60,39 @@ http:
       tls:
         certResolver: cloudflare
       service: questhive-web-svc
+    forgejo-archive-guard:
+      rule: '(Host(`forgejo.wyattau.com`) || Host(`git.wyattau.com`)) && PathRegexp(`.*/archive/.*`)'
+      priority: 200
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      middlewares:
+      - archive-guard-limit@file
+      service: forgejo-svc
+
     forgejo-web:
       rule: Host(`forgejo.wyattau.com`) || Host(`git.wyattau.com`)
       entrypoints:
       - websecure
       tls:
         certResolver: cloudflare
+      middlewares:
+      - forgejo-web-limit@file
+      service: forgejo-svc
+    # The expensive git pages (blame/commits/raw) run 8-22s each under the
+    # repo crawler (2026-12-29: the homepage hit 13.6s); throttle them so
+    # the git backend stays responsive for API/SSH users. Higher priority
+    # than forgejo-web; archive-guard-limit = average 2/s, burst 5.
+    forgejo-heavy:
+      rule: (Host(`forgejo.wyattau.com`) || Host(`git.wyattau.com`)) && (PathPrefix(`/blame`) || PathPrefix(`/commits`) || PathPrefix(`/raw`))
+      priority: 100
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      middlewares:
+      - archive-guard-limit@file
       service: forgejo-svc
     forgejo-registry:
       rule: Host(`registry.wyattau.com`) || Host(`registry-forgejo.wyattau.com`)
@@ -58,6 +100,8 @@ http:
       - websecure
       tls:
         certResolver: cloudflare
+      middlewares:
+      - global-rate-limit@file
       service: forgejo-svc
     cloud-alias:
       rule: Host(`cloud.wyattau.com`)
@@ -121,7 +165,21 @@ http:
       tls:
         certResolver: cloudflare
       service: matrix-svc
+    x402-gate-web:
+      rule: Host(`x402.wyattau.com`)
+      entrypoints:
+      - websecure
+      tls:
+        certResolver: cloudflare
+      middlewares:
+      - security-headers@file
+      service: x402-gate-svc
   services:
+    x402-gate-svc:
+      loadBalancer:
+        servers:
+        - url: "http://x402-gate:8080"
+
     ferro-web-svc:
       loadBalancer:
         servers:
