@@ -57,6 +57,12 @@ services:
     - traefik.http.routers.vm.middlewares=vm-basicauth@docker
     - traefik.http.services.vm-svc.loadbalancer.server.port=8428
     - traefik.http.middlewares.vm-basicauth.basicauth.users=${VM_REMOTE_WRITE_AUTH}
+    # VM_REMOTE_WRITE_AUTH (in .env, gitignored): "vmagent:{SHA}<base64-sha1-of-pass>".
+    # 2026-12-31 outage: the var was never set in the deployed .env, so the
+    # middleware rendered with zero users and every vm.wyattau.com request
+    # 404ed since the stack was deployed (traefik: "no users found in ").
+    # Fix = set the var in /opt/stacks/monitoring/.env + compose up -d
+    # victoriametrics. Use {SHA} (no $) to survive compose interpolation.
     - traefik.http.middlewares.vm-basicauth.basicauth.removeheader=true
     - traefik.http.routers.prometheus.rule=Host(`${PROMETHEUS_SUBDOMAIN}.${DOMAIN_NAME}`)
     - traefik.http.routers.prometheus.entrypoints=websecure
