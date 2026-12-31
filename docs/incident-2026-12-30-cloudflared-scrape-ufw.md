@@ -24,7 +24,6 @@ Ops note: these are infrastructure-port allows for the monitoring plane.
 If the cloudflared metrics port changes, update both the scrape target
 (SIS stacks/monitoring/victoriametrics/scrape.yml) and these rules.
 
-
 ## Follow-up: cf-workers-bouncer progress (2026-12-31)
 
 The CrowdSec Cloudflare Workers bouncer was separately broken (1545+ restart
